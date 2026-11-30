@@ -155,7 +155,7 @@ ROLE.forEach(function(r, i){
   r.hand = el(o,'g',{'class':'hand'});
   [-50, 50].forEach(function(hx){ el(r.hand,'circle',{cx:hx + 2,cy:61,r:14,fill:'#2a1608',opacity:.3}); el(r.hand,'circle',{cx:hx,cy:58,r:14,fill:'#e9c7a6'}); });
   /* 手元の盤：各自の前に置いた色つきのプレイヤーボード。名前と、持ちタイルの置き場。押すとその人の得意に関わる公式の文 */
-  var pbo = el(T,'g',{'class':'it',tabindex:0,role:'button','aria-label':r.n,'data-k':'r' + i,transform:'translate('+ r.x +','+ r.y +') rotate('+ (r.rot + (rnd() * 2 - 1) * 7) +') translate(0,112)'});
+  var pbo = el(T,'g',{'class':'it',tabindex:0,role:'button','aria-label':r.n,'data-k':'r' + i,transform:'translate('+ r.x +','+ r.y +') rotate('+ r.rot +') translate(0,112)'});
   var pb = el(pbo,'g',{'class':'lf flat'});
   el(pb,'rect',{x:-62,y:-24,width:128,height:54,rx:8,fill:'rgba(40,20,8,.3)'});
   el(pb,'rect',{x:-64,y:-27,width:128,height:54,rx:8,fill:r.c});
