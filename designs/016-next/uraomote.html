@@ -362,7 +362,25 @@ function done(){
     EXIT.classList.add('on'); setTimeout(addTally, 300);
     ROLE.forEach(function(r, j){ setTimeout(function(){ nudge(r, 18, 180); setTimeout(function(){ nudge(r, 18, 180); }, 380); }, j * 90); });
   }, end);
-  later(function(){ document.body.classList.remove('made'); tileL.classList.add('gone'); later(function(){ setup(); later(step, 500); }, 650); }, end + 3200);
+  later(function(){ peelAll(function(){ setup(); later(step, 500); }); }, end + 3200);
+}
+/* 片づけ：出口側から一枚ずつ、端から剥がすように持ち上げて、タイルの山へ戻す */
+function peelAll(cb){
+  var list = cells.filter(function(c){ return c.g; }).reverse();
+  if (RM || !list.length){ cb(); return; }
+  list.forEach(function(c, n){
+    setTimeout(function(){
+      var g = c.g, x = cx(c.c), y = cy(c.r), tr = TRAY[(c.i + c.t) % 4], tx2 = tr.x - 42, ty2 = tr.y - 18, side = tx2 > x ? 1 : -1;
+      AIR.appendChild(g);
+      var a = g.animate([
+        { transform:'translate(' + x + 'px,' + y + 'px)' },
+        { transform:'translate(' + x + 'px,' + (y - 6) + 'px) rotate(' + (side * -10) + 'deg) scale(1.06,.82)', offset:.28 },
+        { transform:'translate(' + ((x + tx2) / 2) + 'px,' + ((y + ty2) / 2 - 40) + 'px) rotate(' + (side * 25) + 'deg) scale(.85)', offset:.65 },
+        { transform:'translate(' + tx2 + 'px,' + ty2 + 'px) rotate(' + (side * 40) + 'deg) scale(.6)' }
+      ], { duration:560, easing:'cubic-bezier(.4,0,.4,1)', fill:'forwards' });
+      a.onfinish = function(){ if (g.parentNode) g.parentNode.removeChild(g); if (n === list.length - 1) cb(); };
+    }, n * 70);
+  });
 }
 setup();
 if (RM){ cells.forEach(function(c){ place(c, true); c.g.classList.add('on'); }); ENTRY.classList.add('on'); EXIT.classList.add('on'); }
