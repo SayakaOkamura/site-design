@@ -3,11 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>株式会社アルターデザインコンサルティング（Alter Design Consulting）｜上流工程から伴走するAI ×ローコード開発支援</title>
-<!-- 016 裏表の机（2026-11-30）。本人「見てたら遊びたくなるような…会社サイトで遊べるからと言って、へえで終わりじゃない？」
-     「プレイマットひっくり返すと遊びになるとか？」→ 裏返せるサイト（reversible）と混ぜる（本人「別に混ぜてもいいんじゃない」「やってみて」）。
-     表は打ち合わせの机、マットを裏返すとボドゲの卓。同じ席に同じ人、物は同じ場所のまま一つずつゲームの道具になる。
-     会社案内⇔箱（会社概要）／企画書⇔ルールブック（企業理念）／流れ図⇔盤（事業内容）／提案資料四つ⇔札の束（サービス）／名刺⇔拡張デッキ（お問い合わせ）。
-     遊ぶのは卓の人たち。見ている人は裏返して眺め、押すと中身が卓の真ん中に開く（画面は動かさない）。文は ../content.js のまま -->
+<!-- 016 地続きの机（2026-11-30）。前の形（マットを裏返すとボドゲ）に本人「分担ハッキリしてるだけに見えちゃうか…？延長線上にあるように見える方がいいのかな」
+     → 裏返さず一つの机のまま、仕事の動きが遊びの手つきに見える形（本人「1でやってみて」）。裏返す形は「分けずにuraomoteの上書きでいいよ」で、このページに上書き。
+     流れ図の上を付箋が工程ごとに進む（すごろくの駒の進み方）。提案資料は一枚ずつ回される（札を配る手つき）。
+     動かすのは卓の人たち。見ている人は押すと中身が卓の真ん中に開く（画面は動かさない）。文は ../content.js のまま -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&display=swap">
 <style>
@@ -38,13 +37,11 @@ b{font-weight:700}
 .it:hover .lf, .it:focus-visible .lf{transform:translate(-3px,-8px); filter:drop-shadow(5px 9px 3px rgba(20,10,4,.22)) drop-shadow(18px 26px 18px rgba(20,10,4,.24))}
 .it.press .lf{transform:translate(0,1px); transition-duration:.08s}
 .it:focus{outline:none}
-body.flipping .it, body.open .it{pointer-events:none}
-.hand{transition:transform .35s cubic-bezier(.4,0,.3,1)}
-body.flipping .hand{transform:translate(0,-46px)}
-#curl{cursor:pointer}
-body.flipping #curl{pointer-events:none}
+body.open .it{pointer-events:none}
+.hand{transition:transform .3s cubic-bezier(.4,0,.3,1)}
+.box{transition:fill 1.4s ease}
+.box.hit{transition:none}
 
-/* 中身の札：卓の真ん中に出る。画面は動かさない */
 #card{position:fixed; z-index:5; overflow:auto; container-type:inline-size; background:#fffdf8; border-radius:14px; box-shadow:0 30px 70px rgba(0,0,0,.5);
   transform:translateY(14px) scale(.96); opacity:0; transition:transform .3s cubic-bezier(.3,1.3,.5,1), opacity .2s; pointer-events:none}
 #card.on{transform:none; opacity:1; pointer-events:auto}
@@ -62,12 +59,9 @@ body.flipping #curl{pointer-events:none}
 #x{position:absolute; top:20px; right:14px; width:32px; height:32px; border:0; border-radius:50%; background:none; font-size:20px; line-height:1; color:var(--sub); cursor:pointer}
 #x:hover{background:#f1eaf6}
 
-#foot{flex:none; display:flex; justify-content:flex-end; gap:1.6em; align-items:center; padding:4px clamp(14px,3vw,32px) 8px; font-size:11px; color:rgba(255,253,248,.6)}
+#foot{flex:none; display:flex; justify-content:flex-end; gap:1.6em; align-items:baseline; padding:4px clamp(14px,3vw,32px) 8px; font-size:11px; color:rgba(255,253,248,.6)}
 #foot a{color:inherit; text-decoration:underline}
-#flip{margin-right:auto; display:inline-flex; align-items:center; gap:.5em; padding:5px 14px; border:1px solid rgba(255,253,248,.5); border-radius:20px; background:none; color:#fffdf8; font:inherit; font-size:13px; font-weight:400; cursor:pointer}
-#flip:hover, #flip:focus-visible{background:rgba(255,253,248,.12); outline:none}
-#flip svg{width:16px; height:16px}
-@media (prefers-reduced-motion:reduce){ #card,.it,.lf,.hand{transition:none} }
+@media (prefers-reduced-motion:reduce){ #card,.it,.lf,.hand,.box{transition:none} }
 </style>
 
 <nav id="menu" aria-label="メニュー">
@@ -79,9 +73,10 @@ body.flipping #curl{pointer-events:none}
     <li><button type="button" data-k="seat">お問い合わせ</button></li>
   </ul>
 </nav>
-<svg id="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="打ち合わせの机。マットを裏返すとボードゲームの卓">
+<svg id="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="打ち合わせの机">
   <defs>
     <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="6" dy="9" stdDeviation="8" flood-color="#140a04" flood-opacity=".45"/></filter>
+    <filter id="sm" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="1.6" flood-color="#140a04" flood-opacity=".35"/></filter>
     <pattern id="woodp" width="240" height="40" patternUnits="userSpaceOnUse">
       <rect width="240" height="40" fill="#b88a5e"/>
       <path d="M0 8 C60 4 120 12 240 7 M0 22 C80 26 160 18 240 23 M0 34 C70 31 150 37 240 33" stroke="#a87b51" stroke-width="2" fill="none"/>
@@ -94,14 +89,11 @@ body.flipping #curl{pointer-events:none}
   <g id="people"></g>
   <rect x="90" y="96" width="1020" height="620" rx="26" fill="#8f6743" filter="url(#sh)"/>
   <rect x="90" y="90" width="1020" height="620" rx="26" fill="url(#woodp)"/>
-  <!-- マット：表（仕事）と裏（遊び）。物はマットの上 -->
-  <g id="mat">
-    <g id="work"></g>
-    <g id="play" style="display:none"></g>
-  </g>
+  <g id="desk"></g>
   <g id="hands"></g>
+  <g id="air"></g>
 </svg>
-<footer id="foot"><button id="flip" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5 A5.5 5.5 0 0 1 13 5 M13 2 v3 h-3 M13.5 9.5 A5.5 5.5 0 0 1 3 11 M3 14 v-3 h3"/></svg><span>裏返す</span></button><a id="privacy" target="_blank" rel="noopener"></a><a id="aipol"></a><small id="copy"></small></footer>
+<footer id="foot"><a id="privacy" target="_blank" rel="noopener"></a><a id="aipol"></a><small id="copy"></small></footer>
 <div id="card" role="dialog" aria-modal="false" aria-labelledby="card-h"><div class="band"></div><button id="x" type="button" aria-label="閉じる">×</button><div class="in"><p class="kind"></p><h2 id="card-h" class="serif"></h2><div class="body"></div></div></div>
 
 <script src="../content.js"></script>
@@ -114,82 +106,66 @@ document.getElementById('copy').textContent = A.copyright;
 var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function el(p, tag, a){ var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
 function tx(p, x, y, s, a){ var t = el(p,'text',Object.assign({x:x,y:y,'text-anchor':'middle'}, a || {})); t.textContent = s; return t; }
-var svg = document.getElementById('scene'), Pp = document.getElementById('people'), HL = document.getElementById('hands');
-var MAT = document.getElementById('mat'), WK = document.getElementById('work'), PL = document.getElementById('play');
+var svg = document.getElementById('scene'), Pp = document.getElementById('people'), HL = document.getElementById('hands'), D = document.getElementById('desk'), AIR = document.getElementById('air');
 var seed = 11; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
 function jit(a){ return (rnd() * 2 - 1) * a; }
 var P = '#654087', CC = ['#2f8fa8','#d99a2b','#d0708a','#4a9d6a'];
+var NOTE = ['#ffe27a','#ffb7c9','#b9ebcb'];   /* 三人それぞれの付箋の色 */
 
-/* ── 人：三人と空いている椅子。席はどちらの面でも同じ ── */
-var HANDS = [];
+/* ── 人：三人と空いている椅子。手元はノートとペン、回ってきた資料はノートの横に重なる ── */
+var PEOPLE = [];
 function person(x, y, rot, col){
   var g = el(Pp,'g',{transform:'translate('+ x +','+ y +') rotate('+ rot +')'});
   el(g,'ellipse',{cx:4,cy:6,rx:94,ry:48,fill:'#000',opacity:.35,filter:'url(#sh)'});
   el(g,'ellipse',{cx:0,cy:0,rx:92,ry:46,fill:col});
   el(g,'circle',{cx:0,cy:-6,r:34,fill:'#3a2a22'});
   var o = el(HL,'g',{transform:'translate('+ x +','+ y +') rotate('+ rot +')'}), h = el(o,'g',{'class':'hand'});
-  /* 手元の物：表はノートとペン、裏は手札 */
-  var w = el(h,'g',{'class':'side-w'}), p = el(h,'g',{'class':'side-p',style:'display:none'});
-  el(w,'rect',{x:-30,y:70,width:60,height:44,rx:3,fill:'#fffdf8',transform:'rotate(' + jit(6) + ')',filter:'url(#sh)'});
-  for (var l = 0; l < 4; l++) el(w,'line',{x1:-22,y1:82 + l * 8,x2:22,y2:82 + l * 8,stroke:'#d8d2e2','stroke-width':1});
-  el(w,'rect',{x:36,y:64,width:5,height:46,rx:2,fill:'#2a2f3a',transform:'rotate(18 38 86)'});
-  for (var s = -1; s <= 1; s++) el(p,'rect',{x:-16 + s * 22,y:70,width:32,height:44,rx:4,fill:'#fffdf8',stroke:CC[(HANDS.length + s + 4) % 4],'stroke-width':2,transform:'rotate('+ (s * 10 + jit(3)) +' 0 92)',filter:'url(#sh)'});
+  var pile = el(h,'g',{});
+  el(h,'rect',{x:-30,y:70,width:60,height:44,rx:3,fill:'#fffdf8',transform:'rotate(' + jit(6) + ')',filter:'url(#sm)'});
+  for (var l = 0; l < 4; l++) el(h,'line',{x1:-22,y1:82 + l * 8,x2:22,y2:82 + l * 8,stroke:'#d8d2e2','stroke-width':1});
+  el(h,'rect',{x:36,y:64,width:5,height:46,rx:2,fill:'#2a2f3a',transform:'rotate(18 38 86)'});
   [-50, 50].forEach(function(hx){ el(h,'circle',{cx:hx + 2,cy:61,r:14,fill:'#2a1608',opacity:.3}); el(h,'circle',{cx:hx,cy:58,r:14,fill:'#e9c7a6'}); });
-  HANDS.push(h); return h;
+  var p = { x:x, y:y, rot:rot, hand:h, pile:pile, got:[] };
+  PEOPLE.push(p); return p;
 }
 person(600, 46, 0, '#5b6f8f'); person(46, 400, -90, '#8f5b6f'); person(1154, 400, 90, '#5b8f78');
 var chair = el(Pp,'g',{transform:'translate(600,770)'});
 el(chair,'rect',{x:-80,y:-36,width:160,height:70,rx:16,fill:'#4a3a32',stroke:'#5e4a40','stroke-width':3});
+/* 人の向きの座標 → 卓の座標 */
+function toDesk(p, lx, ly){ var r = p.rot * Math.PI / 180; return [p.x + lx * Math.cos(r) - ly * Math.sin(r), p.y + lx * Math.sin(r) + ly * Math.cos(r)]; }
+function nudge(p){ p.hand.style.transform = 'translate(0,14px)'; setTimeout(function(){ p.hand.style.transform = ''; }, 380); }
 
-/* 物：外の .it が位置と傾き、中の .lf が持ち上がる */
-function item(side, attrs, flat){ var o = el(side,'g',attrs); el(o,'g',{'class':'lf' + (flat ? ' flat' : '')}); return o.firstChild; }
+function item(attrs, flat){ var o = el(D,'g',attrs); el(o,'g',{'class':'lf' + (flat ? ' flat' : '')}); return o.firstChild; }
 function it(k, label, tr){ return {'class':'it',tabindex:0,role:'button','aria-label':label,'data-k':k,transform:tr}; }
 
-/* ── マット ── */
-el(WK,'rect',{x:128,y:118,width:944,height:566,rx:16,fill:'url(#gridp)'});
-el(WK,'rect',{x:140,y:130,width:920,height:542,rx:10,fill:'none',stroke:'#56626e','stroke-width':1.5});
-el(PL,'rect',{x:128,y:118,width:944,height:566,rx:16,fill:'#3d6b5c'});
-el(PL,'rect',{x:140,y:130,width:920,height:542,rx:10,fill:'none',stroke:'#c9b37a','stroke-width':2});
-/* 角がめくれて、裏の色が少し見える（押すと裏返る） */
-function curl(side, other){
-  var g = el(side,'g',{id:side === WK ? 'curl' : 'curl2'}); g.style.cursor = 'pointer';
-  el(g,'path',{d:'M1072 640 L1072 684 L1028 684 Z',fill:'#8f6743',opacity:.6});
-  el(g,'path',{d:'M1072 640 Q1050 650 1028 684 L1066 668 Z',fill:other});
-  g.addEventListener('click', flip);
-}
-curl(WK, '#3d6b5c'); curl(PL, '#3b4650');
+/* ── 机のマット ── */
+el(D,'rect',{x:128,y:118,width:944,height:566,rx:16,fill:'url(#gridp)'});
+el(D,'rect',{x:140,y:130,width:920,height:542,rx:10,fill:'none',stroke:'#56626e','stroke-width':1.5});
 
-/* ── 流れ図 ⇔ 盤（事業内容）：真ん中 ── */
+/* ── 流れ図（事業内容）：工程の箱を矢印でつなぐ。付箋がここを進む ── */
 var cells = [];
 for (var i = 0; i < 9; i++) cells.push([410 + i * 47.5, 240]);
 for (i = 1; i < 6; i++) cells.push([790, 240 + i * 46]);
 for (i = 1; i < 9; i++) cells.push([790 - i * 47.5, 470]);
 for (i = 5; i > 0; i--) cells.push([410, 240 + i * 46 - 46]);
-var catchL = A.catch.split('<br>');
-/* 表：流れ図の紙。マスの場所に工程の箱、矢印でつなぐ */
-var wb = item(WK, it('board','流れ図（事業内容）','rotate(-1.2 600 370)'), true);
+var BR = -1.2, wb = item(it('board','流れ図（事業内容）','rotate(' + BR + ' 600 370)'), true);
 el(wb,'rect',{x:390,y:220,width:420,height:300,rx:3,fill:'#fdfdfb'});
-cells.forEach(function(c, j){
-  var n = cells[(j + 1) % cells.length];
-  if (j < cells.length - 1) el(wb,'line',{x1:c[0],y1:c[1],x2:n[0],y2:n[1],stroke:'#b9c0c8','stroke-width':1.4});
-});
-cells.forEach(function(c, j){ var key = j % 6 === 0; el(wb,'rect',{x:c[0]-15,y:c[1]-11,width:30,height:22,rx:key ? 11 : 3,fill:key ? '#efe6f6' : '#fff',stroke:key ? '#9b7fb8' : '#aab3bd','stroke-width':1.3}); });
-catchL.forEach(function(ln, q){ tx(wb, 600, 342 + q * 32, ln, {'class':'serif','font-size':18.5,fill:'#2a0e3e'}); });
+cells.forEach(function(c, j){ var n = cells[(j + 1) % cells.length]; el(wb,'line',{x1:c[0],y1:c[1],x2:n[0],y2:n[1],stroke:'#b9c0c8','stroke-width':1.4}); });
+var boxes = cells.map(function(c, j){ var key = j % 6 === 0; return el(wb,'rect',{'class':'box',x:c[0]-15,y:c[1]-11,width:30,height:22,rx:key ? 11 : 3,fill:key ? '#efe6f6' : '#ffffff',stroke:key ? '#9b7fb8' : '#aab3bd','stroke-width':1.3,'data-f':key ? '#efe6f6' : '#ffffff'}); });
+A.catch.split('<br>').forEach(function(ln, q){ tx(wb, 600, 342 + q * 32, ln, {'class':'serif','font-size':18.5,fill:'#2a0e3e'}); });
 tx(wb, 600, 410, 'Alter Design consulting', {'font-size':12,fill:'#715189','letter-spacing':'.12em'});
-/* 裏：すごろくの盤。駒が勝手に進む */
-var pb = item(PL, it('board','盤（事業内容）','rotate(-1.2 600 370)'), true);
-el(pb,'rect',{x:392,y:223,width:420,height:300,rx:10,fill:'#cbbfa9'});
-el(pb,'rect',{x:390,y:220,width:420,height:300,rx:10,fill:'#fbf6ec'});
-el(pb,'rect',{x:398,y:228,width:404,height:284,rx:6,fill:'none',stroke:'#e6dbc8','stroke-width':1.5});
-cells.forEach(function(c, j){ el(pb,'rect',{x:c[0]-17,y:c[1]-17,width:34,height:34,rx:5,fill:j % 6 === 0 ? '#efe6f6' : '#fff',stroke:'#dccfe6','stroke-width':1.5}); });
-catchL.forEach(function(ln, q){ tx(pb, 600, 342 + q * 32, ln, {'class':'serif','font-size':18.5,fill:'#2a0e3e'}); });
-tx(pb, 600, 410, 'Alter Design consulting', {'font-size':12,fill:'#715189','letter-spacing':'.12em'});
-var tokens = [0, 7, 15].map(function(at, j){ var t = el(pb,'g',{}); el(t,'circle',{r:11,fill:['#5b6f8f','#8f5b6f','#5b8f78'][j],stroke:'#fff','stroke-width':2.5}); return { g:t, at:at, x:0, y:0 }; });
-function place(t){ var c = cells[t.at % cells.length]; t.x = c[0] + (tokens.indexOf(t) - 1) * 6; t.y = c[1]; t.g.setAttribute('transform','translate('+ t.x +','+ t.y +')'); }
-tokens.forEach(place);
+/* 付箋：三人それぞれ一枚。少し斜めに貼ってあり、角が折れている */
+var notes = [0, 7, 15].map(function(at, j){
+  var g = el(wb,'g',{}), r = jit(10);  /* 工程の箱より少し大きい */
+  el(g,'path',{d:'M-12 -12 H12 V7 L7 12 H-12 Z',fill:NOTE[j],transform:'rotate(' + r + ')',filter:'url(#sm)'});
+  el(g,'path',{d:'M12 7 L7 7 L7 12 Z',fill:'rgba(0,0,0,.12)',transform:'rotate(' + r + ')'});
+  return { g:g, at:at, x:0, y:0, j:j };
+});
+function spot(n){ var c = cells[n.at % cells.length]; return [c[0] + (n.j - 1) * 5, c[1] - 1]; }
+notes.forEach(function(n){ var p = spot(n); n.x = p[0]; n.y = p[1]; n.g.setAttribute('transform','translate(' + n.x + ',' + n.y + ')'); });
 
-/* ── 会社案内 ⇔ 箱（会社概要）：左上 ── */
-var wbox = item(WK, it('box','会社案内（会社概要）','rotate(-7 250 200)'));
+/* ── 会社案内（会社概要）：左上 ── */
+var wbox = item(it('box','会社案内（会社概要）','rotate(-7 250 200)'));
 el(wbox,'rect',{x:140,y:130,width:230,height:150,rx:2,fill:'#fdfdfb'});
 el(wbox,'line',{x1:216.6,y1:130,x2:216.6,y2:280,stroke:'#e2e0e6','stroke-width':1.2}); el(wbox,'line',{x1:293.3,y1:130,x2:293.3,y2:280,stroke:'#e2e0e6','stroke-width':1.2});
 el(wbox,'rect',{x:293.3,y:130,width:76.7,height:150,fill:P});
@@ -197,31 +173,17 @@ el(wbox,'circle',{cx:331.6,cy:190,r:15,fill:'none',stroke:'#fff','stroke-width':
 tx(wbox, 331.6, 232, 'Alter Design', {'font-size':10,fill:'#fff'});
 tx(wbox, 255, 175, '会社概要', {'font-size':13,fill:'#2a0e3e','font-weight':700});
 for (var l2 = 0; l2 < 5; l2++){ el(wbox,'rect',{x:228,y:190 + l2 * 12,width:52 - (l2 % 2) * 14,height:4,rx:2,fill:'#dcd6e4'}); el(wbox,'rect',{x:152,y:150 + l2 * 22,width:52,height:4,rx:2,fill:'#e4e0ea'}); }
-var pbox = item(PL, it('box','箱（会社概要）','rotate(-7 250 200)'));
-el(pbox,'rect',{x:145,y:137,width:230,height:150,rx:8,fill:'#3f2656'});
-el(pbox,'rect',{x:140,y:130,width:230,height:150,rx:8,fill:P});
-el(pbox,'rect',{x:150,y:140,width:210,height:130,rx:4,fill:'none',stroke:'rgba(255,255,255,.35)'});
-el(pbox,'circle',{cx:200,cy:205,r:22,fill:'none',stroke:'#fff','stroke-width':6}); el(pbox,'circle',{cx:200,cy:205,r:15,fill:'none',stroke:'#bb7eea','stroke-width':2});
-tx(pbox, 290, 200, 'Alter Design', {'font-size':19,fill:'#fff'}); tx(pbox, 300, 220, 'consulting', {'font-size':11,fill:'#fff'});
 
-/* ── 企画書 ⇔ ルールブック（企業理念）：右上 ── */
-var wbook = item(WK, it('book','企画書（企業理念）','rotate(6 930 210)'));
+/* ── 企画書（企業理念）：右上 ── */
+var wbook = item(it('book','企画書（企業理念）','rotate(6 930 210)'));
 for (var pg = 3; pg >= 1; pg--) el(wbook,'rect',{x:860 + pg * 2,y:120 + pg * 2.5,width:150,height:190,fill:'#f1f0ec',stroke:'#d9d6cf','stroke-width':.8});
 el(wbook,'rect',{x:860,y:120,width:150,height:190,fill:'#fdfdfb'});
 el(wbook,'rect',{x:866,y:112,width:18,height:30,rx:3,fill:'none',stroke:'#8d96a0','stroke-width':3});
 tx(wbook, 935, 162, '企業理念', {'font-size':12,fill:'#715189','letter-spacing':'.1em'});
 tx(wbook, 935, 196, '遊ぶように', {'class':'serif','font-size':18,fill:'#2a0e3e'}); tx(wbook, 935, 220, '働く', {'class':'serif','font-size':18,fill:'#2a0e3e'});
 for (var l3 = 0; l3 < 5; l3++) el(wbook,'rect',{x:880,y:240 + l3 * 11,width:110 - (l3 % 3) * 18,height:4,rx:2,fill:'#e2dee8'});
-var pbook = item(PL, it('book','ルールブック（企業理念）','rotate(6 930 210)'));
-el(pbook,'rect',{x:864,y:124,width:150,height:190,rx:3,fill:'#e9e0cf'});
-for (pg = 1; pg < 5; pg++){ el(pbook,'line',{x1:1010 + pg * .9,y1:126,x2:1010 + pg * .9,y2:310 + pg * .9,stroke:'#cfc3ae','stroke-width':.7}); el(pbook,'line',{x1:864,y1:310 + pg * .9,x2:1012,y2:310 + pg * .9,stroke:'#cfc3ae','stroke-width':.7}); }
-el(pbook,'rect',{x:860,y:120,width:150,height:190,rx:4,fill:'#fbf6ec'});
-el(pbook,'rect',{x:860,y:120,width:12,height:190,fill:'#e4d7ee'});
-el(pbook,'line',{x1:872,y1:120,x2:872,y2:310,stroke:'#c9b6da','stroke-width':1.2});
-tx(pbook, 940, 175, 'ルールブック', {'font-size':13,fill:'#715189','letter-spacing':'.1em'});
-tx(pbook, 940, 222, '遊ぶように', {'class':'serif','font-size':20,fill:'#2a0e3e'}); tx(pbook, 940, 250, '働く', {'class':'serif','font-size':20,fill:'#2a0e3e'});
 
-/* ── 提案資料 ⇔ 札の束（サービス）：四つ ── */
+/* ── 提案資料（サービス）：四つ。ここから一枚ずつ回される ── */
 var DECK = [
   { k:'a', cut:[5,10], x:282, y:392, r:-6 },
   { k:'b', cut:[6,13], x:300, y:582, r:5 },
@@ -234,11 +196,10 @@ var ICON = {
   c:'M0 -14a6 6 0 1 0 .1 0 M-18 10a6 6 0 1 0 .1 0 M18 10a6 6 0 1 0 .1 0 M0 -2 L-14 10 M0 -2 L14 10 M-12 16h24',
   d:'M0 16 C-14 0 -14 -16 0 -16 C14 -16 14 0 0 16 Z M0 -10a4 4 0 1 0 .1 0'
 };
-function lines(d, ttl){ var out = [], at = 0; d.cut.concat([ttl.length]).forEach(function(e){ out.push(ttl.slice(at, e).trim()); at = e; }); return out; }
 DECK.forEach(function(d, j){
-  var c = CC[j], ttl = A.services[j].title, L = lines(d, ttl), tr = 'translate('+ d.x +','+ d.y +') rotate('+ d.r +')';
-  /* 表：クリップで留めた紙の束。色は左の帯だけ */
-  var w = item(WK, it(d.k, '提案資料（' + ttl + '）', tr));
+  var c = CC[j], ttl = A.services[j].title, L = [], at = 0;
+  d.cut.concat([ttl.length]).forEach(function(e){ L.push(ttl.slice(at, e).trim()); at = e; });
+  var w = item(it(d.k, '提案資料（' + ttl + '）', 'translate('+ d.x +','+ d.y +') rotate('+ d.r +')'));
   for (var s = 3; s >= 1; s--) el(w,'rect',{x:-68,y:-88,width:136,height:176,fill:'#f1f0ec',stroke:'#d9d6cf','stroke-width':.8,transform:'translate('+ s * 1.6 +','+ s * 2 +')'});
   el(w,'rect',{x:-68,y:-88,width:136,height:176,fill:'#fdfdfb'});
   el(w,'rect',{x:-68,y:-88,width:7,height:176,fill:c});
@@ -246,98 +207,89 @@ DECK.forEach(function(d, j){
   el(w,'path',{d:ICON[d.k],fill:'none',stroke:c,'stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate(-26,-50) scale(.62)'});
   L.forEach(function(ln, q){ tx(w, -50, -8 + q * 19, ln, {'font-size':13.5,fill:'#2a0e3e','font-weight':700,'text-anchor':'start'}); });
   for (var r = 0; r < 3; r++) el(w,'rect',{x:-50,y:52 + r * 10,width:96 - r * 22,height:4,rx:2,fill:'#e2dee8'});
-  /* 裏：札の束 */
-  var g = item(PL, it(d.k, 'サービス（' + ttl + '）', tr));
-  for (s = 7; s >= 1; s--) el(g,'rect',{x:-68,y:-88,width:136,height:176,rx:9,fill:s % 2 ? '#ece4d6' : '#f4ede2',stroke:'#cbbfad','stroke-width':.8,transform:'translate('+ (s * 1.1 + jit(1.6)) +','+ (s * 1.5 + jit(1.2)) +') rotate('+ jit(2.2) +')'});
-  el(g,'rect',{x:-68,y:-88,width:136,height:176,rx:9,fill:'#fffdf8',stroke:c,'stroke-width':3});
-  el(g,'rect',{x:-68,y:-88,width:136,height:28,rx:9,fill:c}); el(g,'rect',{x:-68,y:-70,width:136,height:10,fill:c});
-  tx(g, 0, -69, 'サービス', {'font-size':12,fill:'#fff','letter-spacing':'.15em'});
-  el(g,'path',{d:ICON[d.k],fill:'none',stroke:c,'stroke-width':2.6,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate(0,-22) scale(.9)'});
-  L.forEach(function(ln, q){ tx(g, 0, 22 + q * 19 + (3 - L.length) * 9, ln, {'font-size':14,fill:'#2a0e3e','font-weight':700}); });
 });
 
-/* ── 名刺 ⇔ 拡張デッキ（お問い合わせ）：空いている席の前 ── */
-var wseat = item(WK, it('seat','名刺（お問い合わせ）','translate(600,628) rotate(-3)'));
+/* ── 名刺（お問い合わせ）：空いている席の前 ── */
+var wseat = item(it('seat','名刺（お問い合わせ）','translate(600,628) rotate(-3)'));
 for (var s3 = 4; s3 >= 1; s3--) el(wseat,'rect',{x:-82,y:-48,width:164,height:96,rx:3,fill:'#f3f2ee',stroke:'#d9d6cf','stroke-width':.8,transform:'translate('+ s3 * 1.2 +','+ s3 * 1.6 +')'});
 el(wseat,'rect',{x:-82,y:-48,width:164,height:96,rx:3,fill:'#fdfdfb'});
 el(wseat,'circle',{cx:-56,cy:-22,r:11,fill:'none',stroke:P,'stroke-width':3.5}); el(wseat,'circle',{cx:-56,cy:-22,r:7,fill:'none',stroke:'#bb7eea','stroke-width':1.2});
 tx(wseat, -38, -18, 'Alter Design', {'font-size':11,fill:'#2a0e3e','text-anchor':'start'});
 el(wseat,'path',{d:'M-14 -8 h28 v20 h-28 z M-14 -8 l14 11 l14 -11',fill:'none',stroke:P,'stroke-width':2,'stroke-linejoin':'round',transform:'translate(-52,26) scale(.8)'});
 tx(wseat, 10, 30, 'お問い合わせ', {'font-size':14,fill:'#2a0e3e','font-weight':700});
-var pseat = item(PL, it('seat','拡張デッキ（お問い合わせ）','translate(600,616) rotate(-3)'));
-for (var s2 = 6; s2 >= 1; s2--){ var under = el(pseat,'g',{transform:'translate('+ (s2 * 1.1 + jit(1.4)) +','+ (s2 * 1.5 + jit(1.1)) +') rotate('+ jit(1.8) +')'});
-  el(under,'rect',{x:-68,y:-88,width:136,height:176,rx:9,fill:P,stroke:'#4b2d68','stroke-width':1}); }
-el(pseat,'rect',{x:-68,y:-88,width:136,height:176,rx:9,fill:'#fffdf8',stroke:P,'stroke-width':3});
-el(pseat,'rect',{x:-68,y:-88,width:136,height:28,rx:9,fill:P}); el(pseat,'rect',{x:-68,y:-70,width:136,height:10,fill:P});
-el(pseat,'path',{d:'M-20 -14 h40 v28 h-40 z M-20 -14 l20 16 l20 -16',fill:'none',stroke:P,'stroke-width':2.6,'stroke-linejoin':'round',transform:'translate(0,-6)'});
-tx(pseat, 0, 44, 'お問い合わせ', {'font-size':15,fill:'#2a0e3e','font-weight':700});
 
-/* ── 裏の面：卓の人たちが遊んでいる（駒が進み、手番の人の手が動く） ── */
-var turn = 0, side = 'w';
-function play(){
-  var t = tokens[turn % 3], steps = 1 + (Math.random() * 3 | 0);
-  var from = [t.x, t.y]; t.at += steps; var c = cells[t.at % cells.length], to = [c[0] + (turn % 3 - 1) * 6, c[1]];
-  var t0 = performance.now(), dur = 380 * steps;
-  (function f(now){ var k = Math.min(1, (now - t0) / dur), e = k * (2 - k), h = Math.abs(Math.sin(k * Math.PI * steps)) * 10;
-    t.g.setAttribute('transform','translate('+ (from[0] + (to[0] - from[0]) * e) +','+ (from[1] + (to[1] - from[1]) * e - h) +')');
-    if (k < 1) requestAnimationFrame(f); else { t.x = to[0]; t.y = to[1]; } })(t0);
-  var hd = HANDS[turn % 3]; hd.style.transform = 'translate(0,14px)'; setTimeout(function(){ hd.style.transform = ''; }, 400);
+/* ── 仕事の手つき：付箋を進める（駒の進み方）。進んだ先の工程が一瞬色づく ── */
+var turn = 0;
+function advance(){
+  var who = turn % 3, n = notes[who], p = PEOPLE[who], steps = 1 + (Math.random() * 3 | 0);
+  nudge(p);
+  var t0 = performance.now(), each = 300;
+  (function hop(k){
+    var from = [n.x, n.y]; n.at++; var to = spot(n), s0 = performance.now();
+    (function f(now){
+      var q = Math.min(1, (now - s0) / each), e = q * (2 - q);
+      n.g.setAttribute('transform','translate(' + (from[0] + (to[0] - from[0]) * e) + ',' + (from[1] + (to[1] - from[1]) * e - Math.sin(q * Math.PI) * 9) + ')');
+      if (q < 1) return requestAnimationFrame(f);
+      n.x = to[0]; n.y = to[1];
+      if (k > 1) return hop(k - 1);
+      var b = boxes[n.at % cells.length]; b.classList.add('hit'); b.setAttribute('fill', NOTE[who]);
+      requestAnimationFrame(function(){ b.classList.remove('hit'); setTimeout(function(){ b.setAttribute('fill', b.getAttribute('data-f')); }, 60); });
+    })(s0);
+  })(steps);
   turn++;
 }
-if (!RM) setInterval(function(){ if (side === 'p' && !document.body.classList.contains('open') && !document.body.classList.contains('flipping')) play(); }, 1900);
 
-/* ── 裏返す：マットが持ち上がって縦に返り、物は同じ場所のまま道具が替わる ── */
-var flipBtn = document.getElementById('flip');
-function flip(){
-  if (document.body.classList.contains('flipping')) return;
-  close();
-  document.body.classList.add('flipping');
-  var t0 = performance.now(), dur = RM ? 0 : 760, swapped = false;
-  setTimeout(function(){
-    (function f(now){
-      var k = dur ? Math.min(1, (now - t0 - 200) / dur) : 1; if (k < 0) k = 0;
-      var e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, sy = Math.cos(e * Math.PI), lift = Math.sin(e * Math.PI);
-      if (!swapped && e >= .5){ swapped = true; swap(); }
-      MAT.setAttribute('transform', 'translate(600,' + (401 - lift * 30) + ') scale(' + (1 + lift * .04) + ',' + Math.max(.01, Math.abs(sy)) + ') translate(-600,-401)');
-      if (k < 1) return requestAnimationFrame(f);
-      MAT.removeAttribute('transform'); document.body.classList.remove('flipping');
-    })(performance.now());
-  }, RM ? 0 : 200);   /* 先に手を引っ込める */
+/* ── 仕事の手つき：提案資料を一枚、誰かに回す（札を配る手つき） ── */
+var dealt = 0;
+function deal(){
+  var d = DECK[dealt % 4], j = 'abcd'.indexOf(d.k), p = PEOPLE[(dealt * 2 + 1) % 3]; dealt++;
+  var slot = p.got.length % 3, end = toDesk(p, 62 + slot * 6, 96 - slot * 4), rEnd = p.rot + 8 - slot * 6;
+  var g = el(AIR,'g',{}), sh = el(g,'g',{});
+  el(sh,'rect',{x:-20,y:-26,width:40,height:52,fill:'#fdfdfb',filter:'url(#sm)'}); el(sh,'rect',{x:-20,y:-26,width:3.5,height:52,fill:CC[j]});
+  for (var r = 0; r < 3; r++) el(sh,'rect',{x:-12,y:-12 + r * 8,width:24 - r * 6,height:2.5,rx:1,fill:'#e2dee8'});
+  var t0 = performance.now(), dur = 700, from = [d.x, d.y], rFrom = d.r;
+  (function f(now){
+    var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), lift = Math.sin(k * Math.PI);
+    var x = from[0] + (end[0] - from[0]) * e, y = from[1] + (end[1] - from[1]) * e - lift * 30, rr = rFrom + (rEnd - rFrom) * e + lift * 20;
+    g.setAttribute('transform','translate(' + x + ',' + y + ') rotate(' + rr + ') scale(' + (1 + lift * .12) + ')');
+    if (k < 1) return requestAnimationFrame(f);
+    /* 手元に重ねる（三枚まで。四枚目で一番古いのを片づける） */
+    AIR.removeChild(g);
+    var keep = el(p.pile,'g',{transform:'translate(' + (62 + slot * 6) + ',' + (96 - slot * 4) + ') rotate(' + (8 - slot * 6) + ')'}); keep.appendChild(sh);
+    p.got.push(keep); if (p.got.length > 3){ var old = p.got.shift(); old.parentNode.removeChild(old); }
+    nudge(p);
+  })(t0);
 }
-function swap(){
-  side = side === 'w' ? 'p' : 'w';
-  WK.style.display = side === 'w' ? '' : 'none'; PL.style.display = side === 'p' ? '' : 'none';
-  [].forEach.call(document.querySelectorAll('.side-w'), function(e){ e.style.display = side === 'w' ? '' : 'none'; });
-  [].forEach.call(document.querySelectorAll('.side-p'), function(e){ e.style.display = side === 'p' ? '' : 'none'; });
-  flipBtn.querySelector('span').textContent = side === 'w' ? '裏返す' : '表に返す';
+var busy = function(){ return document.body.classList.contains('open') || document.hidden; };
+if (!RM){
+  setInterval(function(){ if (!busy()) advance(); }, 2200);
+  setTimeout(function(){ setInterval(function(){ if (!busy()) deal(); }, 5200); }, 1300);
 }
-flipBtn.addEventListener('click', flip);
 
 /* ── 中身：../content.js から ── */
 var biz = A.company.filter(function(r){ return r[0] === '事業内容'; })[0];
 var C = {
-  board:{ c:P, w:'流れ図', p:'盤', n:'事業内容', h:'<h3>' + A.catch.replace(/<br>/g, '') + '</h3><p>' + A.lead + '</p>' + (biz ? '<p>' + biz[1] + '</p>' : '') },
-  book:{ c:P, w:'企画書', p:'ルールブック', n:A.philosophy.title, h:'<h3>' + A.philosophy.head + '</h3><p>' + A.philosophy.body + '</p>' },
-  box:{ c:P, w:'会社案内', p:'箱のうら', n:'会社概要', h:'<dl>' + A.company.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + r[1] + (r[0] === '所在地' ? '<p class="acc">【アクセス】<br>' + A.access.join('<br>') + '</p>' : '') + '</dd>'; }).join('') + '</dl>' },
-  seat:{ c:P, w:'名刺', p:'拡張デッキ', n:'お問い合わせ', h:'<p>' + A.contact.body + '</p><a class="mail" href="' + A.contact.href + '">' + A.contact.button + '</a>' }
+  board:{ c:P, kind:'流れ図', n:'事業内容', h:'<h3>' + A.catch.replace(/<br>/g, '') + '</h3><p>' + A.lead + '</p>' + (biz ? '<p>' + biz[1] + '</p>' : '') },
+  book:{ c:P, kind:'企画書', n:A.philosophy.title, h:'<h3>' + A.philosophy.head + '</h3><p>' + A.philosophy.body + '</p>' },
+  box:{ c:P, kind:'会社案内', n:'会社概要', h:'<dl>' + A.company.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + r[1] + (r[0] === '所在地' ? '<p class="acc">【アクセス】<br>' + A.access.join('<br>') + '</p>' : '') + '</dd>'; }).join('') + '</dl>' },
+  seat:{ c:P, kind:'名刺', n:'お問い合わせ', h:'<p>' + A.contact.body + '</p><a class="mail" href="' + A.contact.href + '">' + A.contact.button + '</a>' }
 };
-'abcd'.split('').forEach(function(k, j){ C[k] = { c:CC[j], w:'提案資料', p:'基本デッキ', n:A.services[j].title, h:'<p>' + A.services[j].body + '</p>' }; });
-C.svc = { c:'linear-gradient(90deg,#2f8fa8 25%,#d99a2b 25% 50%,#d0708a 50% 75%,#4a9d6a 75%)', w:'提案資料', p:'基本デッキ', n:A.servicesTitle,
+'abcd'.split('').forEach(function(k, j){ C[k] = { c:CC[j], kind:'提案資料', n:A.services[j].title, h:'<p>' + A.services[j].body + '</p>' }; });
+C.svc = { c:'linear-gradient(90deg,#2f8fa8 25%,#d99a2b 25% 50%,#d0708a 50% 75%,#4a9d6a 75%)', kind:'提案資料', n:A.servicesTitle,
   h:'abcd'.split('').map(function(k){ return '<h3 style="border-left:4px solid ' + C[k].c + '; padding-left:10px">' + C[k].n + '</h3>' + C[k].h; }).join('<div style="height:14px"></div>') };
 
 var card = document.getElementById('card'), menu = [].slice.call(document.querySelectorAll('#menu button')), opener = null;
-/* 札の置き場：卓の真ん中（人の手と手元の物をよける） */
-function spot(){
+function place(){
   var m = svg.getScreenCTM();
-  function pt(x, y){ var p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(m); }
+  function pt(x, y){ var q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }
   var a = pt(330, 170), b = pt(870, 650);
   card.style.left = a.x + 'px'; card.style.top = a.y + 'px'; card.style.width = (b.x - a.x) + 'px'; card.style.maxHeight = (b.y - a.y) + 'px';
 }
 function current(k){ menu.forEach(function(b){ var bk = b.getAttribute('data-k'); b.setAttribute('aria-current', bk === k || (k && 'abcd'.indexOf(k) >= 0 && bk === 'svc') ? 'true' : 'false'); }); }
 function open(k, from){
-  var c = C[k]; opener = from || null; spot();
+  var c = C[k]; opener = from || null; place();
   card.querySelector('.band').style.background = c.c;
-  card.querySelector('.kind').textContent = side === 'w' ? c.w : c.p;
+  card.querySelector('.kind').textContent = c.kind;
   card.querySelector('h2').textContent = c.n;
   card.querySelector('.body').innerHTML = c.h;
   card.scrollTop = 0; card.classList.add('on'); document.body.classList.add('open'); current(k);
@@ -364,8 +316,7 @@ document.getElementById('x').addEventListener('click', close);
 svg.addEventListener('click', function(e){ if (document.body.classList.contains('open') && !e.target.closest('.it')) close(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
 
-/* 高さの低い窓では、卓のまわりを詰めて大きく見せる */
 function base(){ svg.setAttribute('viewBox', innerHeight < 700 && innerWidth > innerHeight ? '70 64 1060 676' : '0 0 1200 800'); }
-base(); addEventListener('resize', function(){ base(); if (document.body.classList.contains('open')) spot(); });
+base(); addEventListener('resize', function(){ base(); if (document.body.classList.contains('open')) place(); });
 })();
 </script>
