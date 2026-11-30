@@ -44,13 +44,11 @@ body.open .it{pointer-events:none}
 #tiles.gone{opacity:0}
 /* できあがった瞬間、まわりの散らかりが沈んで盤の上の一本だけが浮かぶ */
 #dim{opacity:0; transition:opacity .6s ease; pointer-events:none}
-body.made #dim{opacity:.5}
+
 .tile .rd{transition:stroke .25s}
-.tile.on .rd{stroke:#ffcf3f}
-.tile.on .tb{fill:#fff8dc}
 .end{transform-box:fill-box; transform-origin:center; transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
-.end.on{transform:scale(1.35)}
-.end.on circle{fill:#ffcf3f}
+.end.on circle{fill:#654087}
+.end.on path{stroke:#fff}
 
 /* 中身の札：押した物の所から伏せたまま出てきて、卓の真ん中でめくれる。閉じると伏せて戻る */
 #card{position:fixed; z-index:5; perspective:1600px; visibility:hidden; pointer-events:none}
@@ -345,7 +343,7 @@ function done(){
   cells.forEach(function(c, i){ setTimeout(function(){ c.g.classList.add('on'); }, 120 + i * 110); });
   var end = 120 + cells.length * 110;
   setTimeout(function(){
-    EXIT.classList.add('on'); document.body.classList.add('made');
+    EXIT.classList.add('on');
     ROLE.forEach(function(r, j){ setTimeout(function(){ nudge(r, 18, 180); setTimeout(function(){ nudge(r, 18, 180); }, 380); }, j * 90); });
   }, end);
   later(function(){ document.body.classList.remove('made'); tileL.classList.add('gone'); later(function(){ setup(); later(step, 500); }, 650); }, end + 3200);
@@ -389,18 +387,16 @@ function open(k, from){
   front.scrollTop = 0; card.classList.add('on'); document.body.classList.add('open'); current(k);
   deal(k, true);
 }
-/* 押した物（メニューからなら卓の上の対応する物）の真ん中から、札が飛んできてめくれる */
+/* 卓の真ん中で札をめくる（閉じるときは伏せる） */
 function deal(k, opening, after){
   anims.forEach(function(a){ a.cancel(); }); anims = [];
   if (RM){ if (after) after(); return; }
-  var src = groups(k)[0], r = card.getBoundingClientRect(), dx = 0, dy = 60;
-  if (src){ var b = src.getBoundingClientRect(); dx = b.left + b.width / 2 - (r.left + r.width / 2); dy = b.top + b.height / 2 - (r.top + r.height / 2); }
-  var away = 'translate(' + dx + 'px,' + dy + 'px) scale(.22) rotate(' + (dx > 0 ? 8 : -8) + 'deg)', here = 'none';
-  /* 手で札を裏返すくらいの速さ：持ち上げながら返して、そっと置く */
-  var fr = [{ transform:away }, { transform:'translate(' + dx * .12 + 'px,' + (dy * .12 - 18) + 'px) scale(1.03)', offset:.6 }, { transform:here }];
-  var ff = [{ transform:'rotateY(180deg)' }, { transform:'rotateY(0deg)' }];
-  var o = { duration:opening ? 620 : 480, easing:'cubic-bezier(.45,.05,.3,1)', fill:'both' };
-  if (!opening){ fr = [{ transform:here }, { transform:'translate(' + dx * .12 + 'px,' + (dy * .12 - 18) + 'px) scale(1.03)', offset:.4 }, { transform:away }]; ff.reverse(); o.easing = 'cubic-bezier(.5,0,.6,1)'; }
+  /* その場でめくる：大きさも場所も変えず、少し持ち上げて裏返す */
+  var up = 'translateY(-10px) scale(1.015)';
+  var fr = opening ? [{ opacity:0, transform:'none' }, { opacity:1, transform:'translateY(-3px)', offset:.1 }, { opacity:1, transform:up, offset:.5 }, { opacity:1, transform:'none' }]
+                   : [{ opacity:1, transform:'none' }, { opacity:1, transform:up, offset:.5 }, { opacity:1, transform:'translateY(-3px)', offset:.9 }, { opacity:0, transform:'none' }];
+  var ff = opening ? [{ transform:'rotateY(180deg)' }, { transform:'rotateY(0deg)' }] : [{ transform:'rotateY(0deg)' }, { transform:'rotateY(180deg)' }];
+  var o = { duration:opening ? 560 : 420, easing:'cubic-bezier(.45,.05,.35,1)', fill:'both' };
   var a1 = card.animate(fr, o), a2 = flipEl.animate(ff, o); anims = [a1, a2];
   a1.onfinish = function(){ if (opening){ anims.forEach(function(a){ a.cancel(); }); anims = []; } if (after) after(); };
 }
