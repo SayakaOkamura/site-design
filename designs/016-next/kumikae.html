@@ -6,7 +6,7 @@
 <!-- 015 お洒落・文字が組み替わる（2026-11-24）。大きな英字の見出しが各節の頭にあり、画面に入るたびに回って左から止まる。
      ALTER → PHILOSOPHY → SERVICE → COMPANY → CONTACT。全部の文字が一斉に回り出し、左から一文字ずつ止まる。同じ文字は順番のまま横へ滑り、要らない文字はその場で消える。
      社名の Alter（変える）が動きの理由。文は公式のまま
-     016（2026-11-30）：中身は ../content.js から（AI ポリシーの節・ページの題を足した）。メニューは公式と同じ五つ
+     016（2026-11-30）：中身は ../content.js から（ページの題を足した）。AI ポリシーは足元でプライバシーポリシーと並べる
      本文の字を大きく、企業理念の一言は語の途中で折り返さない、サービスの 04 のあとの空いた画面を詰めた -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600&family=Archivo+Black&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
@@ -79,8 +79,7 @@ b{font-weight:700}
 .lead{grid-column:5 / -1; padding-bottom:clamp(40px,8vh,80px)}
 .lead h1{font-size:clamp(26px,3.6vw,52px); line-height:1.5; letter-spacing:.03em}
 .lead p{margin-top:1.8em; color:var(--sub)}
-/* AI ポリシー：右の半分 */
-#ai-policy h2,#ai-policy p{grid-column:7 / -1}
+
 
 /* 01 企業理念：日本語の一行を大きく、本文は右の半分 */
 #philosophy h2,#philosophy p{grid-column:5 / -1}
@@ -135,6 +134,8 @@ dt{font-weight:700; font-size:13.5px; letter-spacing:.2em; color:var(--sub); pad
 .btn{display:inline-flex; align-items:center; gap:40px; margin-top:2.6em; padding:12px 0; border-bottom:1px solid var(--ink); color:var(--ink); text-decoration:none; font-size:15px; letter-spacing:.22em; transition:color .2s, border-color .2s}
 .btn::after{content:"→"; font-family:"Archivo",sans-serif}
 .btn:hover{color:var(--pu); border-color:var(--pu)}
+footer .pol{display:flex; gap:2em}
+footer .pol a{text-decoration:underline}
 footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:28px clamp(16px,4vw,56px); font-size:11px; letter-spacing:.08em; color:var(--sub); border-top:1px solid var(--line)}
 
 @media (max-width:760px){
@@ -154,7 +155,6 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
     <li><a href="#philosophy">企業理念</a></li>
     <li><a href="#services">サービス</a></li>
     <li><a href="#company">会社概要</a></li>
-    <li><a href="#ai-policy">AIポリシー</a></li>
     <li><a href="#contact">お問い合わせ</a></li>
   </ul></nav>
 </header>
@@ -187,14 +187,7 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
     </div>
   </section>
 
-  <section id="ai-policy" class="r" data-n="04" data-j="AIポリシー" data-w="POLICY">
-    <div class="in">
-      <h2 class="min" data-c="aiPolicy.title"></h2>
-      <p data-c="aiPolicy.body"></p>
-    </div>
-  </section>
-
-  <section id="contact" data-n="05" data-j="お問い合わせ" class="contact" data-w="CONTACT">
+  <section id="contact" data-n="04" data-j="お問い合わせ" class="contact r" data-w="CONTACT">
     <div class="in">
       <h2 class="min">お問い合わせ</h2>
       <p data-c="contact.body"></p>
@@ -204,7 +197,7 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
 </main>
 
 <footer>
-  <a id="privacy" target="_blank" rel="noopener"></a>
+  <span class="pol"><a id="privacy" target="_blank" rel="noopener"></a><a id="aipol"></a></span>
   <small data-c="copyright"></small>
 </footer>
 
@@ -222,6 +215,7 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
   document.getElementById('co').insertAdjacentHTML('beforeend', A.company.map(function(r){ return '<dl><dt>' + r[0] + '</dt><dd>' + r[1] + (r[0] === '所在地' ? '<p class="acc">【アクセス】<br>' + A.access.join('<br>') + '</p>' : '') + '</dd></dl>'; }).join(''));
   var ml = document.getElementById('mail'); ml.href = A.contact.href; ml.textContent = A.contact.button;
   var pv = document.getElementById('privacy'); pv.href = A.privacy.href; pv.textContent = A.privacy.label;
+  document.getElementById('aipol').textContent = A.aiPolicy.title;   /* 文が来たら行き先をつける */
 })();
 </script>
 
@@ -374,7 +368,6 @@ var PAL = [
   { bg:[228,218,238], ink:[27,16,34],   sub:[95,83,112] },     /* PHILOSOPHY */
   { bg:[58,31,85],    ink:[244,238,250], sub:[199,182,220] },  /* SERVICE */
   { bg:[22,16,28],    ink:[242,238,230], sub:[157,147,166] },  /* COMPANY */
-  { bg:[78,46,108],   ink:[246,240,252], sub:[206,190,226] },  /* POLICY */
   { bg:[230,228,232], ink:[27,16,34],   sub:[96,90,102] }  /* CONTACT：黒から一気に明るくならない中間の明るさ。色はほとんど入れない灰色（落ち着いた、ニュートラルな場所） */
 ];
 function mix(a, b, t){ return 'rgb(' + a.map(function(v, i){ return Math.round(v + (b[i] - v) * t); }).join(',') + ')'; }
