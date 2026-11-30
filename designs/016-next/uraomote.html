@@ -283,7 +283,7 @@ tx(book, 950, 168, 'ルールブック', {'font-size':12,fill:'#715189','letter-
 tx(book, 950, 208, '遊ぶように', {'class':'serif','font-size':18,fill:'#2a0e3e'}); tx(book, 950, 234, '働く', {'class':'serif','font-size':18,fill:'#2a0e3e'});
 
 /* ── 空いている席（お問い合わせ）：誰も座っていない名札 ── */
-var seat = item(it('seat','空いている席（お問い合わせ）', L('translate(600,678) rotate(-3)', 'translate(310,805) rotate(-4)')));
+var seat = item(it('seat','空いている席（お問い合わせ）', L('translate(600,678)', 'translate(310,805)')));
 el(seat,'rect',{x:-84,y:-26,width:168,height:52,rx:4,fill:'#fffdf8',stroke:P,'stroke-width':2.4,'stroke-dasharray':'6 4'});
 el(seat,'path',{d:'M-14 -8 h28 v20 h-28 z M-14 -8 l14 11 l14 -11',fill:'none',stroke:P,'stroke-width':2.2,'stroke-linejoin':'round',transform:'translate(-50,-2) scale(.9)'});
 tx(seat, 14, 6, 'お問い合わせ', {'font-size':15,fill:'#2a0e3e','font-weight':700});
