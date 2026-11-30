@@ -202,6 +202,50 @@ body.both .card{display:flex; flex-direction:column}
 body.both .card .x{margin-top:auto}
 body.both .card p:last-of-type{margin-bottom:10px}
 .card.hl{box-shadow:0 0 0 2px #ff3fa4,0 8px 22px rgba(40,20,60,.12)}
+/* ===== 整えた側の見た目（ダサいページ以外）：落ち着いた地、細い線、余白、色は紫だけ ===== */
+#stack,#board{--t-bg:#f7f6f3; --t-sf:#fff; --t-ink:#1f1b24; --t-sub:#7a7480; --t-line:#e6e2dc; --t-soft:#f0ebf5; --t-ac:#654087;
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif; color:var(--t-ink); -webkit-font-smoothing:antialiased}
+#stack{background:var(--t-bg)}
+#board::before{display:none}
+body.both.shown #board{border-left-color:var(--t-line)}
+/* 層：線は細く、選ばれた層だけ紫で */
+body.split .pl.base{border-color:rgba(31,27,36,.14)}
+body.split .pl .sh{border-color:rgba(101,64,135,.22); background-color:rgba(255,255,255,.06)}
+body.split .pl.hl .sh{border-color:var(--t-ac); box-shadow:0 0 0 1.5px var(--t-ac)}
+body.split .pl.gone .sh{border-color:rgba(101,64,135,.35)}
+/* 群の見出し */
+.gh{font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--t-ink); padding-bottom:8px; border-bottom:1px solid var(--t-line)}
+.gh b{min-width:2.2em; color:var(--t-sub); font-weight:500; font-feature-settings:"tnum"; letter-spacing:0}
+/* カード：白い面に細い線、影は乗ったときだけ */
+.card{border-radius:14px; padding:12px 14px 14px; border:1px solid var(--t-line); box-shadow:none; font-size:12.5px; line-height:1.7; color:var(--t-ink); transition-property:box-shadow,border-color}
+.card:hover{border-color:#d9d2e2; box-shadow:0 8px 22px rgba(31,27,36,.07)}
+.card.hl{border-color:var(--t-ac); box-shadow:0 0 0 1px var(--t-ac),0 8px 22px rgba(101,64,135,.12)}
+.card:focus-visible{outline:2px solid var(--t-ac); outline-offset:2px}
+.card .demo{height:60px; border-radius:10px; background:#f3f1ed}
+.card b{font-size:14.5px; margin:12px 0 6px; letter-spacing:.02em}
+.card p{color:var(--t-ink); font-size:12.5px}
+.card p + p{margin-top:2px}
+.card p span{display:inline-block; min-width:4.2em; margin-right:.4em; color:var(--t-sub); font-weight:500; font-size:11px; letter-spacing:.06em}
+.card .x{margin-top:12px; padding:8px 0; border:1px solid var(--t-line); border-radius:999px; background:var(--t-sf); color:var(--t-ink); font-weight:500; font-size:12px; letter-spacing:.12em; transition:background .15s,border-color .15s}
+.card .x:hover{background:var(--t-soft); border-color:#d9d2e2}
+.card.gone{background:#f2f0ec; border-style:dashed}
+.card.gone .demo,.card.gone b,.card.gone p{opacity:.4}
+.card.gone .x{border-style:solid; border-color:var(--t-ac); color:var(--t-ac); background:var(--t-sf)}
+/* 整え方：一つの帯の中から選ぶ */
+.ctl p,.legend h4{font-size:11px; font-weight:500; letter-spacing:.14em; color:var(--t-sub); margin-bottom:10px}
+.ways{display:inline-flex; flex-wrap:wrap; gap:2px; padding:3px; border-radius:999px; background:#edeae5}
+.ways button{padding:7px 14px; border:0; border-radius:999px; background:transparent; color:var(--t-sub); font-size:12.5px; font-weight:500; transition:background .15s,color .15s}
+.ways button:hover,.ways button:focus-visible{color:var(--t-ink); background:rgba(255,255,255,.6)}
+.ways button.on{background:var(--t-sf); color:var(--t-ink); box-shadow:0 1px 3px rgba(31,27,36,.12)}
+.tolayers,.tocards{border:1px solid var(--t-line); color:var(--t-ink); font-weight:500; background:var(--t-sf)}
+.tolayers:hover,.tocards:hover{background:var(--t-soft)}
+.row{color:var(--t-ink)}
+.row i{border-color:var(--t-ac)}
+.why{background:var(--t-sf); border:1px solid var(--t-line); color:var(--t-sub)}
+/* 整理する／もどす：開いているあいだは右上の控えめなボタンに（カードに重ならない） */
+#tog{padding:13px 24px; font-weight:500; font-size:14px; letter-spacing:.08em; box-shadow:0 6px 20px rgba(31,27,36,.22); transition:background .2s}
+body.open #tog{top:18px; bottom:auto; right:clamp(16px,2.4vw,28px); padding:9px 18px; background:#fff; color:#1f1b24; border:1px solid #e6e2dc; box-shadow:0 2px 8px rgba(31,27,36,.06); font-size:13px}
+body.open #tog:hover{background:#f0ebf5}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important; transition:none!important}
   .rv{opacity:1!important; transform:none!important}
