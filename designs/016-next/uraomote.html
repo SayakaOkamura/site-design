@@ -52,9 +52,14 @@ body.made #dim{opacity:.5}
 .end.on{transform:scale(1.35)}
 .end.on circle{fill:#ffcf3f}
 
-#card{position:fixed; z-index:5; overflow:auto; container-type:inline-size; background:#fffdf8; border-radius:14px; box-shadow:0 30px 70px rgba(0,0,0,.5);
-  transform:translateY(14px) scale(.96); opacity:0; transition:transform .3s cubic-bezier(.3,1.3,.5,1), opacity .2s; pointer-events:none}
-#card.on{transform:none; opacity:1; pointer-events:auto}
+/* 中身の札：押した物の所から伏せたまま出てきて、卓の真ん中でめくれる。閉じると伏せて戻る */
+#card{position:fixed; z-index:5; perspective:1600px; visibility:hidden; pointer-events:none}
+#card.on{visibility:visible; pointer-events:auto}
+#card .flip{position:relative; transform-style:preserve-3d}
+#card .front{position:relative; overflow:auto; container-type:inline-size; background:#fffdf8; border-radius:14px; box-shadow:0 30px 70px rgba(0,0,0,.5); backface-visibility:hidden}
+#card .back{position:absolute; inset:0; border-radius:14px; background:#654087; transform:rotateY(180deg); backface-visibility:hidden; box-shadow:0 30px 70px rgba(0,0,0,.5)}
+#card .back::before{content:""; position:absolute; inset:12px; border:1.5px solid rgba(255,255,255,.35); border-radius:8px}
+#card .back::after{content:""; position:absolute; left:50%; top:50%; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%; border:10px solid #fff; box-shadow:inset 0 0 0 4px #654087, inset 0 0 0 7px #bb7eea; box-sizing:border-box}
 #card .band{height:12px; border-radius:14px 14px 0 0}
 #card .in{padding:clamp(12px,4cqi,22px) clamp(16px,5cqi,28px) clamp(14px,4cqi,24px)}
 #card .kind{font-size:12px; color:var(--sub); letter-spacing:.1em}
@@ -71,7 +76,7 @@ body.made #dim{opacity:.5}
 
 #foot{flex:none; display:flex; justify-content:flex-end; gap:1.6em; align-items:baseline; padding:4px clamp(14px,3vw,32px) 8px; font-size:11px; color:rgba(255,253,248,.6)}
 #foot a{color:inherit; text-decoration:underline}
-@media (prefers-reduced-motion:reduce){ #card,.it,.lf,.hand,#tiles,.tile .rd,.end,#dim{transition:none} }
+@media (prefers-reduced-motion:reduce){ .it,.lf,.hand,#tiles,.tile .rd,.end,#dim{transition:none} }
 </style>
 
 <nav id="menu" aria-label="メニュー">
@@ -103,7 +108,7 @@ body.made #dim{opacity:.5}
   <g id="air"></g>
 </svg>
 <footer id="foot"><a id="privacy" target="_blank" rel="noopener"></a><a id="aipol"></a><small id="copy"></small></footer>
-<div id="card" role="dialog" aria-modal="false" aria-labelledby="card-h"><div class="band"></div><button id="x" type="button" aria-label="閉じる">×</button><div class="in"><p class="kind"></p><h2 id="card-h" class="serif"></h2><div class="body"></div></div></div>
+<div id="card" role="dialog" aria-modal="false" aria-labelledby="card-h"><div class="flip"><div class="front"><div class="band"></div><button id="x" type="button" aria-label="閉じる">×</button><div class="in"><p class="kind"></p><h2 id="card-h" class="serif"></h2><div class="body"></div></div></div><div class="back"></div></div></div>
 
 <script src="../content.js"></script>
 <script>
@@ -367,25 +372,48 @@ C.r0 = { c:ROLE[0].c, kind:'手元の盤', n:'業務設計', h:'<p>' + A.lead + 
 C.r1 = { c:ROLE[1].c, kind:'手元の盤', n:'AI', h:'<h3>' + A.services[1].title + '</h3><p>' + A.services[1].body + '</p>' };
 C.r2 = { c:ROLE[2].c, kind:'手元の盤', n:'ローコード', h:'<h3>' + A.services[0].title + '</h3><p>' + A.services[0].body + '</p>' + (bizL[1] ? '<p>' + bizL[1] + '</p>' : '') };
 
-var card = document.getElementById('card'), menu = [].slice.call(document.querySelectorAll('#menu button')), opener = null;
+var card = document.getElementById('card'), flipEl = card.querySelector('.flip'), front = card.querySelector('.front'), anims = [], menu = [].slice.call(document.querySelectorAll('#menu button')), opener = null;
 function spot(){
   var m = svg.getScreenCTM();
   function pt(x, y){ var q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }
   var a = pt(330, 170), b = pt(870, 650);
-  card.style.left = a.x + 'px'; card.style.top = a.y + 'px'; card.style.width = (b.x - a.x) + 'px'; card.style.maxHeight = (b.y - a.y) + 'px';
+  card.style.left = a.x + 'px'; card.style.top = a.y + 'px'; card.style.width = (b.x - a.x) + 'px'; front.style.maxHeight = (b.y - a.y) + 'px';
 }
 function current(k){ menu.forEach(function(b){ var bk = b.getAttribute('data-k'); b.setAttribute('aria-current', bk === k || (k && 'abcd'.indexOf(k) >= 0 && bk === 'svc') ? 'true' : 'false'); }); }
 function open(k, from){
-  var c = C[k]; opener = from || null; spot();
+  var c = C[k]; opener = from || null; spot(); card.dataset.k = k;
   card.querySelector('.band').style.background = c.c;
   card.querySelector('.kind').textContent = c.kind;
   card.querySelector('h2').textContent = c.n;
   card.querySelector('.body').innerHTML = c.h;
-  card.scrollTop = 0; card.classList.add('on'); document.body.classList.add('open'); current(k);
+  front.scrollTop = 0; card.classList.add('on'); document.body.classList.add('open'); current(k);
+  deal(k, true);
+}
+/* 押した物（メニューからなら卓の上の対応する物）の真ん中から、札が飛んできてめくれる */
+function deal(k, opening, after){
+  anims.forEach(function(a){ a.cancel(); }); anims = [];
+  if (RM){ if (after) after(); return; }
+  var src = groups(k)[0], r = card.getBoundingClientRect(), dx = 0, dy = 60;
+  if (src){ var b = src.getBoundingClientRect(); dx = b.left + b.width / 2 - (r.left + r.width / 2); dy = b.top + b.height / 2 - (r.top + r.height / 2); }
+  var away = 'translate(' + dx + 'px,' + dy + 'px) scale(.22) rotate(' + (dx > 0 ? 8 : -8) + 'deg)', here = 'none';
+  /* 開く：伏せたまま飛んできて、着いてからめくれる。閉じる：伏せてから戻っていく */
+  var fly = 'cubic-bezier(.25,.8,.3,1)', turn = 'cubic-bezier(.45,0,.25,1)', fr, ff, o;
+  if (opening){
+    fr = [{ transform:away, easing:fly }, { transform:here, offset:.5 }, { transform:here }];
+    ff = [{ transform:'rotateY(180deg)' }, { transform:'rotateY(180deg)', offset:.42, easing:turn }, { transform:'rotateY(0deg)' }];
+    o = { duration:820, fill:'both' };
+  } else {
+    fr = [{ transform:here }, { transform:here, offset:.4, easing:'cubic-bezier(.6,0,.8,.3)' }, { transform:away }];
+    ff = [{ transform:'rotateY(0deg)', easing:turn }, { transform:'rotateY(180deg)', offset:.45 }, { transform:'rotateY(180deg)' }];
+    o = { duration:620, fill:'both' };
+  }
+  var a1 = card.animate(fr, o), a2 = flipEl.animate(ff, o); anims = [a1, a2];
+  a1.onfinish = function(){ if (opening){ anims.forEach(function(a){ a.cancel(); }); anims = []; } if (after) after(); };
 }
 function close(){
   if (!document.body.classList.contains('open')) return;
-  card.classList.remove('on'); document.body.classList.remove('open'); current(null);
+  var k = card.dataset.k; document.body.classList.remove('open'); current(null);
+  deal(k, false, function(){ anims.forEach(function(a){ a.cancel(); }); anims = []; if (!document.body.classList.contains('open')) card.classList.remove('on'); });
   if (opener) opener.focus({ preventScroll:true });
 }
 function groups(k){ return [].slice.call(document.querySelectorAll(k === 'svc' ? '.it[data-k="a"],.it[data-k="b"],.it[data-k="c"],.it[data-k="d"]' : '.it[data-k="' + k + '"]')); }
