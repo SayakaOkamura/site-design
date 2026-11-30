@@ -119,10 +119,10 @@ body.open #stack{opacity:1; visibility:visible; transition:opacity .45s}
 .scene{transition:transform .9s cubic-bezier(.3,.7,.2,1); will-change:transform}
 .stage{position:relative; transform-style:preserve-3d; transform:none; transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
 body.split .stage{transform:translateY(-6%) rotateX(56deg) rotateZ(-32deg) translateZ(-160px)}
-.pl{position:absolute; inset:0; transform:translateZ(0); transition:transform 1.1s cubic-bezier(.3,.7,.2,1), opacity .4s; overflow:hidden; pointer-events:none}
+.pl{position:absolute; inset:0; transform:translateZ(calc(var(--i) * .4px)); transition:transform 1.1s cubic-bezier(.3,.7,.2,1), opacity .4s; overflow:hidden; pointer-events:none}
 body.split .pl{transform:translateZ(calc(var(--i) * var(--gap)))}
 /* 層が広がる：傾いてから、下の層から順に少しずつ離れていく。左右に分かれると、もう一段広がる */
-body.split:not(.shown) .pl{transition-delay:calc(.3s + var(--i) * 32ms)}
+body.opening.split .pl{transition-delay:calc(.3s + var(--i) * 32ms)}   /* 開くときだけ。戻るときは一斉に（ずらすと束が縦に伸びて見えた） */
 body.split .pl.hl{transform:translateZ(calc(var(--i) * var(--gap) + 40px))}
 .pl.gone{opacity:0}
 body.split .pl.gone{opacity:.12}
@@ -189,9 +189,9 @@ body.layers #stack .legend{opacity:1; visibility:visible}
 body:not(.layers) #stack .legend{position:absolute}
 body:not(.layers) #stack .scene{grid-column:1 / -1}
 /* 左右に並べる：左に斜めの層、右にカード。どちらかに乗ると、もう片方の同じものも光る（広い画面だけ） */
-body.both #board{left:30vw; border-left:1px solid rgba(101,64,135,.15)}
-body.both:not(.shown) #board{border-left-color:transparent}
-body.both #board{transition:border-color .6s}
+#board{border-left:1px solid transparent}
+body.both #board{left:30vw; transition:border-color .6s}
+body.both.shown #board{border-left-color:rgba(101,64,135,.15)}
 body.both .tolayers{display:none}
 /* 左右のときは、カードの大きさを揃える（消す・残すのボタンは下の端） */
 body.both .card{display:flex; flex-direction:column}
@@ -554,48 +554,66 @@ function flipFrom(c, s){
   return 'translate(' + (x - br.left - c.offsetLeft) + 'px,' + (y - br.top - c.offsetTop + board.scrollTop) + 'px) scale(' + k + ')';
 }
 
-/* 開く → 傾いて層に → カードに */
+/* 開く：画面いっぱいのページから引いて小さくなり → 傾いて層に広がる → 左へ寄る → カードが飛ぶ。一つずつ順に */
+var scene = stack.querySelector('.scene');
+function full(){ return Math.max(innerWidth / stage.offsetWidth, innerHeight / stage.offsetHeight) * 1.02; }
+function setScene(t, instant){
+  if (instant){ scene.style.transition = 'none'; scene.style.transform = t; void scene.offsetWidth; scene.style.transition = ''; }
+  else scene.style.transform = t;
+}
 function open(){
   clear(); view = 'layers';
-  B.classList.add('open'); stack.setAttribute('aria-hidden', 'false'); tog.textContent = 'もどす'; tog.setAttribute('aria-pressed', 'true');
+  B.classList.add('open', 'opening'); stack.setAttribute('aria-hidden', 'false'); tog.textContent = 'もどす'; tog.setAttribute('aria-pressed', 'true');
   size(); mark();
-  later(function(){ B.classList.add('split'); }, 450);
-  later(function(){ toCards(); }, 2300);
+  if (!RM){ setScene('scale(' + full() + ')', true); requestAnimationFrame(function(){ setScene(''); }); }
+  later(function(){ B.classList.add('split'); }, 420);
+  later(function(){ toCards(); }, 2000);
 }
 function toCards(){
   clear(); view = 'cards';
-  B.classList.remove('layers'); B.classList.add('cardview'); board.setAttribute('aria-hidden', 'false'); board.scrollTop = 0;
-  var both = innerWidth > 820; B.classList.toggle('both', both); if (both) size();
+  B.classList.remove('layers');
+  var both = innerWidth > 820; B.classList.toggle('both', both);
+  if (both){ size(); later(fly, 850); } else fly();
+}
+function fly(){
+  B.classList.add('cardview'); board.setAttribute('aria-hidden', 'false'); board.scrollTop = 0;
   mark(); layout();
   var i = 0;
   each(function(k){
     var c = cards[k], s = plRect(k), n = i++;
-    c.style.transition = 'none'; c.style.opacity = OFF[k] ? .3 : .9; c.style.transform = RM ? 'none' : flipFrom(c, s);
+    c.style.transition = 'none'; c.style.opacity = 0; c.style.transform = RM ? 'none' : flipFrom(c, s);
     void c.offsetWidth;
-    later(function(){ c.style.transition = 'transform .8s cubic-bezier(.2,.8,.2,1), opacity .5s'; c.style.transform = 'none'; c.style.opacity = 1; }, 60 + n * 40);
+    later(function(){ c.style.transition = 'transform .75s cubic-bezier(.2,.8,.2,1), opacity .3s'; c.style.transform = 'none'; c.style.opacity = 1; }, 40 + n * 24);
   });
   if (!B.classList.contains('both')) later(function(){ B.classList.add('away'); }, 200);
-  later(function(){ B.classList.add('shown'); }, 60 + i * 40 + 400);
+  later(function(){ B.classList.add('shown'); B.classList.remove('opening'); }, 40 + i * 24 + 600);
 }
 function toLayers(stay, cb){
   clear(); view = 'layers';
-  B.classList.remove('shown', 'away');
-  if (stay){ B.classList.add('layers'); size(); }
+  B.classList.remove('shown', 'away', 'opening');
+  if (stay){ B.classList.add('layers'); }
+  var i = 0;
   each(function(k){
-    var c = cards[k], s = plRect(k);
-    c.style.transition = 'transform .65s cubic-bezier(.6,0,.4,1), opacity .45s .2s';
+    var c = cards[k], s = plRect(k), n = i++;
+    c.style.transition = 'transform .55s cubic-bezier(.6,0,.4,1) ' + (n * 12) + 'ms, opacity .3s ' + (200 + n * 12) + 'ms';
     c.style.transform = RM ? 'none' : flipFrom(c, s); c.style.opacity = 0;
   });
+  /* カードが層に戻りきってから、束が元の場所へ戻る */
   later(function(){
     B.classList.remove('cardview', 'both'); board.setAttribute('aria-hidden', 'true'); size();
-    if (cb) cb();
-  }, 650);
+    if (cb) later(cb, 250);
+  }, 550 + i * 12);
 }
+/* もどす：カードが層へ → 束が真ん中へ → 傾きが戻って層が重なる → 画面いっぱいまで寄って、元のページへ */
 function close(cb){
-  clear();
+  clear(); B.classList.remove('opening');
   function fin(){
     B.classList.remove('split', 'layers'); tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false');
-    later(function(){ B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; if (cb) cb(); }, 1000);
+    later(function(){
+      if (!RM) setScene('scale(' + full() + ')');   /* 寄りきる手前から、元のページへ溶ける */
+      later(function(){ B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; }, 420);
+      later(function(){ setScene('', true); if (cb) cb(); }, 1000);
+    }, 850);
   }
   if (view === 'cards') toLayers(false, fin); else fin();
 }
