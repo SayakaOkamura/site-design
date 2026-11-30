@@ -30,6 +30,13 @@ b{font-weight:700}
 #menu button:hover, #menu button:focus-visible, #menu button[aria-current="true"]{color:var(--btn); border-bottom-color:var(--btn); outline:none}
 
 #scene{display:block; width:100%; flex:1; min-height:0}
+/* 縦長の画面：卓を縦に組み直し、ページを下へ送って見る */
+html.pt, html.pt body{height:auto}
+html.pt body{overflow:auto}
+html.pt #menu{position:sticky; top:0}
+html.pt #scene{flex:none; height:auto; aspect-ratio:620 / 1180}
+@media (max-width:760px){ .logo small{display:none} .logo span{font-size:14px} #menu button{font-size:13px; padding:6px 4px} #menu{gap:8px} }
+@media (max-width:540px){ #menu{flex-wrap:wrap; row-gap:4px; padding-bottom:4px} #menu ul{width:100%; justify-content:space-between; scrollbar-width:none} #menu button{padding:6px 2px} #foot{flex-wrap:wrap; justify-content:center; row-gap:2px} }
 .it{cursor:pointer; transition:filter .2s ease}
 .it.lit{filter:drop-shadow(0 0 6px #fff7c2) drop-shadow(0 0 14px #ffe98a) brightness(1.08)}
 .lf{transition:transform .22s cubic-bezier(.3,1.4,.5,1), filter .22s;
@@ -131,12 +138,17 @@ function tx(p, x, y, s, a){ var t = el(p,'text',Object.assign({x:x,y:y,'text-anc
 var svg = document.getElementById('scene'), T = document.getElementById('table'), Pp = document.getElementById('people'), HL = document.getElementById('hands'), AIR = document.getElementById('air');
 var seed = 11; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
 var P = '#654087', CC = ['#2f8fa8','#d99a2b','#d0708a','#4a9d6a'];
+/* 縦長の画面では卓を縦に組み直す（位置だけ替える。物も文も同じ） */
+var PT = innerWidth < innerHeight;
+document.documentElement.classList.toggle('pt', PT);
+function L(land, port){ return PT ? port : land; }
+if (PT){ var tr0 = svg.querySelectorAll('rect[rx="26"]'); [tr0[0], tr0[1]].forEach(function(r, i){ r.setAttribute('x', 30); r.setAttribute('y', i ? 70 : 76); r.setAttribute('width', 560); r.setAttribute('height', 1040); }); }
 
 /* ── 三人と、空いている席。得意はそれぞれ：業務設計（道をつなぐ）／AI／ローコード ── */
 var ROLE = [
-  { n:'業務設計', c:'#5b6f8f', tint:'#dfe5ef', x:600, y:46, rot:0 },
-  { n:'AI', c:'#8f5b6f', tint:'#f0dfe6', x:46, y:400, rot:-90 },
-  { n:'ローコード', c:'#5b8f78', tint:'#dcede5', x:1154, y:400, rot:90 }
+  { n:'業務設計', c:'#5b6f8f', tint:'#dfe5ef', x:L(600, 310), y:L(46, 22), rot:0 },
+  { n:'AI', c:'#8f5b6f', tint:'#f0dfe6', x:L(46, -14), y:L(400, 560), rot:-90 },
+  { n:'ローコード', c:'#5b8f78', tint:'#dcede5', x:L(1154, 634), y:L(400, 560), rot:90 }
 ];
 ROLE.forEach(function(r, i){
   var g = el(Pp,'g',{transform:'translate('+ r.x +','+ r.y +') rotate('+ r.rot +')'});
@@ -155,7 +167,7 @@ ROLE.forEach(function(r, i){
   tx(pb, -22, 5, r.n, {'font-size':13,fill:'#fff','font-weight':700});
   for (var q = 0; q < 2; q++){ el(pb,'rect',{x:22 + q * 4,y:-13 - q * 3,width:24,height:24,rx:4,fill:r.tint,stroke:'rgba(0,0,0,.25)','stroke-width':1}); }
 });
-var chair = el(Pp,'g',{transform:'translate(600,770)'});
+var chair = el(Pp,'g',{transform:L('translate(600,770)', 'translate(310,1150)')});
 el(chair,'rect',{x:-80,y:-36,width:160,height:70,rx:16,fill:'#4a3a32',stroke:'#5e4a40','stroke-width':3});
 function nudge(r, d, ms){ r.hand.style.transform = 'translate(0,' + d + 'px)'; setTimeout(function(){ r.hand.style.transform = ''; }, ms || 260); }
 
@@ -163,9 +175,10 @@ function item(attrs, flat){ var o = el(T,'g',attrs); el(o,'g',{'class':'lf' + (f
 function it(k, label, tr){ return {'class':'it',tabindex:0,role:'button','aria-label':label,'data-k':k,transform:tr}; }
 
 /* ── 盤（事業内容）：みんなで組み上げる場所。入口から出口までをタイルでつなぐ ── */
-var COLS = 7, ROWS = 4, S = 54, GX = 411, GY = 262;   /* マスの左上 */
+var COLS = 7, ROWS = 4, S = 54, GX = 411, GY = 262;   /* マスの左上（盤の中の座標） */
+var OX = L(0, -290), OY = L(0, -16);   /* 盤を置く場所のずれ。卓の上の座標は cx + OX */
 function cx(c){ return GX + c * S + S / 2; } function cy(r){ return GY + r * S + S / 2; }
-var board = item(it('board','盤（事業内容）',null), true);
+var board = item(it('board','盤（事業内容）', PT ? 'translate(' + OX + ',' + OY + ')' : null), true);
 el(board,'rect',{x:362,y:198,width:484,height:304,rx:10,fill:'#cbbfa9'});
 el(board,'rect',{x:358,y:194,width:484,height:304,rx:10,fill:'#fbf6ec'});
 el(board,'rect',{x:366,y:202,width:468,height:288,rx:6,fill:'none',stroke:'#e6dbc8','stroke-width':1.5});
@@ -226,7 +239,12 @@ function setup(){
 }
 
 /* ── タイルの山（サービス）：四つ。ここから材料のタイルを取って置く ── */
-var TRAY = [
+var TRAY = PT ? [
+  { k:'a', cut:[5,10], x:215, y:610, r:-6 },
+  { k:'b', cut:[6,13], x:410, y:600, r:6 },
+  { k:'c', cut:[8], x:215, y:785, r:5 },
+  { k:'d', cut:[8,12], x:410, y:795, r:-6 }
+] : [
   { k:'a', cut:[5,10], x:262, y:392, r:-13 },
   { k:'b', cut:[6,13], x:296, y:584, r:10 },
   { k:'c', cut:[8], x:936, y:404, r:12 },
@@ -253,13 +271,13 @@ TRAY.forEach(function(d, j){
 });
 
 /* ── 箱（会社概要）とルールブック（企業理念） ── */
-var box = item(it('box','箱（会社概要）','rotate(-13 250 200)'));
+var box = item(it('box','箱（会社概要）', L('', 'translate(-50,770) ') + 'rotate(-13 250 200)'));
 el(box,'rect',{x:145,y:137,width:200,height:130,rx:8,fill:'#3f2656'});
 el(box,'rect',{x:140,y:130,width:200,height:130,rx:8,fill:P});
 el(box,'rect',{x:150,y:140,width:180,height:110,rx:4,fill:'none',stroke:'rgba(255,255,255,.35)'});
 el(box,'circle',{cx:190,cy:195,r:20,fill:'none',stroke:'#fff','stroke-width':5.5}); el(box,'circle',{cx:190,cy:195,r:13.5,fill:'none',stroke:'#bb7eea','stroke-width':2});
 tx(box, 272, 192, 'Alter Design', {'font-size':16,fill:'#fff'}); tx(box, 280, 210, 'consulting', {'font-size':10,fill:'#fff'});
-var book = item(it('book','ルールブック（企業理念）','rotate(11 945 205)'));
+var book = item(it('book','ルールブック（企業理念）', L('', 'translate(-505,752) ') + 'rotate(11 945 205)'));
 el(book,'rect',{x:884,y:124,width:130,height:166,rx:3,fill:'#e9e0cf'});
 for (var pg = 1; pg < 5; pg++){ el(book,'line',{x1:1010 + pg * .9,y1:126,x2:1010 + pg * .9,y2:286 + pg * .9,stroke:'#cfc3ae','stroke-width':.7}); el(book,'line',{x1:884,y1:286 + pg * .9,x2:1012,y2:286 + pg * .9,stroke:'#cfc3ae','stroke-width':.7}); }
 el(book,'rect',{x:880,y:120,width:130,height:166,rx:4,fill:'#fbf6ec'});
@@ -268,7 +286,7 @@ tx(book, 950, 168, 'ルールブック', {'font-size':12,fill:'#715189','letter-
 tx(book, 950, 208, '遊ぶように', {'class':'serif','font-size':18,fill:'#2a0e3e'}); tx(book, 950, 234, '働く', {'class':'serif','font-size':18,fill:'#2a0e3e'});
 
 /* ── 空いている席（お問い合わせ）：誰も座っていない名札 ── */
-var seat = item(it('seat','空いている席（お問い合わせ）','translate(604,640) rotate(-6)'));
+var seat = item(it('seat','空いている席（お問い合わせ）', L('translate(604,640) rotate(-6)', 'translate(310,1052) rotate(-4)')));
 el(seat,'rect',{x:-84,y:-26,width:168,height:52,rx:4,fill:'#fffdf8',stroke:P,'stroke-width':2.4,'stroke-dasharray':'6 4'});
 el(seat,'path',{d:'M-14 -8 h28 v20 h-28 z M-14 -8 l14 11 l14 -11',fill:'none',stroke:P,'stroke-width':2.2,'stroke-linejoin':'round',transform:'translate(-50,-2) scale(.9)'});
 tx(seat, 14, 6, 'お問い合わせ', {'font-size':15,fill:'#2a0e3e','font-weight':700});
@@ -282,28 +300,30 @@ function looseTile(x, y, rot, t, sides, down){
   drawTile(g, { t:t, sides:sides });
 }
 var SH = [['l','r'],['u','d'],['l','d'],['r','u'],['l','u'],['d','r']];
-[[208,486,22,0],[236,512,-31,1],[402,566,47,2],[438,592,12,-1],[520,584,-18,0],[688,578,33,-1],[742,560,-9,2],[812,552,61,1],[1004,486,-26,0],[1030,520,14,-1],
- [430,162,-38,1],[470,150,16,-1],[1044,330,40,-1],[156,330,-20,2],[560,700 - 52,8,-1]].forEach(function(p, j){
+(PT ? [[60,250,22,0],[565,250,-31,1],[60,420,47,2],[565,420,12,-1],[312,700,61,1],[565,710,33,-1],[60,720,-9,2],[60,860,-26,0],[565,860,14,-1],[312,880,-20,-1]]
+ : [[208,486,22,0],[236,512,-31,1],[402,566,47,2],[438,592,12,-1],[520,584,-18,0],[688,578,33,-1],[742,560,-9,2],[812,552,61,1],[1004,486,-26,0],[1030,520,14,-1],
+ [430,162,-38,1],[470,150,16,-1],[1044,330,40,-1],[156,330,-20,2],[560,700 - 52,8,-1]]).forEach(function(p, j){
   looseTile(p[0], p[1], p[2], Math.max(0, p[3]), SH[j % SH.length], p[3] < 0);
 });
 function mug(x, y, c){ var g = el(MESS,'g',{transform:'translate(' + x + ',' + y + ')',filter:'url(#sm)'});
   el(g,'rect',{x:16,y:-6,width:16,height:12,rx:6,fill:'none',stroke:c,'stroke-width':5}); el(g,'circle',{r:21,fill:c}); el(g,'circle',{r:16,fill:'#5a3a22'}); el(g,'ellipse',{cx:-5,cy:-5,rx:5,ry:3,fill:'rgba(255,255,255,.22)'}); }
-mug(176, 586, '#f3efe6'); mug(1040, 600, '#d9cfe6');
+if (PT){ mug(70, 1060, '#f3efe6'); mug(555, 1050, '#d9cfe6'); } else { mug(176, 586, '#f3efe6'); mug(1040, 600, '#d9cfe6'); }
 /* お菓子：クッキーの皿と、開けた袋 */
-var plate = el(MESS,'g',{transform:'translate(712,150)',filter:'url(#sm)'}); el(plate,'circle',{r:26,fill:'#fbfaf6',stroke:'#e4ded2','stroke-width':1.5});
+var plate = el(MESS,'g',{transform:L('translate(712,150)', 'translate(175,135)'),filter:'url(#sm)'}); el(plate,'circle',{r:26,fill:'#fbfaf6',stroke:'#e4ded2','stroke-width':1.5});
 [[-8,-6,0],[9,-3,1],[-1,10,2]].forEach(function(c){ el(plate,'circle',{cx:c[0],cy:c[1],r:9,fill:'#d9a464'}); el(plate,'circle',{cx:c[0] - 2,cy:c[1] - 2,r:1.6,fill:'#6b3e1e'}); el(plate,'circle',{cx:c[0] + 3,cy:c[1] + 2,r:1.4,fill:'#6b3e1e'}); });
-var bag = el(MESS,'g',{transform:'translate(458,652) rotate(-18)',filter:'url(#sm)'});
+var BG = L([458,652], [480,1075]);
+var bag = el(MESS,'g',{transform:'translate(' + BG + ') rotate(-18)',filter:'url(#sm)'});
 el(bag,'path',{d:'M-34 -22 L30 -24 L34 20 L-30 24 Z',fill:'#e8553f'}); el(bag,'path',{d:'M-34 -22 L30 -24 L31 -16 L-33 -14 Z',fill:'#c9402d'}); el(bag,'circle',{cx:0,cy:2,r:11,fill:'#ffd23f'});
-[[40,8],[46,-6],[38,22]].forEach(function(c){ el(MESS,'ellipse',{cx:458 + c[0],cy:652 + c[1],rx:6,ry:4.5,fill:'#f0c46a',transform:'rotate(' + c[0] + ' ' + (458 + c[0]) + ' ' + (652 + c[1]) + ')'}); });
+[[40,8],[46,-6],[38,22]].forEach(function(c){ el(MESS,'ellipse',{cx:BG[0] + c[0],cy:BG[1] + c[1],rx:6,ry:4.5,fill:'#f0c46a',transform:'rotate(' + c[0] + ' ' + (BG[0] + c[0]) + ' ' + (BG[1] + c[1]) + ')'}); });
 /* サイコロ二つ */
 function die(x, y, r, n){ var g = el(MESS,'g',{transform:'translate(' + x + ',' + y + ') rotate(' + r + ')',filter:'url(#sm)'}); el(g,'rect',{x:-11,y:-11,width:22,height:22,rx:4,fill:'#fffdf8',stroke:'#d8cfbf','stroke-width':1});
   ({ 3:[[-5,-5],[0,0],[5,5]], 5:[[-5,-5],[5,-5],[0,0],[-5,5],[5,5]], 6:[[-5,-6],[5,-6],[-5,0],[5,0],[-5,6],[5,6]] })[n].forEach(function(p){ el(g,'circle',{cx:p[0],cy:p[1],r:1.9,fill:'#2a0e3e'}); }); }
-die(596, 562, 14, 5); die(626, 574, -22, 3);
+if (PT){ die(300, 620, 14, 5); die(326, 634, -22, 3); } else { die(596, 562, 14, 5); die(626, 574, -22, 3); }
 function pen(x, y, r, c){ var g = el(MESS,'g',{transform:'translate(' + x + ',' + y + ') rotate(' + r + ')',filter:'url(#sm)'}); el(g,'rect',{x:-34,y:-3.5,width:62,height:7,rx:3.5,fill:c}); el(g,'path',{d:'M28 -3.5 L38 0 L28 3.5 Z',fill:'#e8d8c0'}); el(g,'rect',{x:-30,y:-4.5,width:3,height:9,fill:'#c9c3b8'}); }
-pen(372, 640, -24, '#2a2f3a'); pen(850, 176, 52, '#654087'); pen(1000, 676, 8, '#2f8fa8');
+if (PT){ pen(130, 515, -24, '#2a2f3a'); pen(490, 515, 52, '#654087'); } else { pen(372, 640, -24, '#2a2f3a'); pen(850, 176, 52, '#654087'); pen(1000, 676, 8, '#2f8fa8'); }
 function memo(x, y, r, c){ var g = el(MESS,'g',{transform:'translate(' + x + ',' + y + ') rotate(' + r + ')',filter:'url(#sm)'}); el(g,'rect',{x:-17,y:-17,width:34,height:34,fill:c}); for (var l = 0; l < 3; l++) el(g,'line',{x1:-11,y1:-7 + l * 7,x2:11 - l * 5,y2:-7 + l * 7,stroke:'rgba(42,14,62,.35)','stroke-width':1.4,'stroke-linecap':'round'}); }
 /* 得点表：一局できあがるたびに、正の字の線が一本ずつ増えていく（ゴールした跡が残る） */
-var pad = el(MESS,'g',{transform:'translate(790,158) rotate(7)',filter:'url(#sm)'});
+var pad = el(MESS,'g',{transform:L('translate(790,158)', 'translate(450,138)') + ' rotate(7)',filter:'url(#sm)'});
 el(pad,'rect',{x:-34,y:-24,width:68,height:48,rx:2,fill:'#fffdf8'});
 el(pad,'line',{x1:-34,y1:-12,x2:34,y2:-12,stroke:'#e2d9ea','stroke-width':1});
 el(pad,'circle',{cx:-26,cy:-18,r:2.2,fill:'#654087'});
@@ -319,8 +339,8 @@ function addTally(){
   var t0 = performance.now();
   (function f(now){ var k = Math.min(1, (now - t0) / 260); ln.setAttribute('x2', ox + st[0] + (st[2] - st[0]) * k); ln.setAttribute('y2', oy + st[1] + (st[3] - st[1]) * k); if (k < 1) requestAnimationFrame(f); })(t0);
 }
-memo(212, 432, 14, '#ffb7c9'); memo(842, 518, -16, '#b9ebcb'); memo(1056, 432, 9, '#ffe27a');
-var ball = el(MESS,'g',{transform:'translate(150,660)',filter:'url(#sm)'}); el(ball,'path',{d:'M-14 -4 Q-12 -15 0 -14 Q13 -14 14 -2 Q15 11 2 13 Q-12 14 -14 -4 Z',fill:'#f4f1ea'}); el(ball,'path',{d:'M-8 -6 L2 0 L-2 7 M3 -9 L6 2',fill:'none',stroke:'#d6d0c4','stroke-width':1.3});
+if (PT){ memo(60, 330, 14, '#ffb7c9'); memo(312, 790, -16, '#b9ebcb'); memo(565, 330, 9, '#ffe27a'); } else { memo(212, 432, 14, '#ffb7c9'); memo(842, 518, -16, '#b9ebcb'); memo(1056, 432, 9, '#ffe27a'); }
+var ball = el(MESS,'g',{transform:L('translate(150,660)', 'translate(565,960)'),filter:'url(#sm)'}); el(ball,'path',{d:'M-14 -4 Q-12 -15 0 -14 Q13 -14 14 -2 Q15 11 2 13 Q-12 14 -14 -4 Z',fill:'#f4f1ea'}); el(ball,'path',{d:'M-8 -6 L2 0 L-2 7 M3 -9 L6 2',fill:'none',stroke:'#d6d0c4','stroke-width':1.3});
 
 /* 手番の印：木の円盤に星。業務設計の人の手元に置いたまま（動かすと目が散る） */
 var turnTok = el(T,'g',{}), tt = el(turnTok,'g',{filter:'url(#sm)'});
@@ -346,7 +366,7 @@ function nextCell(){
 }
 function place(cell, instant, fromPt){
   var g = el(tileL,'g',{'class':'tile'}); cell.g = g; drawTile(g, cell);
-  var to = [cx(cell.c), cy(cell.r)];
+  var to = [cx(cell.c), cy(cell.r)], tg = [to[0] + OX, to[1] + OY];
   if (instant){ g.setAttribute('transform','translate(' + to[0] + ',' + to[1] + ')'); return; }
   var who = ROLE[cell.t], tr = TRAY[rnd() * 4 | 0], from = fromPt || [tr.x - 42, tr.y - 18];
   nudge(who, 16);
@@ -354,7 +374,7 @@ function place(cell, instant, fromPt){
   var t0 = performance.now(), dur = 620;
   (function f(now){
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), lift = Math.sin(k * Math.PI);
-    g.setAttribute('transform','translate(' + (from[0] + (to[0] - from[0]) * e) + ',' + (from[1] + (to[1] - from[1]) * e - lift * 46) + ') rotate(' + ((1 - e) * 40) + ') scale(' + (.62 + .38 * e + lift * .18) + ')');
+    g.setAttribute('transform','translate(' + (from[0] + (tg[0] - from[0]) * e) + ',' + (from[1] + (tg[1] - from[1]) * e - lift * 46) + ') rotate(' + ((1 - e) * 40) + ') scale(' + (.62 + .38 * e + lift * .18) + ')');
     if (k < 1) return requestAnimationFrame(f);
     tileL.appendChild(g); g.setAttribute('transform','translate(' + to[0] + ',' + to[1] + ')'); ghost();
     /* 隣とつながったら、ほかの二人が少し身を乗り出す */
@@ -385,7 +405,7 @@ function peelAll(cb){
   if (RM || !list.length){ cb(); return; }
   list.forEach(function(c, n){
     setTimeout(function(){
-      var g = c.g, x = cx(c.c), y = cy(c.r), tr = TRAY[(c.i + c.t) % 4], tx2 = tr.x - 42, ty2 = tr.y - 18, side = tx2 > x ? 1 : -1;
+      var g = c.g, x = cx(c.c) + OX, y = cy(c.r) + OY, tr = TRAY[(c.i + c.t) % 4], tx2 = tr.x - 42, ty2 = tr.y - 18, side = tx2 > x ? 1 : -1;
       AIR.appendChild(g);
       var a = g.animate([
         { transform:'translate(' + x + 'px,' + y + 'px)' },
@@ -399,10 +419,10 @@ function peelAll(cb){
 }
 /* ── 遊ぶ：空いている席に座ると、四人目として加わる。手番が来たらタイルを回して、合う所に置く ── */
 var playing = false, waiting = false, handT = null, handCell = null, turns = 0;
-ROLE.push({ n:'', c:P, tint:'#ece3f4', x:600, y:770, rot:180 });
-(function(){ var r = ROLE[3], o = el(HL,'g',{id:'me',transform:'translate(600,770) rotate(180)',style:'display:none'}); r.hand = el(o,'g',{'class':'hand'});
+ROLE.push({ n:'', c:P, tint:'#ece3f4', x:L(600, 310), y:L(770, 1150), rot:180 });
+(function(){ var r = ROLE[3], o = el(HL,'g',{id:'me',transform:'translate(' + ROLE[3].x + ',' + ROLE[3].y + ') rotate(180)',style:'display:none'}); r.hand = el(o,'g',{'class':'hand'});
   [-50, 50].forEach(function(hx){ el(r.hand,'circle',{cx:hx + 2,cy:61,r:14,fill:'#2a1608',opacity:.3}); el(r.hand,'circle',{cx:hx,cy:58,r:14,fill:'#e9c7a6'}); }); })();
-var GH = el(T,'g',{id:'ghost'}), UI = el(svg,'g',{});
+var GH = el(T,'g',{id:'ghost',transform:'translate(' + OX + ',' + OY + ')'}), UI = el(svg,'g',{});
 /* まだ置かれていない道の場所を点線で。自分の番のマスは紫 */
 function ghost(){
   GH.innerHTML = '';
@@ -416,14 +436,14 @@ function ghost(){
 }
 var ROT = { u:'r', r:'d', d:'l', l:'u' };
 function rotS(sd, n){ for (var i = 0; i < n; i++) sd = ROT[sd]; return sd; }
-var HP = [600, 676];
+var HP = L([600, 676], [310, 530]);   /* 縦長では盤のすぐ下（盤と行き来しなくて済むように） */
 function myTurn(cell){
   waiting = true; handCell = cell; turns = 1 + (rnd() * 3 | 0);
   document.body.classList.add('myturn');
   handT = el(UI,'g',{'class':'handtile',tabindex:0,role:'button','aria-label':'手番のタイル（押すと回る）',transform:'translate(' + HP + ')'});
   var inner = el(handT,'g',{}); drawTile(inner, cell); handT.inner = inner;
   inner.style.transform = 'rotate(' + turns * 90 + 'deg)';
-  if (!RM) handT.animate([{ transform:'translate(600px,760px)' }, { transform:'translate(' + HP[0] + 'px,' + HP[1] + 'px)' }], { duration:320, easing:'cubic-bezier(.3,1.4,.5,1)' });
+  if (!RM) handT.animate([{ transform:'translate(' + HP[0] + 'px,' + (HP[1] + 84) + 'px)' }, { transform:'translate(' + HP[0] + 'px,' + HP[1] + 'px)' }], { duration:320, easing:'cubic-bezier(.3,1.4,.5,1)' });
   nudge(ROLE[3], 12);
   function spin(e){ if (e) e.stopPropagation(); turns++; inner.style.transition = RM ? 'none' : 'transform .18s cubic-bezier(.3,1.4,.5,1)'; inner.style.transform = 'rotate(' + turns * 90 + 'deg)'; }
   handT.addEventListener('click', spin);
@@ -434,7 +454,7 @@ function tryPlace(c, rect){
   var vis = handCell.sides.map(function(sd){ return rotS(sd, turns % 4); });
   var ok = vis.every(function(sd){ return c.sides.indexOf(sd) >= 0; }) && c.sides.every(function(sd){ return vis.indexOf(sd) >= 0; });
   if (!ok){
-    if (!RM) handT.animate([{ transform:'translate(600px,676px)' }, { transform:'translate(590px,676px)' }, { transform:'translate(610px,676px)' }, { transform:'translate(600px,676px)' }], { duration:260 });
+    if (!RM) handT.animate([0, -10, 10, 0].map(function(d){ return { transform:'translate(' + (HP[0] + d) + 'px,' + HP[1] + 'px)' }; }), { duration:260 });
     rect.setAttribute('stroke', '#d0534a'); setTimeout(function(){ rect.setAttribute('stroke', P); }, 400);
     return;
   }
@@ -457,7 +477,7 @@ function join(on){
   }
   ghost();
 }
-var playBtn = el(UI,'g',{id:'play',tabindex:0,role:'button','aria-label':'参加する',transform:'translate(600,724)'});
+var playBtn = el(UI,'g',{id:'play',tabindex:0,role:'button','aria-label':'参加する',transform:L('translate(600,724)', 'translate(310,1112)')});
 el(playBtn,'rect',{x:-54,y:-15,width:108,height:30,rx:15,fill:'#fffdf8',stroke:P,'stroke-width':2,filter:'url(#sm)'});
 var playTx = tx(playBtn, 0, 5, '参加する', {'font-size':13,fill:P,'font-weight':700});
 playBtn.addEventListener('click', function(e){ e.stopPropagation(); join(!playing); });
@@ -489,6 +509,7 @@ var card = document.getElementById('card'), flipEl = card.querySelector('.flip')
 function spot(){
   var m = svg.getScreenCTM();
   function pt(x, y){ var q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }
+  if (PT){ var w = Math.min(innerWidth - 24, 520); card.style.left = (innerWidth - w) / 2 + 'px'; var top = document.getElementById('menu').getBoundingClientRect().bottom + 10; card.style.top = top + 'px'; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; return; }
   var a = pt(330, 170), b = pt(870, 650);
   card.style.left = a.x + 'px'; card.style.top = a.y + 'px'; card.style.width = (b.x - a.x) + 'px'; front.style.maxHeight = (b.y - a.y) + 'px';
 }
@@ -538,7 +559,7 @@ document.getElementById('x').addEventListener('click', close);
 svg.addEventListener('click', function(e){ if (document.body.classList.contains('open') && !e.target.closest('.it')) close(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
 
-function base(){ svg.setAttribute('viewBox', innerHeight < 700 && innerWidth > innerHeight ? '70 64 1060 676' : '0 0 1200 800'); }
-base(); addEventListener('resize', function(){ base(); if (document.body.classList.contains('open')) spot(); });
+function base(){ svg.setAttribute('viewBox', PT ? '0 0 620 1180' : innerHeight < 700 && innerWidth > innerHeight ? '70 64 1060 676' : '0 0 1200 800'); }
+base(); addEventListener('resize', function(){ if ((innerWidth < innerHeight) !== PT){ location.reload(); return; } base(); if (document.body.classList.contains('open')) spot(); });
 })();
 </script>
