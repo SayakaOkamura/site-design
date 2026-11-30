@@ -6,7 +6,7 @@
 <!-- 016 すごろく・一画面（2026-11-30）。本人「ボドゲ感減ったのとスクロールいるようになったのがもったいない」
      → 一画面で収まる盤、進め方は「サイコロ＋マスを押す」。sugoroku.html（縦長）は残す。
      卓の上に盤が一枚。道はスタート（右上）から右・下・左のふちを回ってゴール（左上）。真ん中に見出しと一文。
-     サイコロを振ると出た目だけ進み、止まったマスの中身が横に開く。マスやメニューを押せばそこへ直接。文は ../content.js のまま -->
+     サイコロを振ると出た目だけ進み、止まったマスの中身が盤の真ん中に開く（盤は動かさない）。マスやメニューを押せばそこへ直接。文は ../content.js のまま -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&display=swap">
 <style>
@@ -29,9 +29,9 @@ b{font-weight:700}
 #menu button:hover, #menu button:focus-visible, #menu button[aria-current="true"]{color:var(--btn); border-bottom-color:var(--btn); outline:none}
 
 #scene{display:block; width:100%; flex:1; min-height:0; overflow:hidden}
-/* 中身が開いたら、盤は札にかからない所へ寄って小さく（量は窓に合わせて計算） */
-#world{transition:transform .5s cubic-bezier(.3,1,.4,1); transform-box:view-box; transform-origin:600px 400px}
 
+.mid{transition:opacity .2s}
+body.open .mid{opacity:0}   /* 札が開いているあいだ、真ん中の見出しは隠す（札の脇からのぞかないように） */
 .sq{cursor:pointer}
 .sq .face{transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
 .sq:hover .face, .sq:focus-visible .face{transform:translate(-2px,-4px)}
@@ -44,19 +44,20 @@ b{font-weight:700}
 #die:focus{outline:none}
 body.busy #die{pointer-events:none}
 
-#card{position:fixed; z-index:5; top:calc(50% + 28px); right:clamp(16px,4vw,56px); width:min(440px, 44vw); max-height:calc(100vh - 100px); overflow:auto; transform:translateY(-50%) rotateY(90deg); opacity:0;
-  background:#fffdf8; border-radius:14px; box-shadow:0 30px 70px rgba(0,0,0,.45); transition:transform .45s cubic-bezier(.3,1.3,.5,1), opacity .2s; pointer-events:none}
-#card.on{transform:translateY(-50%) rotateY(0); opacity:1; pointer-events:auto}
+/* 中身の札：盤は動かさず、道に囲まれた真ん中に出る（位置と大きさは盤に合わせて計算） */
+#card{position:fixed; z-index:5; overflow:auto; container-type:inline-size; transform:translateY(14px) scale(.96); opacity:0;
+  background:#fffdf8; border-radius:14px; box-shadow:0 30px 70px rgba(0,0,0,.45); transition:transform .3s cubic-bezier(.3,1.3,.5,1), opacity .2s; pointer-events:none}
+#card.on{transform:none; opacity:1; pointer-events:auto}
 #card .band{height:12px; border-radius:14px 14px 0 0}
-#card .in{padding:22px 26px 24px}
+#card .in{padding:clamp(10px,4cqi,16px) clamp(14px,5cqi,22px) clamp(12px,4cqi,20px)}
 #card .kind{font-size:12px; color:var(--sub); letter-spacing:.1em}
-#card h2{font-size:clamp(20px,2.2vw,26px); line-height:1.5; margin:.2em 0 .8em}
-#card h3{font-size:16px; font-weight:400; line-height:1.6; margin:0 0 .6em}
-#card p{font-size:14px}
+#card h2{font-size:clamp(15px,5cqi,24px); line-height:1.5; margin:.1em 2em .6em 0}
+#card h3{font-size:clamp(13.5px,3.6cqi,16px); font-weight:400; line-height:1.6; margin:0 0 .6em}
+#card p{font-size:clamp(12.5px,3.2cqi,14px)}
 #card p + p{margin-top:.8em}
 #card ul li + li{margin-top:1em}
 #card ul h3{border-left:4px solid; padding-left:.6em; margin-bottom:.3em}
-#card dl{display:grid; grid-template-columns:6em 1fr; gap:4px 12px; font-size:13.5px}
+#card dl{display:grid; grid-template-columns:6em 1fr; gap:4px 12px; font-size:clamp(12.5px,3.1cqi,13.5px)}
 #card dt{color:var(--sub)}
 #card .acc{font-size:12.5px; color:var(--sub); margin-top:.4em}
 #card a.mail{display:inline-flex; margin-top:1.2em; padding:10px 26px; background:var(--btn); color:#fff; text-decoration:none; font-weight:400}
@@ -65,7 +66,7 @@ body.busy #die{pointer-events:none}
 
 #foot{flex:none; display:flex; justify-content:flex-end; gap:1.6em; align-items:baseline; padding:4px clamp(14px,3vw,32px) 8px; font-size:11px; color:rgba(255,253,248,.6)}
 #foot a{color:inherit; text-decoration:underline}
-@media (prefers-reduced-motion:reduce){ #card,#world,.sq .face{transition:none} }
+@media (prefers-reduced-motion:reduce){ #card,.sq .face{transition:none} }
 </style>
 
 <nav id="menu" aria-label="メニュー">
@@ -164,8 +165,8 @@ var road = el(B,'path',{d:'M' + cells.map(function(c){ return c.join(' '); }).jo
 B.insertBefore(road, sqEls[0]);
 
 /* 真ん中：見出しと一文 */
-A.catch.split('<br>').forEach(function(ln, q){ tx(B, 600, 330 + q * 46, ln, {'class':'serif','font-size':30,fill:'#2a0e3e'}); });
-var lead = tx(B, 600, 438, A.lead, {'font-size':15,fill:'#715189'});
+A.catch.split('<br>').forEach(function(ln, q){ tx(B, 600, 330 + q * 46, ln, {'class':'serif mid','font-size':30,fill:'#2a0e3e'}); });
+var lead = tx(B, 600, 438, A.lead, {'class':'mid','font-size':15,fill:'#715189'});
 
 /* ── サイコロ ── */
 var die = el(B,'g',{id:'die',tabindex:0,role:'button','aria-label':'サイコロを振る',transform:'translate(600,520)'});
@@ -241,21 +242,20 @@ function open(k){
   card.querySelector('.kind').textContent = d.kind;
   card.querySelector('h2').textContent = d.n;
   card.querySelector('.body').innerHTML = d.h;
-  card.scrollTop = 0; card.classList.add('on'); document.body.classList.add('open'); fit();
+  card.scrollTop = 0; card.classList.add('on'); document.body.classList.add('open'); place();
   btns.forEach(function(b){ b.setAttribute('aria-current', b.dataset.k === NAVK[k] ? 'true' : 'false'); });
 }
-function close(){ card.classList.remove('on'); document.body.classList.remove('open'); world.style.transform = ''; btns.forEach(function(b){ b.setAttribute('aria-current','false'); }); }
+function close(){ card.classList.remove('on'); document.body.classList.remove('open'); btns.forEach(function(b){ b.setAttribute('aria-current','false'); }); }
 document.getElementById('x').addEventListener('click', close);
 addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
-var world = document.getElementById('world');
-function fit(){
-  if (!document.body.classList.contains('open')) return;
-  var m = svg.getScreenCTM().inverse(), r = svg.getBoundingClientRect();
-  function sx(x){ var p = svg.createSVGPoint(); p.x = x; p.y = r.top; return p.matrixTransform(m).x; }
-  var L = sx(r.left) + 12, Rr = sx(card.offsetLeft) - 18;
-  var sc = Math.min(.9, (Rr - L) / (1046 - 160)), tx = (L + Rr) / 2 - 600 - 3 * sc;
-  world.style.transform = 'translate(' + tx + 'px,0) scale(' + sc + ')';
+/* 札の置き場：道に囲まれた真ん中（上はふち、下はサイコロの上まで。左右は駒が立つ所をよける） */
+function place(){
+  var m = svg.getScreenCTM();
+  function pt(x, y){ var p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(m); }
+  var a = pt(345, 126), b = pt(855, 482);
+  card.style.left = a.x + 'px'; card.style.top = a.y + 'px'; card.style.width = (b.x - a.x) + 'px'; card.style.maxHeight = (b.y - a.y) + 'px';
 }
+place();
 var INDEX = { phil:2, svc:4, co:12, goal:14 };
 btns.forEach(function(b){ b.addEventListener('click', function(){
   if (document.body.classList.contains('busy')) return;
@@ -263,7 +263,7 @@ btns.forEach(function(b){ b.addEventListener('click', function(){
 }); });
 
 /* 高さの低い窓では卓のまわりを詰めて大きく */
-function base(){ svg.setAttribute('viewBox', innerHeight < 700 && innerWidth > innerHeight ? '110 90 980 620' : '0 0 1200 800'); }
-base(); addEventListener('resize', function(){ base(); fit(); });
+function base(){ svg.setAttribute('viewBox', innerHeight < 700 && innerWidth > innerHeight ? '146 96 912 600' : '0 0 1200 800'); }
+base(); addEventListener('resize', function(){ base(); place(); });
 })();
 </script>
