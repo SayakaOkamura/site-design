@@ -143,8 +143,9 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
 .mbtn{display:none; font-family:"Archivo",sans-serif; font-weight:600; font-size:12px; letter-spacing:.3em; color:var(--ink); background:none; border:0; padding:8px 0 8px 8px; cursor:pointer; position:relative; z-index:2}
 @media (max-width:760px){
   .mbtn{display:block}
-  /* 誌面の目次のように：細い罫で区切った行に、番号・日本語・英字。下に寄せて、上から一行ずつ少し遅れて入る */
-  nav{position:fixed; inset:0; z-index:1; background:var(--bg); display:flex; align-items:flex-end; padding:0 clamp(16px,4vw,56px) clamp(56px,12vh,120px); opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s}
+  .logo{position:relative; z-index:2}   /* メニューを開いてもロゴは残す */
+  /* 誌面の目次のように：細い罫で区切った行に、番号・日本語・英字。ロゴの下から並べ、上から一行ずつ少し遅れて入る */
+  nav{position:fixed; inset:0; z-index:1; background:var(--bg); display:flex; align-items:flex-start; padding:clamp(88px,14vh,120px) clamp(16px,4vw,56px) 0; opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s}
   body.menu nav{opacity:1; visibility:visible; transition:opacity .25s}
   nav ul{flex-direction:column; gap:0; width:100%; counter-reset:m; border-bottom:1px solid var(--line)}
   nav li{counter-increment:m; border-top:1px solid var(--line); opacity:0; transform:translateY(8px); transition:opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1)}
