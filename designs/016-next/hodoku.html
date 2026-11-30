@@ -171,8 +171,8 @@ body.layers #stack .legend{opacity:1; visibility:visible}
 body:not(.layers) #stack .legend{position:absolute}
 body:not(.layers) #stack .scene{grid-column:1 / -1}
 /* 左右に並べる：左に斜めの層、右にカード。どちらかに乗ると、もう片方の同じものも光る（広い画面だけ） */
-body.both #stack{padding-right:calc(52vw + 24px)}
-body.both #board{left:48vw; border-left:1px solid rgba(101,64,135,.15)}
+body.both #stack{padding-right:calc(70vw + 16px)}
+body.both #board{left:30vw; border-left:1px solid rgba(101,64,135,.15)}
 body.both .tolayers{display:none}
 .card.hl{box-shadow:0 0 0 2px #ff3fa4,0 8px 22px rgba(40,20,60,.12)}
 @media (prefers-reduced-motion:reduce){
@@ -451,17 +451,17 @@ function mark(){
 function layout(){
   var W = board.clientWidth, M = Math.max(16, Math.min(48, W * .04)), G = 28, cw = 170;
   if (B.classList.contains('both')){
-    /* 右半分：上に整え方、その下に四つの群を二列に（低い列へ詰める） */
-    var cw2 = (W - M * 2 - G) / 2, top2 = Math.max(70, innerHeight * .08), hs = [0, 0];
+    /* 右側：上に整え方、その下に四つの群を一列ずつ（色・文字・飾り・動き） */
+    var G2 = 18, cw2 = (W - M * 2 - G2 * 3) / 4, top2 = Math.max(70, innerHeight * .08), hs = [];
     ctl.style.cssText = 'left:' + M + 'px; top:' + top2 + 'px; width:' + (W - M * 2) + 'px';
-    var y0 = top2 + ctl.offsetHeight + 22; hs = [y0, y0];
+    var y0 = top2 + ctl.offsetHeight + 22;
     GROUPS.forEach(function(g, gi){
-      var col = hs[0] <= hs[1] ? 0 : 1, x = M + col * (cw2 + G), yy = hs[col];
+      var x = M + gi * (cw2 + G2), yy = y0;
       heads[gi].style.cssText = 'left:' + x + 'px; top:' + yy + 'px; width:' + cw2 + 'px'; yy += 32;
       g.items.forEach(function(k){ var c = cards[k]; c.style.left = x + 'px'; c.style.top = yy + 'px'; c.style.width = cw2 + 'px'; yy += c.offsetHeight + 12; });
-      hs[col] = yy + 22;
+      hs.push(yy);
     });
-    bd.style.height = (Math.max(hs[0], hs[1]) + 100) + 'px';
+    bd.style.height = (Math.max.apply(null, hs) + 100) + 'px';
     return;
   }
   var colW = (W - M * 2 - G * 4 - cw) / 4, wide = colW >= 190, y;
