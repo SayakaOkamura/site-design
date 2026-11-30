@@ -121,9 +121,9 @@ var P = '#654087', CC = ['#2f8fa8','#d99a2b','#d0708a','#4a9d6a'];
 
 /* ── 三人と、空いている席。得意はそれぞれ：業務設計（道をつなぐ）／AI／ローコード ── */
 var ROLE = [
-  { n:'業務設計', c:'#5b6f8f', x:600, y:46, rot:0 },
-  { n:'AI', c:'#8f5b6f', x:46, y:400, rot:-90 },
-  { n:'ローコード', c:'#5b8f78', x:1154, y:400, rot:90 }
+  { n:'業務設計', c:'#5b6f8f', tint:'#dfe5ef', x:600, y:46, rot:0 },
+  { n:'AI', c:'#8f5b6f', tint:'#f0dfe6', x:46, y:400, rot:-90 },
+  { n:'ローコード', c:'#5b8f78', tint:'#dcede5', x:1154, y:400, rot:90 }
 ];
 ROLE.forEach(function(r){
   var g = el(Pp,'g',{transform:'translate('+ r.x +','+ r.y +') rotate('+ r.rot +')'});
@@ -133,11 +133,13 @@ ROLE.forEach(function(r){
   var o = el(HL,'g',{transform:'translate('+ r.x +','+ r.y +') rotate('+ r.rot +')'});
   r.hand = el(o,'g',{'class':'hand'});
   [-50, 50].forEach(function(hx){ el(r.hand,'circle',{cx:hx + 2,cy:61,r:14,fill:'#2a1608',opacity:.3}); el(r.hand,'circle',{cx:hx,cy:58,r:14,fill:'#e9c7a6'}); });
-  /* 名札：卓の上に立てた札 */
-  var tent = el(T,'g',{transform:'translate('+ r.x +','+ r.y +') rotate('+ (r.rot + (rnd() * 2 - 1) * 9) +') translate(0,110)'});
-  el(tent,'rect',{x:-46,y:-14,width:92,height:28,rx:3,fill:'#fffdf8',filter:'url(#sm)'});
-  el(tent,'rect',{x:-46,y:-14,width:6,height:28,fill:r.c});
-  tx(tent, 3, 5, r.n, {'font-size':13,fill:'#2a0e3e','font-weight':700});
+  /* 手元の盤：各自の前に置いた色つきのプレイヤーボード。名前と、持ちタイルの置き場 */
+  var pb = el(T,'g',{transform:'translate('+ r.x +','+ r.y +') rotate('+ (r.rot + (rnd() * 2 - 1) * 7) +') translate(0,112)'});
+  el(pb,'rect',{x:-62,y:-24,width:128,height:54,rx:8,fill:'rgba(40,20,8,.3)'});
+  el(pb,'rect',{x:-64,y:-27,width:128,height:54,rx:8,fill:r.c});
+  el(pb,'rect',{x:-58,y:-21,width:116,height:42,rx:5,fill:'none',stroke:'rgba(255,255,255,.35)','stroke-width':1.2});
+  tx(pb, -22, 5, r.n, {'font-size':13,fill:'#fff','font-weight':700});
+  for (var q = 0; q < 2; q++){ el(pb,'rect',{x:22 + q * 4,y:-13 - q * 3,width:24,height:24,rx:4,fill:r.tint,stroke:'rgba(0,0,0,.25)','stroke-width':1}); }
 });
 var chair = el(Pp,'g',{transform:'translate(600,770)'});
 el(chair,'rect',{x:-80,y:-36,width:160,height:70,rx:16,fill:'#4a3a32',stroke:'#5e4a40','stroke-width':3});
@@ -162,11 +164,12 @@ var ENTRY = null, EXIT = null;
 var SIDE = { l:[-1,0], r:[1,0], u:[0,-1], d:[0,1] };
 function drawTile(g, cell){
   var h = S / 2 - 4, who = ROLE[cell.t];
-  el(g,'rect',{x:-h + 2,y:-h + 3,width:h * 2,height:h * 2,rx:6,fill:'rgba(60,40,10,.28)'});
-  el(g,'rect',{'class':'tb',x:-h,y:-h,width:h * 2,height:h * 2,rx:6,fill:'#fffdf8',stroke:who.c,'stroke-width':2.4});
+  el(g,'rect',{x:-h + 3,y:-h + 5,width:h * 2,height:h * 2,rx:7,fill:'rgba(60,40,10,.3)'});
+  el(g,'rect',{x:-h,y:-h + 3.5,width:h * 2,height:h * 2,rx:7,fill:who.c});            // 厚み
+  el(g,'rect',{'class':'tb',x:-h,y:-h,width:h * 2,height:h * 2,rx:7,fill:who.tint,stroke:who.c,'stroke-width':1.6});
   cell.sides.forEach(function(s){ var v = SIDE[s]; el(g,'line',{'class':'rd',x1:0,y1:0,x2:v[0] * h,y2:v[1] * h,stroke:P,'stroke-width':7,'stroke-linecap':'round'}); });
-  if (cell.t === 1){ el(g,'circle',{r:10,fill:'#fffdf8',stroke:who.c,'stroke-width':3}); el(g,'circle',{r:4,fill:who.c}); }
-  else if (cell.t === 2){ [[-7,-1],[2,-1],[-3,-9]].forEach(function(b){ el(g,'rect',{x:b[0] - 1,y:b[1] - 1,width:9,height:9,rx:1.5,fill:'#fffdf8',stroke:who.c,'stroke-width':2.4}); }); }
+  if (cell.t === 1){ el(g,'circle',{r:11,fill:who.c,stroke:'#fff','stroke-width':2.5}); el(g,'path',{d:'M0 -6 L1.8 -1.8 L6 0 L1.8 1.8 L0 6 L-1.8 1.8 L-6 0 L-1.8 -1.8 Z',fill:'#fff'}); }
+  else if (cell.t === 2){ [[-8,-1,'#fff'],[2,-1,'#fff'],[-3,-10,'#fff']].forEach(function(b){ el(g,'rect',{x:b[0] - 1,y:b[1] - 1,width:10,height:10,rx:2,fill:who.c,stroke:b[2],'stroke-width':2}); }); }
   else el(g,'circle',{r:4.5,fill:P});
 }
 
@@ -269,12 +272,35 @@ var SH = [['l','r'],['u','d'],['l','d'],['r','u'],['l','u'],['d','r']];
 });
 function mug(x, y, c){ var g = el(MESS,'g',{transform:'translate(' + x + ',' + y + ')',filter:'url(#sm)'});
   el(g,'rect',{x:16,y:-6,width:16,height:12,rx:6,fill:'none',stroke:c,'stroke-width':5}); el(g,'circle',{r:21,fill:c}); el(g,'circle',{r:16,fill:'#5a3a22'}); el(g,'ellipse',{cx:-5,cy:-5,rx:5,ry:3,fill:'rgba(255,255,255,.22)'}); }
-mug(176, 586, '#f3efe6'); mug(1040, 600, '#d9cfe6'); mug(706, 150, '#e8e2d4');
+mug(176, 586, '#f3efe6'); mug(1040, 600, '#d9cfe6');
+/* お菓子：クッキーの皿と、開けた袋 */
+var plate = el(MESS,'g',{transform:'translate(712,150)',filter:'url(#sm)'}); el(plate,'circle',{r:26,fill:'#fbfaf6',stroke:'#e4ded2','stroke-width':1.5});
+[[-8,-6,0],[9,-3,1],[-1,10,2]].forEach(function(c){ el(plate,'circle',{cx:c[0],cy:c[1],r:9,fill:'#d9a464'}); el(plate,'circle',{cx:c[0] - 2,cy:c[1] - 2,r:1.6,fill:'#6b3e1e'}); el(plate,'circle',{cx:c[0] + 3,cy:c[1] + 2,r:1.4,fill:'#6b3e1e'}); });
+var bag = el(MESS,'g',{transform:'translate(458,652) rotate(-18)',filter:'url(#sm)'});
+el(bag,'path',{d:'M-34 -22 L30 -24 L34 20 L-30 24 Z',fill:'#e8553f'}); el(bag,'path',{d:'M-34 -22 L30 -24 L31 -16 L-33 -14 Z',fill:'#c9402d'}); el(bag,'circle',{cx:0,cy:2,r:11,fill:'#ffd23f'});
+[[40,8],[46,-6],[38,22]].forEach(function(c){ el(MESS,'ellipse',{cx:458 + c[0],cy:652 + c[1],rx:6,ry:4.5,fill:'#f0c46a',transform:'rotate(' + c[0] + ' ' + (458 + c[0]) + ' ' + (652 + c[1]) + ')'}); });
+/* サイコロ二つ */
+function die(x, y, r, n){ var g = el(MESS,'g',{transform:'translate(' + x + ',' + y + ') rotate(' + r + ')',filter:'url(#sm)'}); el(g,'rect',{x:-11,y:-11,width:22,height:22,rx:4,fill:'#fffdf8',stroke:'#d8cfbf','stroke-width':1});
+  ({ 3:[[-5,-5],[0,0],[5,5]], 5:[[-5,-5],[5,-5],[0,0],[-5,5],[5,5]], 6:[[-5,-6],[5,-6],[-5,0],[5,0],[-5,6],[5,6]] })[n].forEach(function(p){ el(g,'circle',{cx:p[0],cy:p[1],r:1.9,fill:'#2a0e3e'}); }); }
+die(596, 562, 14, 5); die(626, 574, -22, 3);
 function pen(x, y, r, c){ var g = el(MESS,'g',{transform:'translate(' + x + ',' + y + ') rotate(' + r + ')',filter:'url(#sm)'}); el(g,'rect',{x:-34,y:-3.5,width:62,height:7,rx:3.5,fill:c}); el(g,'path',{d:'M28 -3.5 L38 0 L28 3.5 Z',fill:'#e8d8c0'}); el(g,'rect',{x:-30,y:-4.5,width:3,height:9,fill:'#c9c3b8'}); }
 pen(372, 640, -24, '#2a2f3a'); pen(850, 176, 52, '#654087'); pen(1000, 676, 8, '#2f8fa8');
 function memo(x, y, r, c){ var g = el(MESS,'g',{transform:'translate(' + x + ',' + y + ') rotate(' + r + ')',filter:'url(#sm)'}); el(g,'rect',{x:-17,y:-17,width:34,height:34,fill:c}); for (var l = 0; l < 3; l++) el(g,'line',{x1:-11,y1:-7 + l * 7,x2:11 - l * 5,y2:-7 + l * 7,stroke:'rgba(42,14,62,.35)','stroke-width':1.4,'stroke-linecap':'round'}); }
 memo(536, 156, -8, '#ffe27a'); memo(212, 432, 14, '#ffb7c9'); memo(842, 518, -16, '#b9ebcb'); memo(1056, 432, 9, '#ffe27a');
 var ball = el(MESS,'g',{transform:'translate(150,660)',filter:'url(#sm)'}); el(ball,'path',{d:'M-14 -4 Q-12 -15 0 -14 Q13 -14 14 -2 Q15 11 2 13 Q-12 14 -14 -4 Z',fill:'#f4f1ea'}); el(ball,'path',{d:'M-8 -6 L2 0 L-2 7 M3 -9 L6 2',fill:'none',stroke:'#d6d0c4','stroke-width':1.3});
+
+/* 手番の印：木の円盤に星。手番の人の手元へ動く */
+var turnTok = el(T,'g',{}), tt = el(turnTok,'g',{filter:'url(#sm)'});
+el(tt,'circle',{r:15,fill:'#e0b46a',stroke:'#b98a45','stroke-width':1.5}); el(tt,'path',{d:'M0 -8 L2.4 -2.6 L8 -2.4 L3.6 1.4 L5 7 L0 3.8 L-5 7 L-3.6 1.4 L-8 -2.4 L-2.4 -2.6 Z',fill:'#fff6df'});
+function tokAt(i){ var r = ROLE[i], a = r.rot * Math.PI / 180, lx = 86, ly = 114; return [r.x + lx * Math.cos(a) - ly * Math.sin(a), r.y + lx * Math.sin(a) + ly * Math.cos(a)]; }
+var tokPos = tokAt(0); turnTok.setAttribute('transform','translate(' + tokPos + ')');
+function moveTok(i){
+  var from = tokPos.slice(), to = tokAt(i), t0 = performance.now(); tokPos = to;
+  if (RM){ turnTok.setAttribute('transform','translate(' + to + ')'); return; }
+  (function f(now){ var k = Math.min(1, (now - t0) / 380), e = k * (2 - k);
+    turnTok.setAttribute('transform','translate(' + (from[0] + (to[0] - from[0]) * e) + ',' + (from[1] + (to[1] - from[1]) * e - Math.sin(k * Math.PI) * 16) + ')');
+    if (k < 1) requestAnimationFrame(f); })(t0);
+}
 
 /* 手持ち無沙汰の手：誰かの手がときどき少し動く */
 if (!RM) setInterval(function(){ if (document.hidden) return; var r = ROLE[rnd() * 3 | 0]; r.hand.style.transform = 'translate(' + ((rnd() * 2 - 1) * 8) + 'px,' + (rnd() * 8) + 'px)'; setTimeout(function(){ r.hand.style.transform = ''; }, 500); }, 1300);
@@ -287,7 +313,7 @@ function nextCell(){
   /* 手番の人の得意のタイルを、道の手前から。持ちタイルが無ければ次の人 */
   for (var k = 0; k < 3; k++){
     var who = (turn + k) % 3, c = cells.filter(function(x){ return !x.g && x.t === who; })[0];
-    if (c){ turn = who + 1; return c; }
+    if (c){ turn = who + 1; setTimeout(function(){ moveTok(turn % 3); }, 700); return c; }
   }
   return null;
 }
