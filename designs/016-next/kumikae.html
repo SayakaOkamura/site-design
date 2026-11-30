@@ -26,6 +26,7 @@ header{position:fixed; top:0; left:0; right:0; z-index:5; display:flex; justify-
 nav ul{display:flex; gap:clamp(12px,2.4vw,36px); list-style:none}
 nav a{text-decoration:none; font-size:12px; letter-spacing:.24em; color:var(--sub); transition:color .2s}
 nav a.on{color:var(--ink)}
+nav a .en{display:none}
 
 /* 組み方：ポスター・雑誌の誌面。12 列のグリッドに左右非対称に置く。英字は画面の幅を超えるほど大きく、本文は小さく、余白は思い切り取る */
 main{position:relative; z-index:1}
@@ -142,12 +143,15 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
 .mbtn{display:none; font-family:"Archivo",sans-serif; font-weight:600; font-size:12px; letter-spacing:.3em; color:var(--ink); background:none; border:0; padding:8px 0 8px 8px; cursor:pointer; position:relative; z-index:2}
 @media (max-width:760px){
   .mbtn{display:block}
-  nav{position:fixed; inset:0; z-index:1; background:var(--bg); display:flex; align-items:center; padding:0 clamp(16px,4vw,56px); opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s}
+  /* 誌面の目次のように：細い罫で区切った行に、番号・日本語・英字。下に寄せて、上から一行ずつ少し遅れて入る */
+  nav{position:fixed; inset:0; z-index:1; background:var(--bg); display:flex; align-items:flex-end; padding:0 clamp(16px,4vw,56px) clamp(56px,12vh,120px); opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s}
   body.menu nav{opacity:1; visibility:visible; transition:opacity .25s}
-  nav ul{flex-direction:column; gap:clamp(18px,4vh,34px); counter-reset:m}
-  nav li{counter-increment:m}
-  nav a{display:flex; align-items:baseline; gap:18px; font-family:"Zen Kaku Gothic New",sans-serif; font-weight:900; font-size:clamp(26px,8vw,40px); letter-spacing:.06em; color:var(--ink)}
-  nav a::before{content:counter(m, decimal-leading-zero); font-family:"Archivo",sans-serif; font-weight:600; font-size:12px; letter-spacing:.3em; color:var(--sub)}
+  nav ul{flex-direction:column; gap:0; width:100%; counter-reset:m; border-bottom:1px solid var(--line)}
+  nav li{counter-increment:m; border-top:1px solid var(--line); opacity:0; transform:translateY(8px); transition:opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1)}
+  body.menu nav li{opacity:1; transform:none; transition-delay:calc(var(--i,0) * 55ms + 60ms)}
+  nav a{display:grid; grid-template-columns:3em 1fr auto; align-items:baseline; padding:18px 0; font-family:"Zen Kaku Gothic New",sans-serif; font-weight:700; font-size:16px; letter-spacing:.16em; color:var(--ink)}
+  nav a::before{content:counter(m, decimal-leading-zero); font-family:"Archivo",sans-serif; font-weight:600; font-size:11px; letter-spacing:.24em; color:var(--sub)}
+  nav a .en{display:inline; font-family:"Archivo",sans-serif; font-weight:600; font-size:10px; letter-spacing:.32em; color:var(--sub)}
   body.menu{overflow:hidden}
   section > *,.in > *,#philosophy h3,.lead,.svc{grid-column:1 / -1 !important}
   .svc{grid-template-columns:1fr}
@@ -481,7 +485,12 @@ var mbtn = document.getElementById('mbtn');
 function menu(on){ document.body.classList.toggle('menu', on); mbtn.textContent = on ? 'CLOSE' : 'MENU'; mbtn.setAttribute('aria-expanded', on); }
 mbtn.addEventListener('click', function(){ menu(!document.body.classList.contains('menu')); });
 addEventListener('keydown', function(e){ if (e.key === 'Escape') menu(false); });
-navs.forEach(function(a){ a.addEventListener('click', function(){ menu(false); }); });
+navs.forEach(function(a, i){
+  a.parentNode.style.setProperty('--i', i);
+  /* 英字の小見出し（節の英字と同じ語）を添える。パソコンの幅では出さない */
+  var sec = document.querySelector(a.getAttribute('href')), en = document.createElement('span'); en.className = 'en'; en.textContent = sec ? sec.dataset.w : ''; a.appendChild(en);
+  a.addEventListener('click', function(){ menu(false); });
+});
 navs.concat([].slice.call(document.querySelectorAll('.logo'))).forEach(function(a){
   a.addEventListener('click', function(e){
     var id = a.getAttribute('href').slice(1), g = gaps.filter(function(x){ return x.sec.id === id; })[0];
