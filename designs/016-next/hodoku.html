@@ -120,13 +120,13 @@ body.open #stack{opacity:1; visibility:visible; transition:opacity .45s}
 .scene{position:relative; display:flex; align-items:center; justify-content:center; perspective:2200px; min-height:0}
 @media (max-width:820px){ .scene{height:min(80vw,380px)} #stack .legend{min-height:auto} #stack .rows{overflow:visible; min-height:auto; flex:none} #stack{align-content:start} }
 /* 寄る・引く・横へずれるのは、束を描き直さずに、場面ごと動かして縮める（transform だけ。かくつかない） */
-.scene{transition:transform .7s cubic-bezier(.3,.7,.2,1); will-change:transform}
-.stage{position:relative; transform-style:preserve-3d; transform:none; transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.scene{transition:transform .9s cubic-bezier(.3,.7,.2,1); will-change:transform}
+.stage{position:relative; transform-style:preserve-3d; transform:none; transition:transform .9s cubic-bezier(.3,.7,.2,1)}
 body.split .stage{transform:translateY(-6%) rotateX(56deg) rotateZ(-32deg) translateZ(-160px)}
 .pl{position:absolute; inset:0; transform:translateZ(calc(var(--i) * .4px)); transition:transform .8s cubic-bezier(.3,.7,.2,1), opacity .4s; overflow:hidden; pointer-events:none}
 body.split .pl{transform:translateZ(calc(var(--i) * var(--gap)))}
 /* 層が広がる：傾いてから、下の層から順に少しずつ離れていく。左右に分かれると、もう一段広がる */
-body.opening.split .pl{transition-delay:calc(.15s + var(--i) * 14ms)}   /* 開くときだけ。戻るときは一斉に（ずらすと束が縦に伸びて見えた） */
+body.opening.split .pl{transition-delay:calc(var(--i) * 3ms)}   /* 開くときだけ。戻るときは一斉に（ずらすと束が縦に伸びて見えた） */
 body.split .pl.hl{transform:translateZ(calc(var(--i) * var(--gap) + 40px))}
 .pl.gone{opacity:0}
 body.split .pl.gone{opacity:.12}
@@ -513,7 +513,9 @@ function size(){
   if (!B.classList.contains('both')){
     /* 広がるのは一回だけ：傾いたときに、左右に分かれたあとの間隔まで一度に広げる（広い画面） */
     var wide = innerWidth > 820, f = wide ? 1.8 : 1;
-    var w = Math.min(r.width * .66, (r.height || 360) * (wide ? .72 : .95), 780), h = w * .6;
+    /* 板の縦横比は、いま開いている画面と同じ（引いたとき、そのままの画面が縮んだように見える） */
+    var ar = innerHeight / innerWidth;
+    var w = Math.min(r.width * .66, (r.height || 360) * (wide ? .43 : .57) / ar, 780), h = w * ar;
     stage.style.width = w + 'px'; stage.style.height = h + 'px';
     stage.style.setProperty('--u', w / 100); stage.style.setProperty('--gap', Math.max(10, w / 46) * f + 'px');
     sc.style.transform = '';
@@ -614,7 +616,13 @@ function flipFrom(c, s){
 
 /* 開く：画面いっぱいのページから引いて小さくなり → 傾いて層に広がる → 左へ寄る → カードが飛ぶ。一つずつ順に */
 var scene = stack.querySelector('.scene');
-function full(){ return Math.max(innerWidth / stage.offsetWidth, innerHeight / stage.offsetHeight) * 1.02; }
+function full(){
+  /* 板がちょうど画面に重なる大きさと位置（場面の真ん中と画面の真ん中のずれも足す） */
+  var t = scene.style.transform; scene.style.transition = 'none'; scene.style.transform = '';
+  var r = scene.getBoundingClientRect(); scene.style.transform = t; void scene.offsetWidth; scene.style.transition = '';
+  var k = Math.max(innerWidth / stage.offsetWidth, innerHeight / stage.offsetHeight);
+  return 'translate(' + (innerWidth / 2 - (r.left + r.width / 2)) + 'px,' + (innerHeight / 2 - (r.top + r.height / 2)) + 'px) scale(' + k + ')';
+}
 function setScene(t, instant){
   if (instant){ scene.style.transition = 'none'; scene.style.transform = t; void scene.offsetWidth; scene.style.transition = ''; }
   else scene.style.transform = t;
@@ -623,15 +631,18 @@ function open(){
   clear(); view = 'layers';
   B.classList.add('open', 'opening'); stack.setAttribute('aria-hidden', 'false'); tog.textContent = 'もどす'; tog.setAttribute('aria-pressed', 'true');
   size(); mark();
-  if (!RM){ setScene('scale(' + full() + ')', true); requestAnimationFrame(function(){ setScene(''); }); }
-  later(function(){ B.classList.add('split'); }, 300);
-  later(function(){ toCards(); }, 1350);
+  if (!RM) setScene(full(), true);
+  /* 画面いっぱいの板から、引く・傾く・広がる・左へ寄るを一つの動きで */
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    B.classList.add('split'); B.classList.toggle('both', innerWidth > 820); size();
+  }); });
+  later(function(){ toCards(); }, 1000);
 }
 function toCards(){
   clear(); view = 'cards';
   B.classList.remove('layers');
-  var both = innerWidth > 820; B.classList.toggle('both', both);
-  if (both){ size(); later(fly, 650); } else fly();
+  var both = innerWidth > 820, was = B.classList.contains('both'); B.classList.toggle('both', both);
+  if (both && !was){ size(); later(fly, 650); } else fly();
 }
 function fly(){
   B.classList.add('cardview'); board.setAttribute('aria-hidden', 'false'); board.scrollTop = 0;
@@ -656,22 +667,21 @@ function toLayers(stay, cb){
     c.style.transition = 'transform .45s cubic-bezier(.6,0,.4,1) ' + (n * 8) + 'ms, opacity .25s ' + (160 + n * 8) + 'ms';
     c.style.transform = RM ? 'none' : flipFrom(c, s); c.style.opacity = 0;
   });
-  /* カードが層に戻りきってから、束が元の場所へ戻る */
+  /* カードが層に戻りきってから */
   later(function(){
-    B.classList.remove('cardview', 'both'); board.setAttribute('aria-hidden', 'true'); size();
-    if (cb) later(cb, 150);
+    B.classList.remove('cardview'); board.setAttribute('aria-hidden', 'true');
+    if (stay){ B.classList.remove('both'); size(); }
+    if (cb) cb();
   }, 450 + i * 8);
 }
-/* もどす：カードが層へ → 束が真ん中へ → 傾きが戻って層が重なる → 画面いっぱいまで寄って、元のページへ */
+/* もどす：カードが層へ戻ってから、傾きが戻る・層が重なる・真ん中へ寄る・画面いっぱいになる、を一つの動きで。元のページへ溶ける */
 function close(cb){
   clear(); B.classList.remove('opening');
   function fin(){
-    B.classList.remove('split', 'layers'); tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false');
-    later(function(){
-      if (!RM) setScene('scale(' + full() + ')');   /* 寄りきる手前から、元のページへ溶ける */
-      later(function(){ B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; }, 420);
-      later(function(){ setScene('', true); if (cb) cb(); }, 1000);
-    }, 650);
+    B.classList.remove('split', 'layers', 'both'); tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false');
+    if (!RM) setScene(full()); else setScene('', true);
+    later(function(){ B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; }, 520);
+    later(function(){ setScene('', true); if (cb) cb(); }, 1000);
   }
   if (view === 'cards') toLayers(false, fin); else fin();
 }
