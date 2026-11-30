@@ -2,14 +2,16 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>株式会社アルターデザインコンサルティング</title>
+<title>株式会社アルターデザインコンサルティング（Alter Design Consulting）｜上流工程から伴走するAI ×ローコード開発支援</title>
 <!-- 015 E ボドゲ（2026-11-20）。本人が選んだのは「見るボドゲ」（遊べる一局ではなく、めくる・手に取るまで）。
      メモ「みんなでデスクでボドゲしてるところからカードにフォーカスして」「拡張デッキ扱いする」。
      上から見た卓。三人が囲んで一席空いている。押すと寄って、横に中身。
      箱＝会社概要／ルールブック＝企業理念／盤＝事業内容（題は公式の見出し）／基本デッキ四つ＝サービス／空いている席＝お問い合わせ。文は公式のまま。
      上に普通のメニュー。項目に乗ると卓の上の対応する物が光り、押すとそこへ寄る（本人「そもそも主に知りたい情報ってそっちじゃない？」）。付箋の名札は外した
      016 2D 版（2026-11-27）：bodoge.html の平らな絵のまま整えた。厚みは右下に（盤・箱・本・札の束・卓）、札の束はずれて積まれる、
-     乗ると持ち上がって影が離れる、押すと押し込まれる。押した物は、空いた席の手元に札としてたまる -->
+     乗ると持ち上がって影が離れる、押すと押し込まれる。押した物は、空いた席の手元に札としてたまる
+     016（2026-11-30）：中身は ../content.js から。メニューは公式と同じ四つ（盤＝事業内容は卓の上だけ）。ページの題を公式と同じに、足元にプライバシーポリシーと AI ポリシー
+     サービスの札の表は公式の題のまま（縮めない）。説明の一文は外した。手元の枠は重ならない間隔に。高さの低い窓では卓のまわりを詰めて大きく -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&display=swap">
 <style>
@@ -42,7 +44,7 @@ b{font-weight:700}
 .it:hover .lf, .it:focus-visible .lf{transform:translate(-3px,-8px); filter:drop-shadow(5px 9px 3px rgba(40,20,8,.22)) drop-shadow(18px 26px 18px rgba(40,20,8,.24))}
 .it.press .lf{transform:translate(0,1px); filter:drop-shadow(1px 1px .5px rgba(40,20,8,.4)) drop-shadow(3px 4px 4px rgba(40,20,8,.2)); transition-duration:.08s}
 .it:focus{outline:none}
-.slot{fill:none; stroke:rgba(255,248,230,.35); stroke-width:1.5; stroke-dasharray:4 4}
+.slot{fill:rgba(255,248,230,.07); stroke:rgba(255,248,230,.3); stroke-width:1.2}   /* 枠どうしが重ならない間隔で */
 body.zoom .it{pointer-events:none}
 .lbl{font-size:13px; fill:#fff; font-weight:400}
 
@@ -63,8 +65,10 @@ body.zoom .it{pointer-events:none}
 #card a.mail{display:inline-flex; margin-top:1.2em; padding:10px 26px; background:var(--btn); color:#fff; text-decoration:none; font-weight:400}
 #back{position:fixed; z-index:6; top:72px; left:16px; padding:8px 16px; border:0; border-radius:20px; background:rgba(255,253,248,.92); color:var(--ink); font:inherit; font-size:14px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .2s}
 body.zoom #back{opacity:1; pointer-events:auto}
-#hint{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); color:rgba(255,255,255,.7); font-size:12px; letter-spacing:.1em; transition:opacity .3s}
-body.zoom #hint{opacity:0}
+/* 足元：プライバシーポリシーと AI ポリシー */
+#foot{flex:none; display:flex; justify-content:flex-end; gap:1.6em; align-items:baseline; padding:4px clamp(14px,3vw,32px) 8px; font-size:11px; color:rgba(255,253,248,.6); transition:opacity .3s}   /* 卓の下に一段。卓に重ならない */
+#foot a{color:inherit; text-decoration:underline}
+body.zoom #foot{opacity:0; pointer-events:none}
 
 @media (max-width:760px){ .logo small{display:none} .logo span{font-size:14px} #menu button{font-size:13px; padding:6px 4px} #menu{gap:8px} }
 @media (max-width:540px){ #menu{flex-wrap:wrap; row-gap:4px; padding-bottom:4px} #menu ul{width:100%; justify-content:space-between; scrollbar-width:none} #menu button{padding:6px 2px} #back{top:100px} }
@@ -78,9 +82,8 @@ body.zoom #hint{opacity:0}
 <nav id="menu" aria-label="メニュー">
   <div class="logo"><i></i><span>Alter Design<small>consulting</small></span></div>
   <ul>
-    <li><button type="button" data-k="board">事業内容</button></li>
-    <li><button type="button" data-k="svc">サービス</button></li>
     <li><button type="button" data-k="book">企業理念</button></li>
+    <li><button type="button" data-k="svc">サービス</button></li>
     <li><button type="button" data-k="box">会社概要</button></li>
     <li><button type="button" data-k="seat">お問い合わせ</button></li>
   </ul>
@@ -106,12 +109,16 @@ body.zoom #hint{opacity:0}
 </svg>
 
 <button id="back" type="button">‹ 机にもどる</button>
-<p id="hint">気になるものを押してください</p>
+<footer id="foot"><a id="privacy" target="_blank" rel="noopener"></a><a id="aipol"></a><small id="copy"></small></footer>
 <div id="card" role="dialog" aria-modal="false" aria-labelledby="card-h"><div class="band"></div><div class="in"><p class="kind"></p><h2 id="card-h" class="serif"></h2><div class="body"></div></div></div>
 
+<script src="../content.js"></script>
 <script>
 (function(){
-var NS = 'http://www.w3.org/2000/svg';
+var NS = 'http://www.w3.org/2000/svg', A = window.ADC;
+var pv = document.getElementById('privacy'); pv.href = A.privacy.href; pv.textContent = A.privacy.label;
+document.getElementById('aipol').textContent = A.aiPolicy.title;   /* 文が来たら行き先をつける */
+document.getElementById('copy').textContent = A.copyright;
 var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function el(p, tag, a){ var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
 function tx(p, x, y, s, a){ var t = el(p,'text',Object.assign({x:x,y:y,'text-anchor':'middle'}, a || {})); t.textContent = s; return t; }
@@ -151,8 +158,7 @@ for (i = 1; i < 9; i++) cells.push([790 - i * 47.5, 470]);
 for (i = 5; i > 0; i--) cells.push([410, 240 + i * 46 - 46]);
 var CC = ['#2f8fa8','#d99a2b','#d0708a','#4a9d6a'];
 cells.forEach(function(c, j){ el(board,'rect',{x:c[0]-17,y:c[1]-17,width:34,height:34,rx:5,fill:j % 6 === 0 ? '#efe6f6' : '#fff',stroke:'#dccfe6','stroke-width':1.5}); });
-tx(board, 600, 340, 'AI × ローコードで、', {'class':'serif','font-size':22,fill:'#2a0e3e'});
-tx(board, 600, 374, '「上流工程中心のシステム開発」に革新を', {'class':'serif','font-size':22,fill:'#2a0e3e'});
+A.catch.split('<br>').forEach(function(ln, q){ tx(board, 600, 340 + q * 34, ln, {'class':'serif','font-size':22,fill:'#2a0e3e'}); });
 tx(board, 600, 410, 'Alter Design consulting', {'font-size':12,fill:'#715189','letter-spacing':'.12em'});
 var tokens = [0, 7, 15].map(function(at, j){ var t = el(board,'g',{}); el(t,'circle',{r:11,fill:['#5b6f8f','#8f5b6f','#5b8f78'][j],stroke:'#fff','stroke-width':2.5}); return { g:t, at:at, x:0, y:0 }; });
 function place(t){ var c = cells[t.at % cells.length]; t.x = c[0] + (tokens.indexOf(t) - 1) * 6; t.y = c[1]; t.g.setAttribute('transform','translate('+ t.x +','+ t.y +')'); }
@@ -190,11 +196,12 @@ tx(book, 940, 175, 'ルールブック', {'font-size':13,fill:'#715189','letter-
 tx(book, 940, 222, '遊ぶように', {'class':'serif','font-size':20,fill:'#2a0e3e'}); tx(book, 940, 250, '働く', {'class':'serif','font-size':20,fill:'#2a0e3e'});
 
 /* ── 基本デッキ四つ＝サービス（いまある四つ。増えたら拡張デッキ） ── */
+/* 札の表は公式の題のまま。折り返す位置（文字数）だけ決める */
 var DECK = [
-  { k:'a', n:'業務システム', x:285, y:372, r:-6 },
-  { k:'b', n:'意思決定', x:300, y:570, r:5 },
-  { k:'c', n:'組織設計', x:915, y:400, r:7 },
-  { k:'d', n:'地域デジタル', x:900, y:590, r:-5 }
+  { k:'a', cut:[5,10], x:282, y:392, r:-6 },
+  { k:'b', cut:[6,13], x:300, y:582, r:5 },
+  { k:'c', cut:[8], x:915, y:412, r:7 },
+  { k:'d', cut:[8,12], x:900, y:602, r:-5 }
 ];
 var ICON = {
   a:'M-22 -8h14v12h-14z M8 -8h14v12h-14z M-8 -2h16 M0 4v10 M-8 14h16',
@@ -203,14 +210,16 @@ var ICON = {
   d:'M0 16 C-14 0 -14 -16 0 -16 C14 -16 14 0 0 16 Z M0 -10a4 4 0 1 0 .1 0'
 };
 DECK.forEach(function(d, j){
-  var c = CC[j], g = item({'class':'it',tabindex:0,role:'button','aria-label':'サービス（' + d.n + '）','data-k':d.k,transform:'translate('+ d.x +','+ d.y +') rotate('+ d.r +')'});
+  var c = CC[j], ttl = A.services[j].title, g = item({'class':'it',tabindex:0,role:'button','aria-label':'サービス（' + ttl + '）','data-k':d.k,transform:'translate('+ d.x +','+ d.y +') rotate('+ d.r +')'});
   /* 束：一枚ずつ少しずれて積まれている。明かりが左上なので、厚みは右下に見える */
-  for (var s = 7; s >= 1; s--) el(g,'rect',{x:-55,y:-75,width:110,height:150,rx:8,fill:s % 2 ? '#ece4d6' : '#f4ede2',stroke:'#cbbfad','stroke-width':.8,transform:'translate('+ (s * 1.1 + jit(1.6)) +','+ (s * 1.5 + jit(1.2)) +') rotate('+ jit(2.2) +')'});
-  el(g,'rect',{x:-55,y:-75,width:110,height:150,rx:8,fill:'#fffdf8',stroke:c,'stroke-width':3});
-  el(g,'rect',{x:-55,y:-75,width:110,height:26,rx:8,fill:c}); el(g,'rect',{x:-55,y:-58,width:110,height:9,fill:c});
-  tx(g, 0, -57, 'サービス', {'font-size':11,fill:'#fff','letter-spacing':'.15em'});
-  el(g,'path',{d:ICON[d.k],fill:'none',stroke:c,'stroke-width':2.6,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate(0,6)'});
-  tx(g, 0, 58, d.n, {'font-size':13,fill:'#2a0e3e'});
+  for (var s = 7; s >= 1; s--) el(g,'rect',{x:-68,y:-88,width:136,height:176,rx:9,fill:s % 2 ? '#ece4d6' : '#f4ede2',stroke:'#cbbfad','stroke-width':.8,transform:'translate('+ (s * 1.1 + jit(1.6)) +','+ (s * 1.5 + jit(1.2)) +') rotate('+ jit(2.2) +')'});
+  el(g,'rect',{x:-68,y:-88,width:136,height:176,rx:9,fill:'#fffdf8',stroke:c,'stroke-width':3});
+  el(g,'rect',{x:-68,y:-88,width:136,height:28,rx:9,fill:c}); el(g,'rect',{x:-68,y:-70,width:136,height:10,fill:c});
+  tx(g, 0, -69, 'サービス', {'font-size':12,fill:'#fff','letter-spacing':'.15em'});
+  el(g,'path',{d:ICON[d.k],fill:'none',stroke:c,'stroke-width':2.6,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate(0,-22) scale(.9)'});
+  /* 題：公式のまま、決めた位置で折り返す */
+  var lines = [], at = 0; d.cut.concat([ttl.length]).forEach(function(e){ lines.push(ttl.slice(at, e).trim()); at = e; });
+  lines.forEach(function(ln, q){ tx(g, 0, 22 + q * 19 + (3 - lines.length) * 9, ln, {'font-size':14,fill:'#2a0e3e','font-weight':700}); });
 });
 /* 手元の札（三人とも何枚か持っている） */
 [[600,140,180],[160,400,90],[1040,400,-90]].forEach(function(p, j){
@@ -225,7 +234,9 @@ tx(seat, 600, 591, 'お問い合わせ', {'font-size':15,fill:'#654087','font-we
 
 /* ── 手元：押した物が札になって、空いている席の前にたまる。まだの分は点線の枠 ── */
 var ORDER = ['board','book','box','a','b','c','d','seat'], got = {};
-function slotT(i){ var a = (i - 3.5) * 7.5; return 'translate(600,860) rotate('+ a +') translate(0,-205)'; }
+/* 手元の枠：空いた席の前に一列（卓の中に収まり、枠どうしは重ならない） */
+function slotP(i){ return [425 + i * 50, 656, (i - 3.5) * 1.6]; }
+function slotT(i){ var q = slotP(i); return 'translate('+ q[0] +','+ q[1] +') rotate('+ q[2] +')'; }
 var MI = {
   board:function(g){ el(g,'rect',{x:-11,y:-8,width:22,height:16,rx:2,fill:'none',stroke:'#654087','stroke-width':1.6}); for (var i = 0; i < 4; i++) el(g,'rect',{x:-9 + i * 5,y:-6,width:3.5,height:3.5,fill:'#cbb8dc'}); },
   book:function(g){ el(g,'path',{d:'M-10 -9 h17 v18 h-17 z M-7 -9 v18',fill:'none',stroke:'#654087','stroke-width':1.6,'stroke-linejoin':'round'}); },
@@ -247,8 +258,7 @@ function mini(k){
 var queue = [];
 function collect(k, from){
   if (got[k]) return; got[k] = true;
-  var o = mini(k), i = ORDER.indexOf(k), m = slotT(i).match(/rotate\(([-\d.]+)\)/), ang = +m[1], rad = ang * Math.PI / 180;
-  var tx1 = 600 + Math.sin(rad) * 205, ty1 = 860 - Math.cos(rad) * 205;
+  var o = mini(k), i = ORDER.indexOf(k), q = slotP(i), ang = q[2], tx1 = q[0], ty1 = q[1];
   var p = from || [tx1, ty1 - 200];
   if (RM){ o.setAttribute('transform', slotT(i)); return; }
   var t0 = performance.now(), dur = 650;
@@ -258,22 +268,22 @@ function collect(k, from){
     if (k2 < 1) requestAnimationFrame(f); else o.setAttribute('transform', slotT(i)); })(t0);
 }
 
-/* ── 中身（公式の文のまま） ── */
+/* ── 中身：../content.js から（どの案も同じ文を使う） ── */
+var biz = A.company.filter(function(r){ return r[0] === '事業内容'; })[0];
 var C = {
-  board:{ c:'#654087', kind:'盤', n:'事業内容', h:'<h3>AI × ローコードで、「上流工程中心のシステム開発」に革新を</h3><p>コンサルティングによる業務設計からエンジニアリングまでを行います</p><p>AI技術を活用した組織最適化に関するコンサルティング事業<br>AIとローコードを組み合わせた次世代型のシステム開発事業</p>' },
-  book:{ c:'#654087', kind:'ルールブック', n:'企業理念', h:'<h3>経営の力で「遊ぶように働く世界」をデザインする</h3><p><b>「遊ぶように働く」</b>とは、楽をすることではなく、<b>人が夢中になり自発的に創造する状態で働く</b>こと<br>子供が遊びに没頭するように、大人も「やらされる」でなく「やりたい」仕事に向き合うこと<br>このような働き方が自然に生まれる組織を、経営の意思と創造の力で意図的に構想し設計していく<br>それが「経営の力で遊ぶように働く世界をデザインする」という当社の企業理念の本質です</p>' },
-  box:{ c:'#654087', kind:'箱のうら', n:'会社概要', h:'<dl><dt>会社名</dt><dd>株式会社アルターデザインコンサルティング</dd><dt>代表者</dt><dd>藤田 靖広</dd><dt>所在地</dt><dd>本社<br>東京都港区西新橋3-23-5 ANYZ304（御成門郵船ビル）<p class="acc">【アクセス】<br>御成門駅 徒歩2分（都営地下鉄三田線）<br>大門駅 徒歩10分（都営地下鉄浅草線・大江戸線）<br>神谷町駅 徒歩10分（東京メトロ日比谷線）<br>汐留駅 徒歩12分（都営大江戸線・ゆりかもめ）<br>虎ノ門ヒルズ駅 徒歩12分（東京メトロ日比谷線）<br>虎ノ門駅 徒歩12分（東京メトロ銀座線）<br>新橋駅 徒歩12分（JR山手線・京浜東北線）<br>浜松町駅 徒歩14分（JR山手線・京浜東北線）</p></dd><dt>資本金</dt><dd>60百万円</dd><dt>設立年月日</dt><dd>2025年6月</dd><dt>株主</dt><dd>株式会社ＢｌｕｅＭｅｍｅ<br>株式会社ハイ・アベイラビリティ・システムズ<br>株式会社サーバーワークス・キャピタル<br>リックソフト株式会社</dd></dl>' },
-  a:{ c:CC[0], kind:'基本デッキ', n:'人間中心の次世代業務システム開発', h:'<p>業務を効率化するだけでなく、「使う人」を中心に据えて再設計された業務システムを提供<br>ノーコードやローコードなど最新の技術を活用し、直感的で創造性を刺激するワークフローを構築します</p>' },
-  b:{ c:CC[1], kind:'基本デッキ', n:'AI による意思決定支援と事業変革支援', h:'<p>経営判断や業務プロセスの高度化を目的に、企業の持つデータ資産を活用した AI 導入を支援<br>未来予測や需要分析など、戦略的な意思決定を加速させるための環境を整備します</p>' },
-  c:{ c:CC[2], kind:'基本デッキ', n:'自律型・共創型の組織設計支援', h:'<p>テクノロジーによる分業・協業の再定義を通じて、フラットかつ柔軟な組織体制を実現<br>個人の自律とチームの共創を両立させる、新しい働き方のプラットフォームを提案します</p>' },
-  d:{ c:CC[3], kind:'基本デッキ', n:'地域格差の解消を目指したデジタル支援', h:'<p>都市部に偏在するデジタル機会を全国へと広げるため、地方企業・自治体に対するノーコードツールやクラウド AI の導入支援、DX 人材の育成など、地域に根差したデジタル変革を推進します</p>' },
-  svc:{ c:'linear-gradient(90deg,#2f8fa8 25%,#d99a2b 25% 50%,#d0708a 50% 75%,#4a9d6a 75%)', kind:'基本デッキ', n:'私たちが提供するサービス', h:'' },
-  seat:{ c:'#654087', kind:'空いている席', n:'お問い合わせ', h:'<p>サービスに関するご相談や、掲載のご依頼、<br>その他ご質問などがございましたら<br>お気軽にお問い合わせください</p><a class="mail" href="mailto:contact@alt-dsgn.co.jp">お問い合わせフォームへ</a>' }
+  board:{ c:'#654087', kind:'盤', n:'事業内容', h:'<h3>' + A.catch.replace(/<br>/g, '') + '</h3><p>' + A.lead + '</p>' + (biz ? '<p>' + biz[1] + '</p>' : '') },
+  book:{ c:'#654087', kind:'ルールブック', n:'企業理念', h:'<h3>' + A.philosophy.head + '</h3><p>' + A.philosophy.body + '</p>' },
+  box:{ c:'#654087', kind:'箱のうら', n:'会社概要', h:'<dl>' + A.company.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + r[1] + (r[0] === '所在地' ? '<p class="acc">【アクセス】<br>' + A.access.join('<br>') + '</p>' : '') + '</dd>'; }).join('') + '</dl>' },
+  svc:{ c:'linear-gradient(90deg,#2f8fa8 25%,#d99a2b 25% 50%,#d0708a 50% 75%,#4a9d6a 75%)', kind:'基本デッキ', n:A.servicesTitle, h:'' },
+  seat:{ c:'#654087', kind:'空いている席', n:'お問い合わせ', h:'<p>' + A.contact.body + '</p><a class="mail" href="' + A.contact.href + '">' + A.contact.button + '</a>' }
 };
+'abcd'.split('').forEach(function(k, j){ C[k] = { c:CC[j], kind:'基本デッキ', n:A.services[j].title, h:'<p>' + A.services[j].body + '</p>' }; });
 
 C.svc.h = 'abcd'.split('').map(function(k){ return '<h3 style="border-left:4px solid ' + C[k].c + '; padding-left:10px">' + C[k].n + '</h3>' + C[k].h; }).join('<div style="height:14px"></div>');
 /* ── 寄る（viewBox を動かす）と札 ── */
-var VB0 = [0,0,1200,800], vb = VB0.slice(), anim = 0, card = document.getElementById('card'), opener = null;
+/* 高さの低い窓では、卓のまわりを詰めて大きく見せる */
+function base(){ return innerHeight < 700 && innerWidth > innerHeight ? [70,64,1060,676] : [0,0,1200,800]; }
+var VB0 = base(), vb = VB0.slice(), anim = 0, card = document.getElementById('card'), opener = null;
 function setVB(v){ vb = v; svg.setAttribute('viewBox', v.join(' ')); }
 function tween(to, ms){
   cancelAnimationFrame(anim); var from = vb.slice(), t0 = performance.now();
@@ -335,6 +345,8 @@ menu.forEach(function(b){
   b.addEventListener('click', function(){ lit(false); open(k, b); });
 });
 document.getElementById('back').addEventListener('click', close);
+addEventListener('resize', function(){ VB0 = base(); if (!document.body.classList.contains('zoom')) setVB(VB0); });
+setVB(VB0);
 svg.addEventListener('click', function(e){ if (document.body.classList.contains('zoom') && !e.target.closest('.it')) close(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.body.classList.contains('zoom')) close(); });
 })();
