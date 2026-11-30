@@ -657,8 +657,8 @@ else { document.body.classList.add('pre'); setTimeout(endOp, 1500); op.addEventL
   function stop(){ T.forEach(clearTimeout); T = []; }
   /* 窓を抜ける → 横の街 → 視点が上がって真上から → 流通図 */
   function go(e){ e.stopPropagation(); aim(); close(); stop(); document.body.classList.remove('aimwin'); document.body.classList.add('city'); flow(false);
-    later(function(){ document.body.classList.add('up'); }, 600);
-    later(function(){ flow(true); }, 1350); }
+    later(function(){ document.body.classList.add('up'); }, 250);
+    later(function(){ flow(true); }, 850); }
   door.addEventListener('click', go); tag.addEventListener('click', go);
   fb.addEventListener('click', function(e){ e.stopPropagation(); stop(); flow(!document.body.classList.contains('flow')); });
   function home(){ close(); stop(); flow(false); document.body.classList.remove('city', 'up'); }
