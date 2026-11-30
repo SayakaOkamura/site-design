@@ -447,7 +447,7 @@ function tryPlace(c, rect){
 function join(on){
   playing = on; document.body.classList.toggle('playing', on);
   document.getElementById('me').style.display = on ? '' : 'none';
-  playTx.textContent = on ? 'やめる' : '▶ あそぶ';
+  playTx.textContent = on ? 'やめる' : '参加する';
   if (on){
     var free = cells.filter(function(c){ return !c.g && c.t === 0 && c.i > 0 && c.i < cells.length - 1; });
     free.slice(-2).forEach(function(c){ c.t = 3; });
@@ -457,9 +457,9 @@ function join(on){
   }
   ghost();
 }
-var playBtn = el(UI,'g',{id:'play',tabindex:0,role:'button','aria-label':'あそぶ',transform:'translate(600,724)'});
+var playBtn = el(UI,'g',{id:'play',tabindex:0,role:'button','aria-label':'参加する',transform:'translate(600,724)'});
 el(playBtn,'rect',{x:-54,y:-15,width:108,height:30,rx:15,fill:'#fffdf8',stroke:P,'stroke-width':2,filter:'url(#sm)'});
-var playTx = tx(playBtn, 0, 5, '▶ あそぶ', {'font-size':13,fill:P,'font-weight':700});
+var playTx = tx(playBtn, 0, 5, '参加する', {'font-size':13,fill:P,'font-weight':700});
 playBtn.addEventListener('click', function(e){ e.stopPropagation(); join(!playing); });
 playBtn.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); join(!playing); } });
 
