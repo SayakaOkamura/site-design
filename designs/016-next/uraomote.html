@@ -396,17 +396,10 @@ function deal(k, opening, after){
   var src = groups(k)[0], r = card.getBoundingClientRect(), dx = 0, dy = 60;
   if (src){ var b = src.getBoundingClientRect(); dx = b.left + b.width / 2 - (r.left + r.width / 2); dy = b.top + b.height / 2 - (r.top + r.height / 2); }
   var away = 'translate(' + dx + 'px,' + dy + 'px) scale(.22) rotate(' + (dx > 0 ? 8 : -8) + 'deg)', here = 'none';
-  /* 開く：伏せたまま飛んできて、着いてからめくれる。閉じる：伏せてから戻っていく */
-  var fly = 'cubic-bezier(.25,.8,.3,1)', turn = 'cubic-bezier(.45,0,.25,1)', fr, ff, o;
-  if (opening){
-    fr = [{ transform:away, easing:fly }, { transform:here, offset:.5 }, { transform:here }];
-    ff = [{ transform:'rotateY(180deg)' }, { transform:'rotateY(180deg)', offset:.42, easing:turn }, { transform:'rotateY(0deg)' }];
-    o = { duration:820, fill:'both' };
-  } else {
-    fr = [{ transform:here }, { transform:here, offset:.4, easing:'cubic-bezier(.6,0,.8,.3)' }, { transform:away }];
-    ff = [{ transform:'rotateY(0deg)', easing:turn }, { transform:'rotateY(180deg)', offset:.45 }, { transform:'rotateY(180deg)' }];
-    o = { duration:620, fill:'both' };
-  }
+  /* 飛んでくるのとめくれるのを同時に、短く（待たせない） */
+  var fr = [{ transform:away }, { transform:here }], ff = [{ transform:'rotateY(180deg)' }, { transform:'rotateY(0deg)' }];
+  var o = { duration:opening ? 400 : 260, easing:opening ? 'cubic-bezier(.2,.8,.25,1)' : 'cubic-bezier(.5,0,.8,.4)', fill:'both' };
+  if (!opening){ fr.reverse(); ff.reverse(); }
   var a1 = card.animate(fr, o), a2 = flipEl.animate(ff, o); anims = [a1, a2];
   a1.onfinish = function(){ if (opening){ anims.forEach(function(a){ a.cancel(); }); anims = []; } if (after) after(); };
 }
@@ -418,7 +411,7 @@ function close(){
 }
 function groups(k){ return [].slice.call(document.querySelectorAll(k === 'svc' ? '.it[data-k="a"],.it[data-k="b"],.it[data-k="c"],.it[data-k="d"]' : '.it[data-k="' + k + '"]')); }
 [].forEach.call(document.querySelectorAll('.it'), function(g){
-  function go(){ g.classList.add('press'); setTimeout(function(){ g.classList.remove('press'); open(g.getAttribute('data-k'), g); }, RM ? 0 : 110); }
+  function go(){ g.classList.add('press'); setTimeout(function(){ g.classList.remove('press'); open(g.getAttribute('data-k'), g); }, RM ? 0 : 60); }
   g.addEventListener('click', go);
   g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
 });
