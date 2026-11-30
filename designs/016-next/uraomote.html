@@ -396,10 +396,11 @@ function deal(k, opening, after){
   var src = groups(k)[0], r = card.getBoundingClientRect(), dx = 0, dy = 60;
   if (src){ var b = src.getBoundingClientRect(); dx = b.left + b.width / 2 - (r.left + r.width / 2); dy = b.top + b.height / 2 - (r.top + r.height / 2); }
   var away = 'translate(' + dx + 'px,' + dy + 'px) scale(.22) rotate(' + (dx > 0 ? 8 : -8) + 'deg)', here = 'none';
-  /* 飛んでくるのとめくれるのを同時に、短く（待たせない） */
-  var fr = [{ transform:away }, { transform:here }], ff = [{ transform:'rotateY(180deg)' }, { transform:'rotateY(0deg)' }];
-  var o = { duration:opening ? 400 : 260, easing:opening ? 'cubic-bezier(.2,.8,.25,1)' : 'cubic-bezier(.5,0,.8,.4)', fill:'both' };
-  if (!opening){ fr.reverse(); ff.reverse(); }
+  /* 手で札を裏返すくらいの速さ：持ち上げながら返して、そっと置く */
+  var fr = [{ transform:away }, { transform:'translate(' + dx * .12 + 'px,' + (dy * .12 - 18) + 'px) scale(1.03)', offset:.6 }, { transform:here }];
+  var ff = [{ transform:'rotateY(180deg)' }, { transform:'rotateY(0deg)' }];
+  var o = { duration:opening ? 620 : 480, easing:'cubic-bezier(.45,.05,.3,1)', fill:'both' };
+  if (!opening){ fr = [{ transform:here }, { transform:'translate(' + dx * .12 + 'px,' + (dy * .12 - 18) + 'px) scale(1.03)', offset:.4 }, { transform:away }]; ff.reverse(); o.easing = 'cubic-bezier(.5,0,.6,1)'; }
   var a1 = card.animate(fr, o), a2 = flipEl.animate(ff, o); anims = [a1, a2];
   a1.onfinish = function(){ if (opening){ anims.forEach(function(a){ a.cancel(); }); anims = []; } if (after) after(); };
 }
