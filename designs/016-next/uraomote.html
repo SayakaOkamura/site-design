@@ -7,7 +7,7 @@
      → 協力して一つの仕組みを組み上げるタイル置き（本人「一旦考えてみて」→「上書きでいい」。前の形は git の履歴に）。
      三人の得意は公式の言葉から：業務設計（道をつなぐ）／AI／ローコード。サービス四つはタイルの山（材料）。
      入口から出口までつながると光が流れて動き出し、三人の手が弾む。片づけて次の一局。
-     箱＝会社概要／ルールブック＝企業理念／盤＝事業内容／タイルの山四つ＝サービス／空いている席＝お問い合わせ。押すと卓の真ん中に開く（画面は動かさない）。文は ../content.js のまま -->
+     箱＝会社概要／ルールブック＝企業理念／盤＝事業内容／タイルの山四つ＝サービス／空いている席＝お問い合わせ／手元の盤＝三人の得意（公式の文を並べ直す）。押すと卓の真ん中に開く（画面は動かさない）。文は ../content.js のまま -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&display=swap">
 <style>
@@ -125,7 +125,7 @@ var ROLE = [
   { n:'AI', c:'#8f5b6f', tint:'#f0dfe6', x:46, y:400, rot:-90 },
   { n:'ローコード', c:'#5b8f78', tint:'#dcede5', x:1154, y:400, rot:90 }
 ];
-ROLE.forEach(function(r){
+ROLE.forEach(function(r, i){
   var g = el(Pp,'g',{transform:'translate('+ r.x +','+ r.y +') rotate('+ r.rot +')'});
   el(g,'ellipse',{cx:4,cy:6,rx:94,ry:48,fill:'#000',opacity:.35,filter:'url(#sh)'});
   el(g,'ellipse',{cx:0,cy:0,rx:92,ry:46,fill:r.c});
@@ -133,8 +133,9 @@ ROLE.forEach(function(r){
   var o = el(HL,'g',{transform:'translate('+ r.x +','+ r.y +') rotate('+ r.rot +')'});
   r.hand = el(o,'g',{'class':'hand'});
   [-50, 50].forEach(function(hx){ el(r.hand,'circle',{cx:hx + 2,cy:61,r:14,fill:'#2a1608',opacity:.3}); el(r.hand,'circle',{cx:hx,cy:58,r:14,fill:'#e9c7a6'}); });
-  /* 手元の盤：各自の前に置いた色つきのプレイヤーボード。名前と、持ちタイルの置き場 */
-  var pb = el(T,'g',{transform:'translate('+ r.x +','+ r.y +') rotate('+ (r.rot + (rnd() * 2 - 1) * 7) +') translate(0,112)'});
+  /* 手元の盤：各自の前に置いた色つきのプレイヤーボード。名前と、持ちタイルの置き場。押すとその人の得意に関わる公式の文 */
+  var pbo = el(T,'g',{'class':'it',tabindex:0,role:'button','aria-label':r.n,'data-k':'r' + i,transform:'translate('+ r.x +','+ r.y +') rotate('+ (r.rot + (rnd() * 2 - 1) * 7) +') translate(0,112)'});
+  var pb = el(pbo,'g',{'class':'lf flat'});
   el(pb,'rect',{x:-62,y:-24,width:128,height:54,rx:8,fill:'rgba(40,20,8,.3)'});
   el(pb,'rect',{x:-64,y:-27,width:128,height:54,rx:8,fill:r.c});
   el(pb,'rect',{x:-58,y:-21,width:116,height:42,rx:5,fill:'none',stroke:'rgba(255,255,255,.35)','stroke-width':1.2});
@@ -359,6 +360,12 @@ var C = {
 'abcd'.split('').forEach(function(k, j){ C[k] = { c:CC[j], kind:'タイルの山', n:A.services[j].title, h:'<p>' + A.services[j].body + '</p>' }; });
 C.svc = { c:'linear-gradient(90deg,#2f8fa8 25%,#d99a2b 25% 50%,#d0708a 50% 75%,#4a9d6a 75%)', kind:'タイルの山', n:A.servicesTitle,
   h:'abcd'.split('').map(function(k){ return '<h3 style="border-left:4px solid ' + C[k].c + '; padding-left:10px">' + C[k].n + '</h3>' + C[k].h; }).join('<div style="height:14px"></div>') };
+
+/* 手元の盤：三人の得意。文は公式のものを並べ直すだけ */
+var bizL = biz ? biz[1].split('<br>') : [];
+C.r0 = { c:ROLE[0].c, kind:'手元の盤', n:'業務設計', h:'<p>' + A.lead + '</p>' + (biz ? '<p>' + biz[1] + '</p>' : '') };
+C.r1 = { c:ROLE[1].c, kind:'手元の盤', n:'AI', h:'<h3>' + A.services[1].title + '</h3><p>' + A.services[1].body + '</p>' };
+C.r2 = { c:ROLE[2].c, kind:'手元の盤', n:'ローコード', h:'<h3>' + A.services[0].title + '</h3><p>' + A.services[0].body + '</p>' + (bizL[1] ? '<p>' + bizL[1] + '</p>' : '') };
 
 var card = document.getElementById('card'), menu = [].slice.call(document.querySelectorAll('#menu button')), opener = null;
 function spot(){
