@@ -170,6 +170,11 @@ body.away #stack .scene{opacity:0; transition:opacity .6s}
 body.layers #stack .legend{opacity:1; visibility:visible}
 body:not(.layers) #stack .legend{position:absolute}
 body:not(.layers) #stack .scene{grid-column:1 / -1}
+/* 左右に並べる：左に斜めの層、右にカード。どちらかに乗ると、もう片方の同じものも光る（広い画面だけ） */
+body.both #stack{padding-right:calc(52vw + 24px)}
+body.both #board{left:48vw; border-left:1px solid rgba(101,64,135,.15)}
+body.both .tolayers{display:none}
+.card.hl{box-shadow:0 0 0 2px #ff3fa4,0 8px 22px rgba(40,20,60,.12)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important; transition:none!important}
   .rv{opacity:1!important; transform:none!important}
@@ -394,7 +399,7 @@ GROUPS.forEach(function(g){
   g.items.forEach(function(k){
     var p = document.createElement('div'); p.className = 'pl'; p.style.setProperty('--i', n++); p.innerHTML = E[k].pl; stage.appendChild(p); PL[k] = p; var sh = p.querySelector('.sh');
     var r = document.createElement('button'); r.type = 'button'; r.className = 'row'; r.innerHTML = '<i></i>' + E[k].n; rows.appendChild(r); RW[k] = r;
-    function hl(on){ p.classList.toggle('hl', on); r.classList.toggle('hl', on); if (on) why.innerHTML = '<b>' + E[k].n + '</b><br><span>すること</span>' + E[k].d + '<br><span>ねらい</span>' + E[k].w; }
+    function hl(on){ p.classList.toggle('hl', on); r.classList.toggle('hl', on); if (cards[k]){ cards[k].classList.toggle('hl', on); if (on && B.classList.contains('both')) cards[k].scrollIntoView({ block:'nearest', behavior:'smooth' }); } if (on) why.innerHTML = '<b>' + E[k].n + '</b><br><span>すること</span>' + E[k].d + '<br><span>ねらい</span>' + E[k].w; }
     [sh, r].forEach(function(el){
       el.addEventListener('mouseenter', function(){ hl(true); }); el.addEventListener('mouseleave', function(){ hl(false); });
       el.addEventListener('click', function(){ toggle(k); });
@@ -423,6 +428,8 @@ GROUPS.forEach(function(g, gi){
     c.addEventListener('click', function(ev){ if (ev.target.closest('.x')) return; back(k); });
     c.addEventListener('keydown', function(ev){ if (ev.target === c && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); back(k); } });
     c.querySelector('.x').addEventListener('click', function(){ toggle(k); });
+    c.addEventListener('mouseenter', function(){ PL[k].classList.add('hl'); c.classList.add('hl'); });
+    c.addEventListener('mouseleave', function(){ PL[k].classList.remove('hl'); c.classList.remove('hl'); });
     bd.appendChild(c); cards[k] = c;
   });
 });
@@ -443,6 +450,20 @@ function mark(){
 }
 function layout(){
   var W = board.clientWidth, M = Math.max(16, Math.min(48, W * .04)), G = 28, cw = 170;
+  if (B.classList.contains('both')){
+    /* 右半分：上に整え方、その下に四つの群を二列に（低い列へ詰める） */
+    var cw2 = (W - M * 2 - G) / 2, top2 = Math.max(70, innerHeight * .08), hs = [0, 0];
+    ctl.style.cssText = 'left:' + M + 'px; top:' + top2 + 'px; width:' + (W - M * 2) + 'px';
+    var y0 = top2 + ctl.offsetHeight + 22; hs = [y0, y0];
+    GROUPS.forEach(function(g, gi){
+      var col = hs[0] <= hs[1] ? 0 : 1, x = M + col * (cw2 + G), yy = hs[col];
+      heads[gi].style.cssText = 'left:' + x + 'px; top:' + yy + 'px; width:' + cw2 + 'px'; yy += 32;
+      g.items.forEach(function(k){ var c = cards[k]; c.style.left = x + 'px'; c.style.top = yy + 'px'; c.style.width = cw2 + 'px'; yy += c.offsetHeight + 12; });
+      hs[col] = yy + 22;
+    });
+    bd.style.height = (Math.max(hs[0], hs[1]) + 100) + 'px';
+    return;
+  }
   var colW = (W - M * 2 - G * 4 - cw) / 4, wide = colW >= 190, y;
   if (wide){
     var top = Math.max(80, innerHeight * .1), maxY = 0;
@@ -474,7 +495,8 @@ function plRect(k){
 function flipFrom(c, s){
   var w = c.offsetWidth, h = c.offsetHeight, k = Math.max(.35, Math.min(1.2, Math.min(s.width / w, s.height / h)));
   var x = s.left + s.width / 2 - w * k / 2, y = s.top + s.height / 2 - h * k / 2;
-  return 'translate(' + (x - c.offsetLeft) + 'px,' + (y - c.offsetTop + board.scrollTop) + 'px) scale(' + k + ')';
+  var br = board.getBoundingClientRect();
+  return 'translate(' + (x - br.left - c.offsetLeft) + 'px,' + (y - br.top - c.offsetTop + board.scrollTop) + 'px) scale(' + k + ')';
 }
 
 /* 開く → 傾いて層に → カードに */
@@ -488,6 +510,7 @@ function open(){
 function toCards(){
   clear(); view = 'cards';
   B.classList.remove('layers'); B.classList.add('cardview'); board.setAttribute('aria-hidden', 'false'); board.scrollTop = 0;
+  var both = innerWidth > 820; B.classList.toggle('both', both); if (both) size();
   mark(); layout();
   var i = 0;
   each(function(k){
@@ -496,7 +519,7 @@ function toCards(){
     void c.offsetWidth;
     later(function(){ c.style.transition = 'transform .8s cubic-bezier(.2,.8,.2,1), opacity .5s'; c.style.transform = 'none'; c.style.opacity = 1; }, 60 + n * 40);
   });
-  later(function(){ B.classList.add('away'); }, 200);
+  if (!B.classList.contains('both')) later(function(){ B.classList.add('away'); }, 200);
   later(function(){ B.classList.add('shown'); }, 60 + i * 40 + 400);
 }
 function toLayers(stay, cb){
@@ -509,7 +532,7 @@ function toLayers(stay, cb){
     c.style.transform = RM ? 'none' : flipFrom(c, s); c.style.opacity = 0;
   });
   later(function(){
-    B.classList.remove('cardview'); board.setAttribute('aria-hidden', 'true');
+    B.classList.remove('cardview', 'both'); board.setAttribute('aria-hidden', 'true'); if (stay) size();
     if (cb) cb();
   }, 650);
 }
@@ -531,7 +554,7 @@ function back(k){
 }
 tog.addEventListener('click', function(){ view ? close() : open(); });
 addEventListener('keydown', function(e){ if (e.key === 'Escape' && view) close(); });
-addEventListener('resize', function(){ if (!view) return; size(); if (view === 'cards') layout(); });
+addEventListener('resize', function(){ if (!view) return; if (view === 'cards') B.classList.toggle('both', innerWidth > 820); size(); if (view === 'cards') layout(); });
 apply();
 })();
 </script>
