@@ -138,8 +138,17 @@ footer .pol{display:flex; gap:2em}
 footer .pol a{text-decoration:underline}
 footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:28px clamp(16px,4vw,56px); font-size:11px; letter-spacing:.08em; color:var(--sub); border-top:1px solid var(--line)}
 
+/* スマホ幅：ロゴの右に MENU。押すと四つが画面いっぱいに並ぶ */
+.mbtn{display:none; font-family:"Archivo",sans-serif; font-weight:600; font-size:12px; letter-spacing:.3em; color:var(--ink); background:none; border:0; padding:8px 0 8px 8px; cursor:pointer; position:relative; z-index:2}
 @media (max-width:760px){
-  nav{display:none}
+  .mbtn{display:block}
+  nav{position:fixed; inset:0; z-index:1; background:var(--bg); display:flex; align-items:center; padding:0 clamp(16px,4vw,56px); opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s}
+  body.menu nav{opacity:1; visibility:visible; transition:opacity .25s}
+  nav ul{flex-direction:column; gap:clamp(18px,4vh,34px); counter-reset:m}
+  nav li{counter-increment:m}
+  nav a{display:flex; align-items:baseline; gap:18px; font-family:"Zen Kaku Gothic New",sans-serif; font-weight:900; font-size:clamp(26px,8vw,40px); letter-spacing:.06em; color:var(--ink)}
+  nav a::before{content:counter(m, decimal-leading-zero); font-family:"Archivo",sans-serif; font-weight:600; font-size:12px; letter-spacing:.3em; color:var(--sub)}
+  body.menu{overflow:hidden}
   section > *,.in > *,#philosophy h3,.lead,.svc{grid-column:1 / -1 !important}
   .svc{grid-template-columns:1fr}
   .idx,.idxbox{display:none}
@@ -151,7 +160,8 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
 
 <header>
   <a class="logo" href="#top"><i></i><span>Alter Design<small>consulting</small></span></a>
-  <nav><ul>
+  <button class="mbtn" id="mbtn" type="button" aria-expanded="false" aria-controls="gnav">MENU</button>
+  <nav id="gnav"><ul>
     <li><a href="#philosophy">企業理念</a></li>
     <li><a href="#services">サービス</a></li>
     <li><a href="#company">会社概要</a></li>
@@ -466,6 +476,12 @@ function frame(){ queued = false; gaps.forEach(draw); tint(); follow(); ripple()
 function onScroll(){ if (!queued){ queued = true; requestAnimationFrame(frame); } }
 
 /* メニューで飛んだときは、組み上がった英字のところに着く */
+/* スマホ幅のメニュー：開け閉め。項目を押したら閉じてから飛ぶ */
+var mbtn = document.getElementById('mbtn');
+function menu(on){ document.body.classList.toggle('menu', on); mbtn.textContent = on ? 'CLOSE' : 'MENU'; mbtn.setAttribute('aria-expanded', on); }
+mbtn.addEventListener('click', function(){ menu(!document.body.classList.contains('menu')); });
+addEventListener('keydown', function(e){ if (e.key === 'Escape') menu(false); });
+navs.forEach(function(a){ a.addEventListener('click', function(){ menu(false); }); });
 navs.concat([].slice.call(document.querySelectorAll('.logo'))).forEach(function(a){
   a.addEventListener('click', function(e){
     var id = a.getAttribute('href').slice(1), g = gaps.filter(function(x){ return x.sec.id === id; })[0];
