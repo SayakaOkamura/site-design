@@ -5,7 +5,7 @@
 <title>株式会社アルターデザインコンサルティング</title>
 <!-- 016 窓の外の街の動きを、流通図にして流れを見せる（2026-11-30）。mado5.html を写した
      窓の外の通りを人と車が行き来する。窓辺に「窓の外へ」。窓を押すと横から見た街に出て、視点が上がって真上からの地図になる
-     真上からの街は都市シミュの地図（区画の色・屋根と影・道）。少しすると流通図：道に沿った線と矢印（太さは量）、行き先の輪が広がる。「街を見る」で図を消せる
+     真上からの街は都市シミュの地図（区画の色・屋根と影・道）。chill の調子で数秒おきに一つ：屋根が灯り、道に沿って矢印が伸び、行き先の屋根が灯る。「街を見る」で止められる
      メニューとはつなげない（街は背景）
      015 作業部屋の窓辺（2026-11-25）。finder.html の前（メニューと板）はそのまま、背景を窓辺の部屋に替えたもの。
      時間は見ている人の時計に合わせる（朝・昼・夕・夜）。chill の質感で、数秒おきに小さな出来事が一つ起きる。人とキャラは置かない。文は公式のまま -->
@@ -158,18 +158,14 @@ body.up #map{transform:none; opacity:1}
 #map .lot{transition:opacity .4s}
 #map .rf{transition:opacity .4s} #map .rs{fill:#140720; opacity:.7; transition:opacity .4s}
 #map .tree{fill:#4a2370; transition:opacity .4s}
-/* 流通図：道に沿った線（角は斜めに落とす、太さは量）と矢印。描き終わったら止まり、行き先の輪だけが静かに広がる */
-#map .fl{fill:none; stroke:#d7ff3a; stroke-linejoin:round; stroke-linecap:round; opacity:0; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1), opacity .15s}
-#map .ah{fill:#d7ff3a; opacity:0; transition:opacity .2s}
-#map .pad{fill:#2a0e3e; stroke:#d7ff3a; stroke-width:4; opacity:0; transition:opacity .3s}
-#map .ring{fill:none; stroke:#d7ff3a; stroke-width:2; opacity:0; transform-box:fill-box; transform-origin:center}
-body.flow #map .fl{opacity:.9; stroke-dashoffset:0}
-body.flow #map .ah{opacity:.95; transition:opacity .2s .5s}
-body.flow #map .pad{opacity:1; transition:opacity .3s .4s}
-body.flow #map .ring{animation:ring 2.4s ease-out infinite; animation-delay:var(--rd,.6s)}
-@keyframes ring{0%{opacity:.8; transform:scale(1)} 100%{opacity:0; transform:scale(3)}}
-body.flow #map .lot,body.flow #map .tree{opacity:.5}
-body.flow #map .rf{opacity:.45} body.flow #map .rs{opacity:.2}
+/* 流れ：数秒おきに一つ。灯った屋根から、道に沿って矢印がゆっくり伸び、行き先の屋根が灯る。線は静かに消える */
+#map .rf{transition:fill 1.2s ease}
+#map .rf.lit{fill:#d7ff3a}
+#map .fl{fill:none; stroke:#d7ff3a; stroke-width:5; stroke-linejoin:round; stroke-linecap:round; opacity:.85; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.9s cubic-bezier(.45,0,.25,1), opacity 2s ease}
+#map .ah{fill:#d7ff3a; opacity:0; transition:opacity .8s ease}
+#map .ev.go .fl{stroke-dashoffset:0}
+#map .ev.in .ah{opacity:.9}
+#map .ev.out .fl,#map .ev.out .ah{opacity:0}
 #flowbtn{position:fixed; top:56px; right:clamp(16px,4vw,48px); z-index:6; font-size:13px; letter-spacing:.2em; color:var(--li); opacity:0; pointer-events:none; transition:opacity .3s}
 body.up #flowbtn{opacity:1; pointer-events:auto; transition:opacity .3s .5s}
 body.city.open #flowbtn{opacity:0; pointer-events:none}
@@ -589,7 +585,7 @@ else { document.body.classList.add('pre'); setTimeout(endOp, 1500); op.addEventL
     var gb = mk(map, 'g', {});
     /* 区画：色は三つ（住む・働く・作る、のような塗り分け。字は置かない） */
     var LOT = ['#3a1757', '#45206a', '#33124d'], ROOF = [['#bb7eea', '#8a63b0'], ['#ece2f6', '#bb7eea'], ['#8a63b0', '#654087']];
-    var xs = [X0].concat(VX, [1600]), ys = [0].concat(HY, [900]), n = 0;
+    var xs = [X0].concat(VX, [1600]), ys = [0].concat(HY, [900]), n = 0, roofs = [];
     function rnd(){ n = (n * 9301 + 49297) % 233280; return n / 233280; }
     for (var i = 0; i < xs.length - 1; i++) for (var j = 0; j < ys.length - 1; j++){
       var l = xs[i] + (i ? RW / 2 : 0), r = xs[i + 1] - (i + 1 < xs.length - 1 ? RW / 2 : 0);
@@ -605,7 +601,7 @@ else { document.body.classList.add('pre'); setTimeout(endOp, 1500); op.addEventL
         if (q < .14){ mk(gb, 'circle', {'class':'tree', cx:x + cw / 2, cy:y + ch / 2, r:Math.min(cw, ch) * .22}); continue; }
         var s = .55 + rnd() * .3, w = cw * s, h = ch * (.55 + rnd() * .3), bx = x + (cw - w) / 2, by = y + (ch - h) / 2, rc = ROOF[z][q < .6 ? 0 : 1];
         mk(gb, 'rect', {'class':'rs', x:bx + 7, y:by + 7, width:w, height:h, rx:2});
-        mk(gb, 'rect', {'class':'rf', x:bx, y:by, width:w, height:h, rx:2, fill:rc});
+        roofs.push(mk(gb, 'rect', {'class':'rf', x:bx, y:by, width:w, height:h, rx:2, fill:rc}));
       }
     }
     HY.forEach(function(y){ mk(gb, 'rect', {'class':'rd', x:X0, y:y - RW / 2, width:1600 - X0, height:RW}); });
@@ -613,35 +609,49 @@ else { document.body.classList.add('pre'); setTimeout(endOp, 1500); op.addEventL
     HY.forEach(function(y){ mk(gb, 'path', {'class':'rl', d:'M' + X0 + ' ' + y + ' H1600'}); });
     VX.forEach(function(x){ mk(gb, 'path', {'class':'rl', d:'M' + x + ' 0 V900'}); });
     HY.forEach(function(y){ VX.forEach(function(x){ mk(gb, 'circle', {'class':'via', cx:x, cy:y, r:8}); }); });
-    /* 行き来：道をたどる。角は斜めに落とす。o は並走するずれ、w は量 */
-    var R = [
-      {pts:[[640,500],[920,500],[920,220],[1480,220]], w:4, o:-10},
-      {pts:[[1480,780],[1200,780],[1200,500],[640,500],[640,220]], w:3, o:10},
-      {pts:[[920,780],[1480,780],[1480,500]], w:2, o:-10},
-      {pts:[[1200,220],[640,220],[640,780]], w:2, o:-10}
-    ];
+    /* 流れ：chill の調子で、数秒おきに一つ。どこかの屋根が灯り、道に沿って矢印がゆっくり伸び、行き先の屋根が灯る。線は静かに消える */
     var gfl = mk(map, 'g', {});
-    R.forEach(function(r, i){
-      var p = r.pts.map(function(q){ return [q[0] + r.o, q[1] + r.o]; }), C = 26, d = 'M' + p[0].join(' ');
-      for (var k = 1; k < p.length - 1; k++){
-        var a = p[k - 1], m = p[k], b = p[k + 1];
-        var ia = [Math.sign(m[0] - a[0]), Math.sign(m[1] - a[1])], ob = [Math.sign(b[0] - m[0]), Math.sign(b[1] - m[1])];
-        d += ' L' + (m[0] - ia[0] * C) + ' ' + (m[1] - ia[1] * C) + ' L' + (m[0] + ob[0] * C) + ' ' + (m[1] + ob[1] * C);
+    var cand = roofs.filter(function(r){ var x = +r.getAttribute('x'), y = +r.getAttribute('y'); return x > 600 && y > 90 && y < 780; });
+    function ctr(r){ return [+r.getAttribute('x') + r.getAttribute('width') / 2, +r.getAttribute('y') + r.getAttribute('height') / 2]; }
+    function near(a, v){ return a.reduce(function(b, c){ return Math.abs(c - v) < Math.abs(b - v) ? c : b; }); }
+    /* 屋根から道へ出て、道の格子をたどり、相手の屋根へ */
+    function route(A, B){
+      var a = ctr(A), b = ctr(B), ha = near(HY, a[1]), hb = near(HY, b[1]), vx = near(VX, (a[0] + b[0]) / 2);
+      var p = [a, [a[0], ha], [vx, ha], [vx, hb], [b[0], hb], b], q = [];
+      p.forEach(function(pt){ var l = q[q.length - 1]; if (!l || Math.hypot(pt[0] - l[0], pt[1] - l[1]) > 1) q.push(pt); });
+      for (var k = q.length - 2; k > 0; k--){ var u = q[k - 1], m = q[k], w = q[k + 1]; if ((u[0] === m[0] && m[0] === w[0]) || (u[1] === m[1] && m[1] === w[1])) q.splice(k, 1); }
+      var C = 22, d = 'M' + q[0].join(' ');
+      for (var k2 = 1; k2 < q.length - 1; k2++){
+        var s0 = q[k2 - 1], m2 = q[k2], s1 = q[k2 + 1];
+        var ia = [Math.sign(m2[0] - s0[0]), Math.sign(m2[1] - s0[1])], ob = [Math.sign(s1[0] - m2[0]), Math.sign(s1[1] - m2[1])];
+        var c1 = Math.min(C, Math.hypot(m2[0] - s0[0], m2[1] - s0[1]) / 2), c2 = Math.min(C, Math.hypot(s1[0] - m2[0], s1[1] - m2[1]) / 2);
+        d += ' L' + (m2[0] - ia[0] * c1) + ' ' + (m2[1] - ia[1] * c1) + ' L' + (m2[0] + ob[0] * c2) + ' ' + (m2[1] + ob[1] * c2);
       }
-      d += ' L' + p[p.length - 1].join(' ');
-      mk(gfl, 'path', {'class':'fl', d:d, pathLength:1, 'stroke-width':3 + r.w * 2, style:'transition-delay:' + (i * .06) + 's'});
-      /* 矢印：長い区間の真ん中に、進む向きで */
-      for (var s2 = 0; s2 < p.length - 1; s2++){
-        var a2 = p[s2], b2 = p[s2 + 1];
-        if (Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) < 200) continue;
-        var ang = Math.atan2(b2[1] - a2[1], b2[0] - a2[0]) * 180 / Math.PI, zz = 8 + r.w * 2;
-        mk(gfl, 'path', {'class':'ah', d:'M' + zz + ' 0 L' + (-zz) + ' ' + (-zz) + ' L' + (-zz) + ' ' + zz + ' Z', transform:'translate(' + (a2[0] + b2[0]) / 2 + ' ' + (a2[1] + b2[1]) / 2 + ') rotate(' + ang + ')'});
-      }
-      var st = p[0], en = p[p.length - 1], rr = 7 + r.w * 2;
-      mk(gfl, 'circle', {'class':'pad', cx:st[0], cy:st[1], r:rr});
-      mk(gfl, 'circle', {'class':'ring', cx:en[0], cy:en[1], r:rr, style:'--rd:' + (.6 + i * .5) + 's'});
-      mk(gfl, 'circle', {'class':'pad', cx:en[0], cy:en[1], r:rr});
-    });
+      d += ' L' + q[q.length - 1].join(' ');
+      var e0 = q[q.length - 2], e1 = q[q.length - 1];
+      return {d:d, end:e1, ang:Math.atan2(e1[1] - e0[1], e1[0] - e0[0]) * 180 / Math.PI};
+    }
+    var busy = [], evT;
+    function one(){
+      var A, B, tries = 0;
+      do { A = cand[Math.floor(Math.random() * cand.length)]; B = cand[Math.floor(Math.random() * cand.length)]; tries++; }
+      while (tries < 30 && (A === B || busy.indexOf(A) >= 0 || busy.indexOf(B) >= 0 || Math.hypot(ctr(A)[0] - ctr(B)[0], ctr(A)[1] - ctr(B)[1]) < 320));
+      busy.push(A, B);
+      var r = route(A, B), g = mk(gfl, 'g', {'class':'ev'});
+      var ln = mk(g, 'path', {'class':'fl', d:r.d, pathLength:1});
+      var ah = mk(g, 'path', {'class':'ah', d:'M2 0 L-14 -10 L-14 10 Z', transform:'translate(' + r.end[0] + ' ' + r.end[1] + ') rotate(' + r.ang + ')'});
+      A.classList.add('lit');
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ g.classList.add('go'); }); });
+      setTimeout(function(){ B.classList.add('lit'); g.classList.add('in'); }, 1900);
+      setTimeout(function(){ A.classList.remove('lit'); g.classList.add('out'); }, 3600);
+      setTimeout(function(){ B.classList.remove('lit'); g.remove(); busy = busy.filter(function(x){ return x !== A && x !== B; }); }, 5600);
+    }
+    function loop(){ if (!document.hidden && document.body.classList.contains('flow')) one(); evT = setTimeout(loop, 2600 + Math.random() * 1800); }
+    new MutationObserver(function(){
+      var on = document.body.classList.contains('flow');
+      if (on && !evT){ one(); evT = setTimeout(loop, 2200); }
+      if (!on && evT){ clearTimeout(evT); evT = null; }
+    }).observe(document.body, { attributes:true, attributeFilter:['class'] });
   })();
 
   var door = document.getElementById('door'), tag = document.getElementById('tag'), fb = document.getElementById('flowbtn');
