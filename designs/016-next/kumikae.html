@@ -6,7 +6,7 @@
 <!-- 015 お洒落・文字が組み替わる（2026-11-24）。大きな英字の見出しが各節の頭にあり、画面に入るたびに回って左から止まる。
      ALTER → PHILOSOPHY → SERVICE → COMPANY → CONTACT。全部の文字が一斉に回り出し、左から一文字ずつ止まる。同じ文字は順番のまま横へ滑り、要らない文字はその場で消える。
      社名の Alter（変える）が動きの理由。文は公式のまま
-     016（2026-11-30）：中身は ../content.js から（お知らせ・AI ポリシーの節・ページの題を足した）。メニューは公式と同じ五つ
+     016（2026-11-30）：中身は ../content.js から（AI ポリシーの節・ページの題を足した）。メニューは公式と同じ五つ
      本文の字を大きく、企業理念の一言は語の途中で折り返さない、サービスの 04 のあとの空いた画面を詰めた -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600&family=Archivo+Black&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
@@ -79,12 +79,6 @@ b{font-weight:700}
 .lead{grid-column:5 / -1; padding-bottom:clamp(40px,8vh,80px)}
 .lead h1{font-size:clamp(26px,3.6vw,52px); line-height:1.5; letter-spacing:.03em}
 .lead p{margin-top:1.8em; color:var(--sub)}
-/* お知らせ：見出しの下に一行 */
-.lead .news{display:flex; flex-wrap:wrap; gap:4px 18px; align-items:baseline; margin-top:clamp(28px,5vh,48px); padding-top:16px; border-top:1px solid var(--line); font-size:14px; color:var(--ink)}
-.lead .news time{font-family:"Archivo",sans-serif; font-weight:600; letter-spacing:.12em; color:var(--sub)}
-.lead .news .k{font-size:12px; letter-spacing:.2em; color:var(--pu)}
-.lead .news a{text-decoration:none; border-bottom:1px solid var(--line)}
-.lead .news a:hover{border-color:var(--ink)}
 /* AI ポリシー：右の半分 */
 #ai-policy h2,#ai-policy p{grid-column:7 / -1}
 
@@ -171,7 +165,6 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
     <div class="in lead">
       <h1 class="min" data-c="catch"></h1>
       <p data-c="lead"></p>
-      <div id="news"></div>
     </div>
   </section>
 
@@ -222,7 +215,6 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
   var A = window.ADC;
   function get(path){ return path.split('.').reduce(function(o, k){ return o[k]; }, A); }
   [].forEach.call(document.querySelectorAll('[data-c]'), function(e){ if (e.tagName !== 'SECTION') e.innerHTML = get(e.getAttribute('data-c')); });
-  document.getElementById('news').innerHTML = A.news.map(function(n){ return '<p class="news"><time>' + n.date + '</time><span class="k">' + n.kind + '</span><a href="' + n.href + '" target="_blank" rel="noopener">' + n.title + '</a></p>'; }).join('');
   /* 企業理念の一言は句ごとにまとめて、語の途中で折り返さない */
   var m = A.philosophy.head.match(/^(.*?)(「[^」]*」を?)(.*)$/);
   document.getElementById('phead').innerHTML = m ? m.slice(1).filter(Boolean).map(function(t){ return '<span class="nb">' + t + '</span>'; }).join('') : A.philosophy.head;
@@ -422,7 +414,7 @@ function flick(el){
     if (done < 1) setTimeout(step, 40); else { nodes.forEach(function(o){ o.n.nodeValue = o.s; }); el.classList.remove('fx'); }
   })();
 }
-var RV = '.lead h1, .lead > p, .news, .side, main h2, main h3, main p, .svc li, dl, .btn';
+var RV = '.lead h1, .lead > p, .side, main h2, main h3, main p, .svc li, dl, .btn';
 var rvs = [].slice.call(document.querySelectorAll(RV)).filter(function(el){ return !el.parentNode.closest || !el.parentNode.closest('.svc li, dl'); });
 rvs.forEach(function(el){ el.classList.add('rv'); });
 var rio = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ rio.unobserve(e.target); flick(e.target); } }); }, { threshold:.25 });
