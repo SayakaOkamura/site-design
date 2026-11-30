@@ -5,7 +5,7 @@
 <title>株式会社アルターデザインコンサルティング</title>
 <!-- 016 窓の外の街の動きを、流通図にして流れを見せる（2026-11-30）。mado5.html を写した
      窓の外の通りを人と車が行き来する。窓辺に「窓の外へ」。窓を押すと横から見た街に出て、視点が上がって真上からの地図になる
-     少しすると流通図が浮かぶ：道に沿った矢印、太さは量。人と車は黄緑の点になってその上を進む。「街を見る」で図を消せる
+     真上からの街は基板（道は配線、建物はチップ）。少しすると流通図：配線に沿った線（太さは量）の上を光が走る。「街を見る」で図を消せる
      メニューとはつなげない（街は背景）
      015 作業部屋の窓辺（2026-11-25）。finder.html の前（メニューと板）はそのまま、背景を窓辺の部屋に替えたもの。
      時間は見ている人の時計に合わせる（朝・昼・夕・夜）。chill の質感で、数秒おきに小さな出来事が一つ起きる。人とキャラは置かない。文は公式のまま -->
@@ -113,11 +113,11 @@ body[data-t="night"]{--wall:#140720; --sky:#2a0e3e; --orb:#ece2f6; --cloud:#6540
 @media (prefers-reduced-motion:reduce){ #bg *{animation:none !important} }
 #bg .door{pointer-events:auto; cursor:pointer}
 /* 窓を抜ける：部屋は窓に向かって大きくなって消え、街は奥から近づいて現れる */
-#bg{transform-origin:var(--wx,70%) var(--wy,40%); transition:transform .8s cubic-bezier(.6,0,.4,1), opacity .5s .2s}
+#bg{transform-origin:var(--wx,70%) var(--wy,40%); transition:transform .45s cubic-bezier(.6,0,.4,1), opacity .3s .1s}
 body.city #bg{transform:scale(4); opacity:0}
 #city{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; opacity:0; transform:scale(.55); transform-origin:62% 55%;
-  transition:transform .9s cubic-bezier(.2,.7,.2,1), opacity .4s}
-body.city #city{opacity:1; transform:none; transition:transform 1s .3s cubic-bezier(.2,.7,.2,1), opacity .45s .3s}
+  transition:transform .5s cubic-bezier(.2,.7,.2,1), opacity .3s}
+body.city #city{opacity:1; transform:none; transition:transform .5s .1s cubic-bezier(.2,.7,.2,1), opacity .3s .1s}
 #city svg{position:absolute; inset:0; width:100%; height:100%; display:block}
 /* 街では動きが主役なので、右下の見出しは下げる */
 body.city .hero{opacity:0}
@@ -146,33 +146,34 @@ body.aimwin #bg .tag rect{fill:var(--pu)}
 #city .gnd{fill:var(--deskf)} #city .rd{fill:var(--road)}
 #city .ag{fill:var(--ag)} #city .ag2{fill:var(--ag2)}
 /* 視点が上がる：横の街は下へ沈んで潰れ、地面が起き上がって真上からの地図になる */
-#side{transform-origin:62% 100%; transition:transform 1.5s cubic-bezier(.5,0,.3,1), opacity .9s .35s}
+#side{transform-origin:62% 100%; transition:transform .7s cubic-bezier(.5,0,.3,1), opacity .4s .2s}
 body.up #side{transform:translateY(45%) scaleY(.35); opacity:0}
 #mapw{position:absolute; inset:0; perspective:900px; perspective-origin:62% 0}
-#map{transform-origin:50% 100%; transform:rotateX(80deg); opacity:0; transition:transform 1.7s cubic-bezier(.5,0,.3,1), opacity .7s}
+#map{transform-origin:50% 100%; transform:rotateX(80deg); opacity:0; transition:transform .8s cubic-bezier(.5,0,.3,1), opacity .35s}
 body.up #map{transform:none; opacity:1}
-/* 地図：地面・道・屋根・人と車 */
-body{--mg:var(--sky); --mr:#d9c4ef; --roof:#bb7eea; --roofs:#8a63b0}
-body[data-t="evening"]{--mr:#a873d6; --roof:#654087; --roofs:#3a1757}
-body[data-t="night"]{--mr:#3a1757; --roof:#654087; --roofs:#140720}
-#map .mg{fill:var(--mg)} #map .mr{fill:var(--mr)}
-#map .lane{fill:none; stroke:var(--mg); stroke-width:2; stroke-dasharray:16 14; opacity:.8}
-#map .rf{fill:var(--roof); transition:opacity .8s} #map .rs{fill:var(--roofs); transition:opacity .8s}
-#map .p{fill:var(--ag); transition:fill .5s} #map .v{fill:var(--ag2); transition:fill .5s}
-/* 流通図：道に沿った矢印。太さは量 */
-#map .fl{fill:none; stroke:var(--arc); stroke-linejoin:round; stroke-linecap:round; opacity:.75; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.3s cubic-bezier(.4,0,.2,1)}
-#map .ah{fill:var(--arc); opacity:0; transition:opacity .3s}
-body.flow #map .rf{opacity:.3} body.flow #map .rs{opacity:0}
-body.flow #map .fl{stroke-dashoffset:0}
-body.flow #map .ah{opacity:.85; transition:opacity .3s 1.1s}
-body.flow #map .p,body.flow #map .v{fill:var(--dotc); stroke:var(--arc); stroke-width:2}
+/* 真上から見た街は基板：道は配線、建物はチップ、交差点はビア */
+#map .mg{fill:#2a0e3e}
+#map .tr{fill:none; stroke:#3a1757; stroke-width:6}
+#map .via{fill:#2a0e3e; stroke:#654087; stroke-width:3}
+#map .chip{fill:#1d0a2c; transition:opacity .4s} #map .pin{fill:#654087; transition:opacity .4s}
+#map .chip.mark{fill:none; stroke:#3a1757; stroke-width:2}
+/* 流通図：配線に沿った線（太さは量）と、その上を走る光 */
+#map .fl{fill:none; stroke:#bb7eea; stroke-linejoin:round; stroke-linecap:round; opacity:0; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1), opacity .2s}
+#map .pad{fill:#2a0e3e; stroke:#bb7eea; stroke-width:4; opacity:0; transition:opacity .3s}
+#map .pulse{fill:none; stroke:#d7ff3a; stroke-linecap:round; opacity:0; stroke-dasharray:.04 .46; animation:pulse var(--pd,2.4s) linear infinite; transition:opacity .3s}
+@keyframes pulse{from{stroke-dashoffset:.5} to{stroke-dashoffset:0}}
+body.flow #map .fl{opacity:.9; stroke-dashoffset:0}
+body.flow #map .pad{opacity:1; transition:opacity .3s .4s}
+body.flow #map .pulse{opacity:1; transition:opacity .3s .5s}
+body.flow #map .chip,body.flow #map .pin{opacity:.55}
 #flowbtn{position:fixed; top:56px; right:clamp(16px,4vw,48px); z-index:6; font-size:13px; letter-spacing:.2em; color:var(--li); opacity:0; pointer-events:none; transition:opacity .3s}
-body.up #flowbtn{opacity:1; pointer-events:auto; transition:opacity .3s 1.4s}
+body.up #flowbtn{opacity:1; pointer-events:auto; transition:opacity .3s .5s}
 body.city.open #flowbtn{opacity:0; pointer-events:none}
 /* 右上の二つは、地図の線が下を通っても読めるように地の色を敷く */
 body.city #home,body.city #flowbtn,body.city footer{background:var(--sky); padding:2px 10px; margin-right:-10px; border-radius:4px}
+body.up #home,body.up #flowbtn,body.up footer{background:#2a0e3e}
 #home{position:fixed; top:22px; right:clamp(16px,4vw,48px); z-index:6; font-size:13px; letter-spacing:.2em; color:var(--li); opacity:0; pointer-events:none; transition:opacity .3s}
-body.city #home{opacity:1; pointer-events:auto; transition:opacity .3s .9s}
+body.city #home{opacity:1; pointer-events:auto; transition:opacity .3s .4s}
 body.city.open #home{opacity:0; pointer-events:none}
 body.city .menu button,body.city header,body.city .keys,body.city footer{text-shadow:none}
 @media (max-width:760px){ #city svg{top:clamp(160px,22vh,200px); bottom:auto; height:45vh; overflow:visible} }
@@ -576,67 +577,51 @@ else { document.body.classList.add('pre'); setTimeout(endOp, 1500); op.addEventL
     step(0); loops.push(step);
   })();
 
-  /* 真上から見た街：道の格子と屋根。人は点、車は小さな四角で道を進む */
+  /* 真上から見た街は基板：道の格子が配線、区画にチップ、交差点にビア。流れは配線を走る光 */
   (function(){
     var map = document.getElementById('map');
-    var HY = [220, 500, 780], VX = [640, 920, 1200, 1480], RW = 46, X0 = 540;
+    var HY = [220, 500, 780], VX = [640, 920, 1200, 1480], X0 = 540;
     mk(map, 'rect', {'class':'mg', width:1600, height:900});
-    var groof = mk(map, 'g', {}), groad = mk(map, 'g', {});
-    HY.forEach(function(y){ mk(groad, 'rect', {'class':'mr', x:X0, y:y - RW / 2, width:1600 - X0, height:RW}); });
-    VX.forEach(function(x){ mk(groad, 'rect', {'class':'mr', x:x - RW / 2, y:0, width:RW, height:900}); });
-    HY.forEach(function(y){ mk(groad, 'path', {'class':'lane', d:'M' + X0 + ' ' + y + ' H1600'}); });
-    VX.forEach(function(x){ mk(groad, 'path', {'class':'lane', d:'M' + x + ' 0 V900'}); });
-    /* 区画ごとに屋根を並べる（影を右下に少しずらす） */
+    var gb = mk(map, 'g', {});
+    HY.forEach(function(y){ mk(gb, 'path', {'class':'tr', d:'M' + X0 + ' ' + y + ' H1600'}); });
+    VX.forEach(function(x){ mk(gb, 'path', {'class':'tr', d:'M' + x + ' 0 V900'}); });
+    /* 区画ごとにチップを一つか二つ。四辺に足（ピン） */
     var xs = [X0].concat(VX, [1600]), ys = [0].concat(HY, [900]), n = 0;
     for (var i = 0; i < xs.length - 1; i++) for (var j = 0; j < ys.length - 1; j++){
-      var l = xs[i] + (i ? RW / 2 : 0) + 14, r = xs[i + 1] - (i + 1 < xs.length - 1 ? RW / 2 : 0) - 14;
-      var t = ys[j] + (j ? RW / 2 : 0) + 14, b = ys[j + 1] - (j + 1 < ys.length - 1 ? RW / 2 : 0) - 14;
-      if (r - l < 30 || b - t < 30) continue;
-      var k = 1 + (n * 7 + 3) % 3, w = (r - l - (k - 1) * 12) / k; n++;
-      for (var c = 0; c < k; c++){
-        var x = l + c * (w + 12), split = (n + c) % 2 && b - t > 120;
-        var hs = split ? [[t, (b - t - 12) / 2], [t + (b - t + 12) / 2, (b - t - 12) / 2]] : [[t, b - t]];
-        hs.forEach(function(h){ mk(groof, 'rect', {'class':'rs', x:x + 7, y:h[0] + 7, width:w, height:h[1]}); mk(groof, 'rect', {'class':'rf', x:x, y:h[0], width:w, height:h[1]}); });
+      var l = xs[i] + 40, r = xs[i + 1] - 40, t = ys[j] + 40, b = ys[j + 1] - 40;
+      if (r - l < 60 || b - t < 60) continue;
+      var two = (n++ % 3) === 1 && r - l > 180, cw = two ? (r - l - 30) / 2 : r - l;
+      for (var c = 0; c < (two ? 2 : 1); c++){
+        var x = l + c * (cw + 30), w = cw, y = t, h = b - t;
+        if (!two){ var sh = (n % 2) ? .78 : .62; x += w * (1 - sh) / 2; w *= sh; y += h * (1 - sh) / 2; h *= sh; }
+        mk(gb, 'rect', {'class':'chip', x:x, y:y, width:w, height:h, rx:4});
+        mk(gb, 'rect', {'class':'chip mark', x:x + 10, y:y + 10, width:Math.min(28, w / 4), height:Math.min(28, h / 4), rx:14});
+        for (var px = x + 14; px < x + w - 10; px += 22){ mk(gb, 'rect', {'class':'pin', x:px, y:y - 12, width:8, height:12}); mk(gb, 'rect', {'class':'pin', x:px, y:y + h, width:8, height:12}); }
+        for (var py = y + 14; py < y + h - 10; py += 22){ mk(gb, 'rect', {'class':'pin', x:x - 12, y:py, width:12, height:8}); mk(gb, 'rect', {'class':'pin', x:x + w, y:py, width:12, height:8}); }
       }
     }
-    /* 行き来：道の中心線をたどる。o は車線のずれ、w は量 */
+    HY.forEach(function(y){ VX.forEach(function(x){ mk(gb, 'circle', {'class':'via', cx:x, cy:y, r:9}); }); });
+    /* 行き来：配線をたどる。角は斜めに落とす。o は並走するずれ、w は量 */
     var R = [
-      {pts:[[540,500],[920,500],[920,220],[1480,220],[1480,-20]], w:4, k:'p', o:-11},
-      {pts:[[1620,780],[1200,780],[1200,500],[640,500],[640,-20]], w:3, k:'p', o:11},
-      {pts:[[920,920],[920,780],[1480,780],[1480,500],[1620,500]], w:2, k:'v', o:-11},
-      {pts:[[1200,-20],[1200,220],[640,220],[640,920]], w:2, k:'p', o:11}
+      {pts:[[640,500],[920,500],[920,220],[1480,220]], w:4, o:-14, d:2.0},
+      {pts:[[1480,780],[1200,780],[1200,500],[640,500],[640,220]], w:3, o:14, d:2.6},
+      {pts:[[920,780],[1480,780],[1480,500]], w:2, o:-14, d:1.8},
+      {pts:[[1200,220],[640,220],[640,780]], w:2, o:-14, d:2.3}
     ];
-    var gfl = mk(map, 'g', {}), gag = mk(map, 'g', {});
+    var gfl = mk(map, 'g', {});
     R.forEach(function(r, i){
-      r.p = r.pts.map(function(q){ return [q[0] + r.o, q[1] + r.o]; });
-      r.seg = []; r.len = 0;
-      for (var s = 0; s < r.p.length - 1; s++){ var L = Math.hypot(r.p[s + 1][0] - r.p[s][0], r.p[s + 1][1] - r.p[s][1]); r.seg.push(L); r.len += L; }
-      mk(gfl, 'path', {'class':'fl', d:'M' + r.p.map(function(q){ return q.join(' '); }).join(' L'), pathLength:1, 'stroke-width':4 + r.w * 3.2, style:'transition-delay:' + (i * .12) + 's'});
-      /* 矢じり：長い区間の真ん中に、進む向きで */
-      for (var s2 = 0; s2 < r.seg.length; s2++){
-        if (r.seg[s2] < 180) continue;
-        var a = r.p[s2], b = r.p[s2 + 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, z = 9 + r.w * 2.4;
-        mk(gfl, 'path', {'class':'ah', d:'M' + z + ' 0 L' + (-z) + ' ' + (-z) + ' L' + (-z) + ' ' + z + ' Z', transform:'translate(' + (a[0] + b[0]) / 2 + ' ' + (a[1] + b[1]) / 2 + ') rotate(' + ang + ')'});
+      var p = r.pts.map(function(q){ return [q[0] + r.o, q[1] + r.o]; }), C = 26, d = 'M' + p[0].join(' ');
+      for (var k = 1; k < p.length - 1; k++){
+        var a = p[k - 1], m = p[k], b = p[k + 1];
+        var ia = [Math.sign(m[0] - a[0]), Math.sign(m[1] - a[1])], ob = [Math.sign(b[0] - m[0]), Math.sign(b[1] - m[1])];
+        d += ' L' + (m[0] - ia[0] * C) + ' ' + (m[1] - ia[1] * C) + ' L' + (m[0] + ob[0] * C) + ' ' + (m[1] + ob[1] * C);
       }
+      d += ' L' + p[p.length - 1].join(' ');
+      var sw = 4 + r.w * 2.5;
+      mk(gfl, 'path', {'class':'fl', d:d, pathLength:1, 'stroke-width':sw, style:'transition-delay:' + (i * .06) + 's'});
+      mk(gfl, 'path', {'class':'pulse', d:d, pathLength:1, 'stroke-width':sw + 3, style:'--pd:' + r.d + 's; animation-delay:-' + (i * .7) + 's'});
+      [p[0], p[p.length - 1]].forEach(function(q){ mk(gfl, 'circle', {'class':'pad', cx:q[0], cy:q[1], r:8 + r.w * 2}); });
     });
-    function at(r, d){ for (var s = 0; s < r.seg.length; s++){ if (d <= r.seg[s] || s === r.seg.length - 1){ var a = r.p[s], b = r.p[s + 1], u = Math.min(1, d / r.seg[s]); return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; } d -= r.seg[s]; } }
-    var ags = [];
-    function spawn(r, d0){
-      var el = r.k === 'v' ? mk(gag, 'rect', {'class':'v', x:-11, y:-6, width:22, height:12, rx:2}) : mk(gag, 'circle', {'class':'p', r:5.5});
-      ags.push({r:r, el:el, d:d0 || 0, sp:r.k === 'v' ? 150 : 55});
-    }
-    function step(dt){
-      R.forEach(function(r){ r.acc = (r.acc || 0) + dt * r.w * .3; if (r.acc >= 1 && ags.length < 60){ r.acc = 0; spawn(r); } });
-      ags = ags.filter(function(o){
-        o.d += dt * o.sp;
-        if (o.d >= o.r.len){ o.el.remove(); return false; }
-        var q = at(o.r, o.d);
-        o.el.setAttribute('transform', 'translate(' + q[0] + ' ' + q[1] + ')' + (o.r.k === 'v' ? ' rotate(' + q[2] + ')' : ''));
-        return true;
-      });
-    }
-    R.forEach(function(r){ r.acc = Math.random(); var m = Math.round(r.len / 140 * r.w / 3); for (var k = 0; k < m; k++) spawn(r, Math.random() * r.len); });
-    step(0); loops.push(step);
   })();
 
   var door = document.getElementById('door'), tag = document.getElementById('tag'), fb = document.getElementById('flowbtn');
@@ -652,8 +637,8 @@ else { document.body.classList.add('pre'); setTimeout(endOp, 1500); op.addEventL
   function stop(){ T.forEach(clearTimeout); T = []; }
   /* 窓を抜ける → 横の街 → 視点が上がって真上から → 流通図 */
   function go(e){ e.stopPropagation(); aim(); close(); stop(); document.body.classList.remove('aimwin'); document.body.classList.add('city'); flow(false);
-    later(function(){ document.body.classList.add('up'); }, 1500);
-    later(function(){ flow(true); }, 3500); }
+    later(function(){ document.body.classList.add('up'); }, 600);
+    later(function(){ flow(true); }, 1350); }
   door.addEventListener('click', go); tag.addEventListener('click', go);
   fb.addEventListener('click', function(e){ e.stopPropagation(); stop(); flow(!document.body.classList.contains('flow')); });
   function home(){ close(); stop(); flow(false); document.body.classList.remove('city', 'up'); }
