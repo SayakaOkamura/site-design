@@ -5,7 +5,7 @@
 <title>株式会社アルターデザインコンサルティング</title>
 <!-- 016 窓の外の街の動きを、流通図にして流れを見せる（2026-11-30）。mado5.html を写した
      窓の外の通りを人と車が行き来する。窓辺に「窓の外へ」。窓を押すと横から見た街に出て、視点が上がって真上からの地図になる
-     真上からの街は基板（道は配線、建物はチップ）。少しすると流通図：配線に沿った線（太さは量）の上を光が走る。「街を見る」で図を消せる
+     真上からの街は都市シミュの地図（区画の色・屋根と影・道）。少しすると流通図：道に沿った線と矢印（太さは量）、行き先の輪が広がる。「街を見る」で図を消せる
      メニューとはつなげない（街は背景）
      015 作業部屋の窓辺（2026-11-25）。finder.html の前（メニューと板）はそのまま、背景を窓辺の部屋に替えたもの。
      時間は見ている人の時計に合わせる（朝・昼・夕・夜）。chill の質感で、数秒おきに小さな出来事が一つ起きる。人とキャラは置かない。文は公式のまま -->
@@ -151,21 +151,25 @@ body.up #side{transform:translateY(45%) scaleY(.35); opacity:0}
 #mapw{position:absolute; inset:0; perspective:900px; perspective-origin:62% 0}
 #map{transform-origin:50% 100%; transform:rotateX(80deg); opacity:0; transition:transform .8s cubic-bezier(.5,0,.3,1), opacity .35s}
 body.up #map{transform:none; opacity:1}
-/* 真上から見た街は基板：道は配線、建物はチップ、交差点はビア */
+/* 真上から見た街：都市シミュの地図。区画に色、屋根に影、道は整った線 */
 #map .mg{fill:#2a0e3e}
-#map .tr{fill:none; stroke:#3a1757; stroke-width:6}
-#map .via{fill:#2a0e3e; stroke:#654087; stroke-width:3}
-#map .chip{fill:#1d0a2c; transition:opacity .4s} #map .pin{fill:#654087; transition:opacity .4s}
-#map .chip.mark{fill:none; stroke:#3a1757; stroke-width:2}
-/* 流通図：配線に沿った線（太さは量）と、その上を走る光 */
-#map .fl{fill:none; stroke:#bb7eea; stroke-linejoin:round; stroke-linecap:round; opacity:0; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1), opacity .2s}
-#map .pad{fill:#2a0e3e; stroke:#bb7eea; stroke-width:4; opacity:0; transition:opacity .3s}
-#map .pulse{fill:none; stroke:#d7ff3a; stroke-linecap:round; opacity:0; stroke-dasharray:.04 .46; animation:pulse var(--pd,2.4s) linear infinite; transition:opacity .3s}
-@keyframes pulse{from{stroke-dashoffset:.5} to{stroke-dashoffset:0}}
+#map .rd{fill:#3a1757} #map .rl{fill:none; stroke:#654087; stroke-width:2; stroke-dasharray:14 12}
+#map .via{fill:#3a1757; stroke:#654087; stroke-width:3}
+#map .lot{transition:opacity .4s}
+#map .rf{transition:opacity .4s} #map .rs{fill:#140720; opacity:.7; transition:opacity .4s}
+#map .tree{fill:#4a2370; transition:opacity .4s}
+/* 流通図：道に沿った線（角は斜めに落とす、太さは量）と矢印。描き終わったら止まり、行き先の輪だけが静かに広がる */
+#map .fl{fill:none; stroke:#d7ff3a; stroke-linejoin:round; stroke-linecap:round; opacity:0; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1), opacity .15s}
+#map .ah{fill:#d7ff3a; opacity:0; transition:opacity .2s}
+#map .pad{fill:#2a0e3e; stroke:#d7ff3a; stroke-width:4; opacity:0; transition:opacity .3s}
+#map .ring{fill:none; stroke:#d7ff3a; stroke-width:2; opacity:0; transform-box:fill-box; transform-origin:center}
 body.flow #map .fl{opacity:.9; stroke-dashoffset:0}
+body.flow #map .ah{opacity:.95; transition:opacity .2s .5s}
 body.flow #map .pad{opacity:1; transition:opacity .3s .4s}
-body.flow #map .pulse{opacity:1; transition:opacity .3s .5s}
-body.flow #map .chip,body.flow #map .pin{opacity:.55}
+body.flow #map .ring{animation:ring 2.4s ease-out infinite; animation-delay:var(--rd,.6s)}
+@keyframes ring{0%{opacity:.8; transform:scale(1)} 100%{opacity:0; transform:scale(3)}}
+body.flow #map .lot,body.flow #map .tree{opacity:.5}
+body.flow #map .rf{opacity:.45} body.flow #map .rs{opacity:.2}
 #flowbtn{position:fixed; top:56px; right:clamp(16px,4vw,48px); z-index:6; font-size:13px; letter-spacing:.2em; color:var(--li); opacity:0; pointer-events:none; transition:opacity .3s}
 body.up #flowbtn{opacity:1; pointer-events:auto; transition:opacity .3s .5s}
 body.city.open #flowbtn{opacity:0; pointer-events:none}
@@ -577,36 +581,44 @@ else { document.body.classList.add('pre'); setTimeout(endOp, 1500); op.addEventL
     step(0); loops.push(step);
   })();
 
-  /* 真上から見た街は基板：道の格子が配線、区画にチップ、交差点にビア。流れは配線を走る光 */
+  /* 真上から見た街：都市シミュの地図。道の格子、区画ごとの色、屋根と影。流れは道に沿った線と矢印 */
   (function(){
     var map = document.getElementById('map');
-    var HY = [220, 500, 780], VX = [640, 920, 1200, 1480], X0 = 540;
+    var HY = [220, 500, 780], VX = [640, 920, 1200, 1480], X0 = 540, RW = 40;
     mk(map, 'rect', {'class':'mg', width:1600, height:900});
     var gb = mk(map, 'g', {});
-    HY.forEach(function(y){ mk(gb, 'path', {'class':'tr', d:'M' + X0 + ' ' + y + ' H1600'}); });
-    VX.forEach(function(x){ mk(gb, 'path', {'class':'tr', d:'M' + x + ' 0 V900'}); });
-    /* 区画ごとにチップを一つか二つ。四辺に足（ピン） */
+    /* 区画：色は三つ（住む・働く・作る、のような塗り分け。字は置かない） */
+    var LOT = ['#3a1757', '#45206a', '#33124d'], ROOF = [['#bb7eea', '#8a63b0'], ['#ece2f6', '#bb7eea'], ['#8a63b0', '#654087']];
     var xs = [X0].concat(VX, [1600]), ys = [0].concat(HY, [900]), n = 0;
+    function rnd(){ n = (n * 9301 + 49297) % 233280; return n / 233280; }
     for (var i = 0; i < xs.length - 1; i++) for (var j = 0; j < ys.length - 1; j++){
-      var l = xs[i] + 40, r = xs[i + 1] - 40, t = ys[j] + 40, b = ys[j + 1] - 40;
-      if (r - l < 60 || b - t < 60) continue;
-      var two = (n++ % 3) === 1 && r - l > 180, cw = two ? (r - l - 30) / 2 : r - l;
-      for (var c = 0; c < (two ? 2 : 1); c++){
-        var x = l + c * (cw + 30), w = cw, y = t, h = b - t;
-        if (!two){ var sh = (n % 2) ? .78 : .62; x += w * (1 - sh) / 2; w *= sh; y += h * (1 - sh) / 2; h *= sh; }
-        mk(gb, 'rect', {'class':'chip', x:x, y:y, width:w, height:h, rx:4});
-        mk(gb, 'rect', {'class':'chip mark', x:x + 10, y:y + 10, width:Math.min(28, w / 4), height:Math.min(28, h / 4), rx:14});
-        for (var px = x + 14; px < x + w - 10; px += 22){ mk(gb, 'rect', {'class':'pin', x:px, y:y - 12, width:8, height:12}); mk(gb, 'rect', {'class':'pin', x:px, y:y + h, width:8, height:12}); }
-        for (var py = y + 14; py < y + h - 10; py += 22){ mk(gb, 'rect', {'class':'pin', x:x - 12, y:py, width:12, height:8}); mk(gb, 'rect', {'class':'pin', x:x + w, y:py, width:12, height:8}); }
+      var l = xs[i] + (i ? RW / 2 : 0), r = xs[i + 1] - (i + 1 < xs.length - 1 ? RW / 2 : 0);
+      var t = ys[j] + (j ? RW / 2 : 0), b = ys[j + 1] - (j + 1 < ys.length - 1 ? RW / 2 : 0);
+      if (r - l < 40 || b - t < 40) continue;
+      var z = (i * 2 + j) % 3;
+      mk(gb, 'rect', {'class':'lot', x:l + 10, y:t + 10, width:r - l - 20, height:b - t - 20, rx:6, fill:LOT[z]});
+      /* 建物：区画の中を格子に分けて、大きさをばらす。ところどころ木 */
+      var cols = Math.max(1, Math.round((r - l - 20) / 90)), rows = Math.max(1, Math.round((b - t - 20) / 90));
+      var cw = (r - l - 20) / cols, ch = (b - t - 20) / rows;
+      for (var c = 0; c < cols; c++) for (var k = 0; k < rows; k++){
+        var x = l + 10 + c * cw, y = t + 10 + k * ch, q = rnd();
+        if (q < .14){ mk(gb, 'circle', {'class':'tree', cx:x + cw / 2, cy:y + ch / 2, r:Math.min(cw, ch) * .22}); continue; }
+        var s = .55 + rnd() * .3, w = cw * s, h = ch * (.55 + rnd() * .3), bx = x + (cw - w) / 2, by = y + (ch - h) / 2, rc = ROOF[z][q < .6 ? 0 : 1];
+        mk(gb, 'rect', {'class':'rs', x:bx + 7, y:by + 7, width:w, height:h, rx:2});
+        mk(gb, 'rect', {'class':'rf', x:bx, y:by, width:w, height:h, rx:2, fill:rc});
       }
     }
-    HY.forEach(function(y){ VX.forEach(function(x){ mk(gb, 'circle', {'class':'via', cx:x, cy:y, r:9}); }); });
-    /* 行き来：配線をたどる。角は斜めに落とす。o は並走するずれ、w は量 */
+    HY.forEach(function(y){ mk(gb, 'rect', {'class':'rd', x:X0, y:y - RW / 2, width:1600 - X0, height:RW}); });
+    VX.forEach(function(x){ mk(gb, 'rect', {'class':'rd', x:x - RW / 2, y:0, width:RW, height:900}); });
+    HY.forEach(function(y){ mk(gb, 'path', {'class':'rl', d:'M' + X0 + ' ' + y + ' H1600'}); });
+    VX.forEach(function(x){ mk(gb, 'path', {'class':'rl', d:'M' + x + ' 0 V900'}); });
+    HY.forEach(function(y){ VX.forEach(function(x){ mk(gb, 'circle', {'class':'via', cx:x, cy:y, r:8}); }); });
+    /* 行き来：道をたどる。角は斜めに落とす。o は並走するずれ、w は量 */
     var R = [
-      {pts:[[640,500],[920,500],[920,220],[1480,220]], w:4, o:-14, d:2.0},
-      {pts:[[1480,780],[1200,780],[1200,500],[640,500],[640,220]], w:3, o:14, d:2.6},
-      {pts:[[920,780],[1480,780],[1480,500]], w:2, o:-14, d:1.8},
-      {pts:[[1200,220],[640,220],[640,780]], w:2, o:-14, d:2.3}
+      {pts:[[640,500],[920,500],[920,220],[1480,220]], w:4, o:-10},
+      {pts:[[1480,780],[1200,780],[1200,500],[640,500],[640,220]], w:3, o:10},
+      {pts:[[920,780],[1480,780],[1480,500]], w:2, o:-10},
+      {pts:[[1200,220],[640,220],[640,780]], w:2, o:-10}
     ];
     var gfl = mk(map, 'g', {});
     R.forEach(function(r, i){
@@ -617,10 +629,18 @@ else { document.body.classList.add('pre'); setTimeout(endOp, 1500); op.addEventL
         d += ' L' + (m[0] - ia[0] * C) + ' ' + (m[1] - ia[1] * C) + ' L' + (m[0] + ob[0] * C) + ' ' + (m[1] + ob[1] * C);
       }
       d += ' L' + p[p.length - 1].join(' ');
-      var sw = 4 + r.w * 2.5;
-      mk(gfl, 'path', {'class':'fl', d:d, pathLength:1, 'stroke-width':sw, style:'transition-delay:' + (i * .06) + 's'});
-      mk(gfl, 'path', {'class':'pulse', d:d, pathLength:1, 'stroke-width':sw + 3, style:'--pd:' + r.d + 's; animation-delay:-' + (i * .7) + 's'});
-      [p[0], p[p.length - 1]].forEach(function(q){ mk(gfl, 'circle', {'class':'pad', cx:q[0], cy:q[1], r:8 + r.w * 2}); });
+      mk(gfl, 'path', {'class':'fl', d:d, pathLength:1, 'stroke-width':3 + r.w * 2, style:'transition-delay:' + (i * .06) + 's'});
+      /* 矢印：長い区間の真ん中に、進む向きで */
+      for (var s2 = 0; s2 < p.length - 1; s2++){
+        var a2 = p[s2], b2 = p[s2 + 1];
+        if (Math.hypot(b2[0] - a2[0], b2[1] - a2[1]) < 200) continue;
+        var ang = Math.atan2(b2[1] - a2[1], b2[0] - a2[0]) * 180 / Math.PI, zz = 8 + r.w * 2;
+        mk(gfl, 'path', {'class':'ah', d:'M' + zz + ' 0 L' + (-zz) + ' ' + (-zz) + ' L' + (-zz) + ' ' + zz + ' Z', transform:'translate(' + (a2[0] + b2[0]) / 2 + ' ' + (a2[1] + b2[1]) / 2 + ') rotate(' + ang + ')'});
+      }
+      var st = p[0], en = p[p.length - 1], rr = 7 + r.w * 2;
+      mk(gfl, 'circle', {'class':'pad', cx:st[0], cy:st[1], r:rr});
+      mk(gfl, 'circle', {'class':'ring', cx:en[0], cy:en[1], r:rr, style:'--rd:' + (.6 + i * .5) + 's'});
+      mk(gfl, 'circle', {'class':'pad', cx:en[0], cy:en[1], r:rr});
     });
   })();
 
