@@ -40,6 +40,17 @@ b{font-weight:700}
 .it:focus{outline:none}
 .hand{transition:transform .22s cubic-bezier(.4,0,.3,1)}
 #tiles{transition:opacity .5s}
+/* 遊ぶ：空いている席から四人目として加わる */
+#play{cursor:pointer}
+#play:hover rect, #play:focus-visible rect{fill:#f1eaf6}
+#play:focus{outline:none}
+body.playing .it[data-k="board"]{pointer-events:none}
+#ghost rect{pointer-events:none}
+#ghost rect.mine{pointer-events:auto; cursor:pointer}
+body.myturn #ghost rect.mine{animation:mine 1.4s ease-in-out infinite}
+@keyframes mine{50%{stroke-opacity:.35}}
+.handtile{cursor:pointer}
+.handtile:focus{outline:none}
 #tiles.gone{opacity:0}
 /* できあがった瞬間、まわりの散らかりが沈んで盤の上の一本だけが浮かぶ */
 #dim{opacity:0; transition:opacity .6s ease; pointer-events:none}
@@ -201,6 +212,7 @@ function setup(){
   for (var n = 0; n < mid.length; n++){ var j = n + (rnd() * (mid.length - n) | 0), t = mid[n]; mid[n] = mid[j]; mid[j] = t; }
   var na = Math.max(2, Math.round(cells.length / 4));
   mid.slice(0, na).forEach(function(i){ cells[i].t = 1; }); mid.slice(na, na * 2).forEach(function(i){ cells[i].t = 2; });
+  if (playing) mid.slice(na * 2, na * 2 + 2).forEach(function(i){ cells[i].t = 3; });
   /* 入口と出口の印 */
   ENTRY = el(ends,'g',{transform:'translate(' + (GX - 22) + ',' + cy(cells[0].r) + ')'});
   var e1 = el(ENTRY,'g',{'class':'end'});
@@ -210,6 +222,7 @@ function setup(){
   var e2 = el(EXIT,'g',{'class':'end'});
   el(e2,'circle',{r:9,fill:'#e9dcf3',stroke:P,'stroke-width':2}); el(e2,'path',{d:'M-4 0 l3 3 l5 -6',fill:'none',stroke:P,'stroke-width':2,'stroke-linecap':'round'});
   ENTRY = e1; EXIT = e2;
+  ghost();
 }
 
 /* ── タイルの山（サービス）：四つ。ここから材料のタイルを取って置く ── */
@@ -324,17 +337,18 @@ function paused(){ return document.body.classList.contains('open') || document.h
 function later(fn, ms){ clearTimeout(tm); tm = setTimeout(function(){ if (paused()) return later(fn, 400); fn(); }, ms); }
 function nextCell(){
   /* 手番の人の得意のタイルを、道の手前から。持ちタイルが無ければ次の人 */
-  for (var k = 0; k < 3; k++){
-    var who = (turn + k) % 3, c = cells.filter(function(x){ return !x.g && x.t === who; })[0];
+  var n = playing ? 4 : 3;
+  for (var k = 0; k < n; k++){
+    var who = (turn + k) % n, c = cells.filter(function(x){ return !x.g && x.t === who; })[0];
     if (c){ turn = who + 1; return c; }
   }
   return null;
 }
-function place(cell, instant){
+function place(cell, instant, fromPt){
   var g = el(tileL,'g',{'class':'tile'}); cell.g = g; drawTile(g, cell);
   var to = [cx(cell.c), cy(cell.r)];
   if (instant){ g.setAttribute('transform','translate(' + to[0] + ',' + to[1] + ')'); return; }
-  var who = ROLE[cell.t], tr = TRAY[rnd() * 4 | 0], from = [tr.x - 42, tr.y - 18];
+  var who = ROLE[cell.t], tr = TRAY[rnd() * 4 | 0], from = fromPt || [tr.x - 42, tr.y - 18];
   nudge(who, 16);
   AIR.appendChild(g);
   var t0 = performance.now(), dur = 620;
@@ -342,7 +356,7 @@ function place(cell, instant){
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), lift = Math.sin(k * Math.PI);
     g.setAttribute('transform','translate(' + (from[0] + (to[0] - from[0]) * e) + ',' + (from[1] + (to[1] - from[1]) * e - lift * 46) + ') rotate(' + ((1 - e) * 40) + ') scale(' + (.62 + .38 * e + lift * .18) + ')');
     if (k < 1) return requestAnimationFrame(f);
-    tileL.appendChild(g); g.setAttribute('transform','translate(' + to[0] + ',' + to[1] + ')');
+    tileL.appendChild(g); g.setAttribute('transform','translate(' + to[0] + ',' + to[1] + ')'); ghost();
     /* 隣とつながったら、ほかの二人が少し身を乗り出す */
     var linked = cells.some(function(o){ return o.g && o !== cell && o.g.parentNode === tileL && Math.abs(o.i - cell.i) === 1; });
     if (linked) ROLE.forEach(function(r){ if (r !== who) setTimeout(function(){ nudge(r, 7, 200); }, 80 + rnd() * 120); });
@@ -350,6 +364,7 @@ function place(cell, instant){
 }
 function step(){
   var c = nextCell();
+  if (c && c.t === 3){ myTurn(c); return; }
   if (c){ place(c); later(step, 900); return; }
   later(done, 700);
 }
@@ -382,6 +397,72 @@ function peelAll(cb){
     }, n * 70);
   });
 }
+/* ── 遊ぶ：空いている席に座ると、四人目として加わる。手番が来たらタイルを回して、合う所に置く ── */
+var playing = false, waiting = false, handT = null, handCell = null, turns = 0;
+ROLE.push({ n:'', c:P, tint:'#ece3f4', x:600, y:770, rot:180 });
+(function(){ var r = ROLE[3], o = el(HL,'g',{id:'me',transform:'translate(600,770) rotate(180)',style:'display:none'}); r.hand = el(o,'g',{'class':'hand'});
+  [-50, 50].forEach(function(hx){ el(r.hand,'circle',{cx:hx + 2,cy:61,r:14,fill:'#2a1608',opacity:.3}); el(r.hand,'circle',{cx:hx,cy:58,r:14,fill:'#e9c7a6'}); }); })();
+var GH = el(T,'g',{id:'ghost'}), UI = el(svg,'g',{});
+/* まだ置かれていない道の場所を点線で。自分の番のマスは紫 */
+function ghost(){
+  GH.innerHTML = '';
+  if (!playing) return;
+  cells.forEach(function(c){
+    if (c.g) return;
+    var mine = c.t === 3, h = S / 2 - 5;
+    var g = el(GH,'rect',{'class':mine ? 'mine' : null,x:cx(c.c) - h,y:cy(c.r) - h,width:h * 2,height:h * 2,rx:7,fill:mine ? 'rgba(101,64,135,.06)' : 'none',stroke:mine ? P : '#cdbfa8','stroke-width':mine ? 2.2 : 1.4,'stroke-dasharray':'5 4'});
+    if (mine) g.addEventListener('click', function(e){ e.stopPropagation(); tryPlace(c, g); });
+  });
+}
+var ROT = { u:'r', r:'d', d:'l', l:'u' };
+function rotS(sd, n){ for (var i = 0; i < n; i++) sd = ROT[sd]; return sd; }
+var HP = [600, 676];
+function myTurn(cell){
+  waiting = true; handCell = cell; turns = 1 + (rnd() * 3 | 0);
+  document.body.classList.add('myturn');
+  handT = el(UI,'g',{'class':'handtile',tabindex:0,role:'button','aria-label':'手番のタイル（押すと回る）',transform:'translate(' + HP + ')'});
+  var inner = el(handT,'g',{}); drawTile(inner, cell); handT.inner = inner;
+  inner.style.transform = 'rotate(' + turns * 90 + 'deg)';
+  if (!RM) handT.animate([{ transform:'translate(600px,760px)' }, { transform:'translate(' + HP[0] + 'px,' + HP[1] + 'px)' }], { duration:320, easing:'cubic-bezier(.3,1.4,.5,1)' });
+  nudge(ROLE[3], 12);
+  function spin(e){ if (e) e.stopPropagation(); turns++; inner.style.transition = RM ? 'none' : 'transform .18s cubic-bezier(.3,1.4,.5,1)'; inner.style.transform = 'rotate(' + turns * 90 + 'deg)'; }
+  handT.addEventListener('click', spin);
+  handT.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); spin(); } });
+}
+function tryPlace(c, rect){
+  if (!waiting || c.g || c.t !== 3) return;
+  var vis = handCell.sides.map(function(sd){ return rotS(sd, turns % 4); });
+  var ok = vis.every(function(sd){ return c.sides.indexOf(sd) >= 0; }) && c.sides.every(function(sd){ return vis.indexOf(sd) >= 0; });
+  if (!ok){
+    if (!RM) handT.animate([{ transform:'translate(600px,676px)' }, { transform:'translate(590px,676px)' }, { transform:'translate(610px,676px)' }, { transform:'translate(600px,676px)' }], { duration:260 });
+    rect.setAttribute('stroke', '#d0534a'); setTimeout(function(){ rect.setAttribute('stroke', P); }, 400);
+    return;
+  }
+  waiting = false; document.body.classList.remove('myturn');
+  UI.removeChild(handT); handT = null;
+  if (c !== handCell){ var t = handCell.t; handCell.t = c.t; c.t = t; }
+  place(c, false, HP);
+  later(step, 900);
+}
+function join(on){
+  playing = on; document.body.classList.toggle('playing', on);
+  document.getElementById('me').style.display = on ? '' : 'none';
+  playTx.textContent = on ? 'やめる' : '▶ あそぶ';
+  if (on){
+    var free = cells.filter(function(c){ return !c.g && c.t === 0 && c.i > 0 && c.i < cells.length - 1; });
+    free.slice(-2).forEach(function(c){ c.t = 3; });
+  } else {
+    cells.forEach(function(c){ if (!c.g && c.t === 3) c.t = 0; });
+    if (waiting){ waiting = false; document.body.classList.remove('myturn'); if (handT) UI.removeChild(handT); handT = null; later(step, 400); }
+  }
+  ghost();
+}
+var playBtn = el(UI,'g',{id:'play',tabindex:0,role:'button','aria-label':'あそぶ',transform:'translate(600,724)'});
+el(playBtn,'rect',{x:-54,y:-15,width:108,height:30,rx:15,fill:'#fffdf8',stroke:P,'stroke-width':2,filter:'url(#sm)'});
+var playTx = tx(playBtn, 0, 5, '▶ あそぶ', {'font-size':13,fill:P,'font-weight':700});
+playBtn.addEventListener('click', function(e){ e.stopPropagation(); join(!playing); });
+playBtn.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); join(!playing); } });
+
 setup();
 if (RM){ cells.forEach(function(c){ place(c, true); c.g.classList.add('on'); }); ENTRY.classList.add('on'); EXIT.classList.add('on'); }
 else later(step, 900);
