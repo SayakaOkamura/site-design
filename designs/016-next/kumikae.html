@@ -2,10 +2,12 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>株式会社アルターデザインコンサルティング</title>
+<title>株式会社アルターデザインコンサルティング（Alter Design Consulting）｜上流工程から伴走するAI ×ローコード開発支援</title>
 <!-- 015 お洒落・文字が組み替わる（2026-11-24）。大きな英字の見出しが各節の頭にあり、画面に入るたびに回って左から止まる。
      ALTER → PHILOSOPHY → SERVICE → COMPANY → CONTACT。全部の文字が一斉に回り出し、左から一文字ずつ止まる。同じ文字は順番のまま横へ滑り、要らない文字はその場で消える。
-     社名の Alter（変える）が動きの理由。文は公式のまま -->
+     社名の Alter（変える）が動きの理由。文は公式のまま
+     016（2026-11-30）：中身は ../content.js から（お知らせ・AI ポリシーの節・ページの題を足した）。メニューは公式と同じ五つ
+     本文の字を大きく、企業理念の一言は語の途中で折り返さない、サービスの 04 のあとの空いた画面を詰めた -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600&family=Archivo+Black&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
 <style>
@@ -22,7 +24,7 @@ header{position:fixed; top:0; left:0; right:0; z-index:5; display:flex; justify-
 .logo span{font-size:17px}
 .logo small{display:block; font-size:10px; margin-left:4.4em; color:var(--sub)}
 nav ul{display:flex; gap:clamp(12px,2.4vw,36px); list-style:none}
-nav a{text-decoration:none; font-size:11px; letter-spacing:.24em; color:var(--sub); transition:color .2s}
+nav a{text-decoration:none; font-size:12px; letter-spacing:.24em; color:var(--sub); transition:color .2s}
 nav a.on{color:var(--ink)}
 
 /* 組み方：ポスター・雑誌の誌面。12 列のグリッドに左右非対称に置く。英字は画面の幅を超えるほど大きく、本文は小さく、余白は思い切り取る */
@@ -72,14 +74,23 @@ h1,h2,h3{text-wrap:balance}   /* 見出しは行の長さをそろえて、最�
 h2{font-size:clamp(26px,3.2vw,46px); line-height:1.35; letter-spacing:.04em; margin-bottom:clamp(36px,6vh,64px)}
 #philosophy h2{font-size:15px; letter-spacing:.22em; margin-bottom:32px}
 h3{font-size:17px; line-height:1.7; margin-bottom:.8em}
-p{font-size:14.5px; line-height:2.1; letter-spacing:.04em}
+p{font-size:16px; line-height:2.05; letter-spacing:.04em}
 b{font-weight:700}
 .lead{grid-column:5 / -1; padding-bottom:clamp(40px,8vh,80px)}
 .lead h1{font-size:clamp(26px,3.6vw,52px); line-height:1.5; letter-spacing:.03em}
 .lead p{margin-top:1.8em; color:var(--sub)}
+/* お知らせ：見出しの下に一行 */
+.lead .news{display:flex; flex-wrap:wrap; gap:4px 18px; align-items:baseline; margin-top:clamp(28px,5vh,48px); padding-top:16px; border-top:1px solid var(--line); font-size:14px; color:var(--ink)}
+.lead .news time{font-family:"Archivo",sans-serif; font-weight:600; letter-spacing:.12em; color:var(--sub)}
+.lead .news .k{font-size:12px; letter-spacing:.2em; color:var(--pu)}
+.lead .news a{text-decoration:none; border-bottom:1px solid var(--line)}
+.lead .news a:hover{border-color:var(--ink)}
+/* AI ポリシー：右の半分 */
+#ai-policy h2,#ai-policy p{grid-column:7 / -1}
 
 /* 01 企業理念：日本語の一行を大きく、本文は右の半分 */
 #philosophy h2,#philosophy p{grid-column:5 / -1}
+#philosophy h3 .nb{display:inline-block}   /* 句の中では折り返さない */
 #philosophy h3{grid-column:1 / 12; order:-1; font-size:clamp(28px,4vw,60px); font-weight:900; line-height:1.4; letter-spacing:.01em; margin:0 0 clamp(200px,45vh,480px)}   /* 一言は一画面に一つ */
 /* 02 サービス：左の 8 列に、小さな番号つきで 2×2 */
 #services h2{grid-column:1 / 7}
@@ -99,7 +110,7 @@ b{font-weight:700}
 .idxline i{position:absolute; top:0; height:1px; right:0; left:var(--from,0px); background:var(--ink); transform:scaleX(0); transform-origin:left center}
 .idxline i.go{transform:scaleX(1); transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .idx{list-style:none}
-.idx li{display:grid; grid-template-columns:3.2em 1fr; gap:4px; padding:12px 0; border-top:1px solid var(--line); font-size:13.5px; line-height:1.6; color:var(--sub); opacity:.45; transition:opacity .3s, color .3s, padding-left .3s cubic-bezier(.2,.8,.2,1)}
+.idx li{display:grid; grid-template-columns:3.2em 1fr; gap:4px; padding:12px 0; border-top:1px solid var(--line); font-size:14.5px; line-height:1.6; color:var(--sub); opacity:.45; transition:opacity .3s, color .3s, padding-left .3s cubic-bezier(.2,.8,.2,1)}
 .idx li:last-child{border-bottom:1px solid var(--line)}
 .idx li span{font-family:"Archivo",sans-serif; font-weight:600; letter-spacing:.2em; font-size:12px; padding-top:.15em}
 .idx li.on{opacity:1; color:var(--ink); padding-left:12px}
@@ -108,22 +119,23 @@ b{font-weight:700}
 .idx li{position:relative}
 .idx li::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:var(--li); transform:scaleX(0); transform-origin:right center; transition:transform .5s cubic-bezier(.6,0,.2,1)}
 .idx li.on::after{transform:scaleX(1); transform-origin:left center; transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.svc li:last-child{min-height:clamp(300px,52vh,560px); justify-content:flex-start; padding-top:clamp(60px,14vh,160px)}   /* 04 のあとに何も無い画面が続かないように */
 .svc li::before{content:counter(s, decimal-leading-zero); display:block; font-family:"Archivo Black",sans-serif; font-size:clamp(44px,5vw,72px); line-height:.8; letter-spacing:-.01em; color:var(--li); margin-bottom:clamp(24px,4vh,44px); padding-bottom:clamp(16px,3vh,28px); background:linear-gradient(var(--ink),var(--ink)) left bottom / 0% 1px no-repeat; transition:background-size 1.1s cubic-bezier(.2,.8,.2,1) .15s}
 /* 番号の下の横線：サービスが画面に入ってくると、左から右へ引かれる */
 .svc li.on::before{background-size:100% 1px}
 @media (prefers-reduced-motion:reduce){ .svc li::before{background-size:100% 1px; transition:none} }
-.svc p{font-size:13.5px; color:var(--sub)}
+.svc p{font-size:16px; color:var(--ink)}
 /* 03 会社概要：右の半分に、細い罫線の表 */
-#company h2,#company dl{grid-column:7 / -1}
+#company h2,#company dl{grid-column:6 / -1}
 /* 会社概要の後ろ：スクロールにつれて、左の方から薄い色の円が波紋のように広がる（止めると止まる） */
 #company{position:relative}
 .ripwrap{position:absolute; inset:0 calc(-1 * var(--pad)); z-index:0; pointer-events:none; overflow:clip; -webkit-mask:linear-gradient(transparent, #000 18%, #000 88%, transparent); mask:linear-gradient(transparent, #000 18%, #000 88%, transparent)}
 .ripbox{position:absolute; inset:0}   /* 画面に留めない。本文と一緒に流れる */
 .ripbox i{position:absolute; left:22%; top:0; width:0; height:0; border-radius:50%; border:4px solid color-mix(in srgb, var(--li) 40%, var(--bg)); transform:translate(-50%,-50%);   /* 始まった場所を中心に、四方へ広がる */ will-change:width,height,opacity}
-dl{display:grid; grid-template-columns:9em 1fr; border-top:1px solid var(--line); padding:clamp(28px,6vh,56px) 0; font-size:14.5px; line-height:2}   /* 行の間を広く、ゆっくり流れる */
+dl{display:grid; grid-template-columns:9em 1fr; border-top:1px solid var(--line); padding:clamp(28px,6vh,56px) 0; font-size:16px; line-height:2}   /* 行の間を広く、ゆっくり流れる */
 dl:last-child{border-bottom:1px solid var(--line)}
-dt{font-weight:700; font-size:12.5px; letter-spacing:.2em; color:var(--sub); padding-top:.2em}
-.acc{font-size:13px; color:var(--sub); margin-top:.6em}
+dt{font-weight:700; font-size:13.5px; letter-spacing:.2em; color:var(--sub); padding-top:.2em}
+.acc{font-size:14.5px; color:var(--sub); margin-top:.6em}
 /* 04 お問い合わせ：左に寄せ、ボタンは下線の文字 */
 #contact h2,#contact p,#contact .btn{grid-column:1 / 7; justify-self:start}
 .btn{display:inline-flex; align-items:center; gap:40px; margin-top:2.6em; padding:12px 0; border-bottom:1px solid var(--ink); color:var(--ink); text-decoration:none; font-size:15px; letter-spacing:.22em; transition:color .2s, border-color .2s}
@@ -148,6 +160,7 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
     <li><a href="#philosophy">企業理念</a></li>
     <li><a href="#services">サービス</a></li>
     <li><a href="#company">会社概要</a></li>
+    <li><a href="#ai-policy">AIポリシー</a></li>
     <li><a href="#contact">お問い合わせ</a></li>
   </ul></nav>
 </header>
@@ -156,59 +169,69 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
 <main>
   <section id="top" data-w="ALTER" data-c="ALTER DESIGN CONSULTING">
     <div class="in lead">
-      <h1 class="min">AI × ローコードで、<br>「上流工程中心のシステム開発」に革新を</h1>
-      <p>コンサルティングによる業務設計からエンジニアリングまでを行います</p>
+      <h1 class="min" data-c="catch"></h1>
+      <p data-c="lead"></p>
+      <div id="news"></div>
     </div>
   </section>
 
   <section id="philosophy" data-n="01" data-j="企業理念" data-w="PHILOSOPHY">
     <div class="in">
-      <h2 class="min">アルターデザインコンサルティングの企業理念</h2>
-      <h3>経営の力で「遊ぶように働く世界」をデザインする</h3>
-      <p><b>「遊ぶように働く」</b>とは、楽をすることではなく、<b>人が夢中になり自発的に創造する状態で働く</b>こと<br>
-      子供が遊びに没頭するように、大人も「やらされる」でなく「やりたい」仕事に向き合うこと<br>
-      このような働き方が自然に生まれる組織を、経営の意思と創造の力で意図的に構想し設計していく<br>
-      それが「経営の力で遊ぶように働く世界をデザインする」という当社の企業理念の本質です</p>
+      <h2 class="min" data-c="philosophy.title"></h2>
+      <h3 id="phead"></h3>
+      <p data-c="philosophy.body"></p>
     </div>
   </section>
 
   <section id="services" class="r" data-n="02" data-j="サービス" data-w="SERVICE">
-    <h2 class="min">私たちが提供するサービス</h2>
-    <ul class="svc">
-      <li><h3>人間中心の次世代業務システム開発</h3><p>業務を効率化するだけでなく、「使う人」を中心に据えて再設計された業務システムを提供<br>ノーコードやローコードなど最新の技術を活用し、直感的で創造性を刺激するワークフローを構築します</p></li>
-      <li><h3>AI による意思決定支援と事業変革支援</h3><p>経営判断や業務プロセスの高度化を目的に、企業の持つデータ資産を活用した AI 導入を支援<br>未来予測や需要分析など、戦略的な意思決定を加速させるための環境を整備します</p></li>
-      <li><h3>自律型・共創型の組織設計支援</h3><p>テクノロジーによる分業・協業の再定義を通じて、フラットかつ柔軟な組織体制を実現<br>個人の自律とチームの共創を両立させる、新しい働き方のプラットフォームを提案します</p></li>
-      <li><h3>地域格差の解消を目指したデジタル支援</h3><p>都市部に偏在するデジタル機会を全国へと広げるため、地方企業・自治体に対するノーコードツールやクラウド AI の導入支援、DX 人材の育成など、地域に根差したデジタル変革を推進します</p></li>
-    </ul>
+    <h2 class="min" data-c="servicesTitle"></h2>
+    <ul class="svc" id="svc"></ul>
   </section>
 
   <section id="company" data-n="03" data-j="会社概要" data-w="COMPANY">
-    <div class="in">
+    <div class="in" id="co">
       <h2 class="min">会社概要</h2>
-      <dl><dt>会社名</dt><dd>株式会社アルターデザインコンサルティング</dd></dl>
-      <dl><dt>代表者</dt><dd>藤田 靖広</dd></dl>
-      <dl><dt>所在地</dt><dd>本社<br>東京都港区西新橋3-23-5 ANYZ304（御成門郵船ビル）
-        <p class="acc">【アクセス】<br>御成門駅 徒歩2分（都営地下鉄三田線）<br>大門駅 徒歩10分（都営地下鉄浅草線・大江戸線）<br>神谷町駅 徒歩10分（東京メトロ日比谷線）<br>汐留駅 徒歩12分（都営大江戸線・ゆりかもめ）<br>虎ノ門ヒルズ駅 徒歩12分（東京メトロ日比谷線）<br>虎ノ門駅 徒歩12分（東京メトロ銀座線）<br>新橋駅 徒歩12分（JR山手線・京浜東北線）<br>浜松町駅 徒歩14分（JR山手線・京浜東北線）</p></dd></dl>
-      <dl><dt>事業内容</dt><dd>AI技術を活用した組織最適化に関するコンサルティング事業<br>AIとローコードを組み合わせた次世代型のシステム開発事業</dd></dl>
-      <dl><dt>資本金</dt><dd>60百万円</dd></dl>
-      <dl><dt>設立年月日</dt><dd>2025年6月</dd></dl>
-      <dl><dt>株主</dt><dd>株式会社ＢｌｕｅＭｅｍｅ<br>株式会社ハイ・アベイラビリティ・システムズ<br>株式会社サーバーワークス・キャピタル<br>リックソフト株式会社</dd></dl>
     </div>
   </section>
 
-  <section id="contact" data-n="04" data-j="お問い合わせ" class="contact r" data-w="CONTACT">
+  <section id="ai-policy" class="r" data-n="04" data-j="AIポリシー" data-w="POLICY">
+    <div class="in">
+      <h2 class="min" data-c="aiPolicy.title"></h2>
+      <p data-c="aiPolicy.body"></p>
+    </div>
+  </section>
+
+  <section id="contact" data-n="05" data-j="お問い合わせ" class="contact" data-w="CONTACT">
     <div class="in">
       <h2 class="min">お問い合わせ</h2>
-      <p>サービスに関するご相談や、掲載のご依頼、<br>その他ご質問などがございましたら<br>お気軽にお問い合わせください</p>
-      <a class="btn" href="mailto:contact@alt-dsgn.co.jp">お問い合わせフォームへ</a>
+      <p data-c="contact.body"></p>
+      <a class="btn" id="mail"></a>
     </div>
   </section>
 </main>
 
 <footer>
-  <a href="https://www.bluememe.jp/privacy-policy/" target="_blank" rel="noopener">プライバシーポリシー</a>
-  <small>© 2025 Alter Design Consulting Co., Ltd.</small>
+  <a id="privacy" target="_blank" rel="noopener"></a>
+  <small data-c="copyright"></small>
 </footer>
+
+<script src="../content.js"></script>
+<script>
+/* 中身は ../content.js から（どの案も同じ文を使う）。下の動きより先に流し込む */
+(function(){
+  var A = window.ADC;
+  function get(path){ return path.split('.').reduce(function(o, k){ return o[k]; }, A); }
+  [].forEach.call(document.querySelectorAll('[data-c]'), function(e){ if (e.tagName !== 'SECTION') e.innerHTML = get(e.getAttribute('data-c')); });
+  document.getElementById('news').innerHTML = A.news.map(function(n){ return '<p class="news"><time>' + n.date + '</time><span class="k">' + n.kind + '</span><a href="' + n.href + '" target="_blank" rel="noopener">' + n.title + '</a></p>'; }).join('');
+  /* 企業理念の一言は句ごとにまとめて、語の途中で折り返さない */
+  var m = A.philosophy.head.match(/^(.*?)(「[^」]*」を?)(.*)$/);
+  document.getElementById('phead').innerHTML = m ? m.slice(1).filter(Boolean).map(function(t){ return '<span class="nb">' + t + '</span>'; }).join('') : A.philosophy.head;
+  document.getElementById('svc').innerHTML = A.services.map(function(s){ return '<li><h3>' + s.title + '</h3><p>' + s.body + '</p></li>'; }).join('');
+  document.getElementById('co').insertAdjacentHTML('beforeend', A.company.map(function(r){ return '<dl><dt>' + r[0] + '</dt><dd>' + r[1] + (r[0] === '所在地' ? '<p class="acc">【アクセス】<br>' + A.access.join('<br>') + '</p>' : '') + '</dd></dl>'; }).join(''));
+  var ml = document.getElementById('mail'); ml.href = A.contact.href; ml.textContent = A.contact.button;
+  var pv = document.getElementById('privacy'); pv.href = A.privacy.href; pv.textContent = A.privacy.label;
+})();
+</script>
 
 <script>
 (function(){
@@ -359,6 +382,7 @@ var PAL = [
   { bg:[228,218,238], ink:[27,16,34],   sub:[95,83,112] },     /* PHILOSOPHY */
   { bg:[58,31,85],    ink:[244,238,250], sub:[199,182,220] },  /* SERVICE */
   { bg:[22,16,28],    ink:[242,238,230], sub:[157,147,166] },  /* COMPANY */
+  { bg:[78,46,108],   ink:[246,240,252], sub:[206,190,226] },  /* POLICY */
   { bg:[230,228,232], ink:[27,16,34],   sub:[96,90,102] }  /* CONTACT：黒から一気に明るくならない中間の明るさ。色はほとんど入れない灰色（落ち着いた、ニュートラルな場所） */
 ];
 function mix(a, b, t){ return 'rgb(' + a.map(function(v, i){ return Math.round(v + (b[i] - v) * t); }).join(',') + ')'; }
@@ -398,7 +422,7 @@ function flick(el){
     if (done < 1) setTimeout(step, 40); else { nodes.forEach(function(o){ o.n.nodeValue = o.s; }); el.classList.remove('fx'); }
   })();
 }
-var RV = '.lead h1, .lead p, .side, main h2, main h3, main p, .svc li, dl, .btn';
+var RV = '.lead h1, .lead > p, .news, .side, main h2, main h3, main p, .svc li, dl, .btn';
 var rvs = [].slice.call(document.querySelectorAll(RV)).filter(function(el){ return !el.parentNode.closest || !el.parentNode.closest('.svc li, dl'); });
 rvs.forEach(function(el){ el.classList.add('rv'); });
 var rio = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ rio.unobserve(e.target); flick(e.target); } }); }, { threshold:.25 });
@@ -415,7 +439,8 @@ items.forEach(function(li, i){ var o = document.createElement('li'); o.innerHTML
 var marks = [].slice.call(idx.children);
 /* 替わるサービスは、その番号の下の線が、右の線の高さまで上がってきたとき */
 function follow(){
-  var y = conn.getBoundingClientRect().top, best = 0;
+  /* 終わりの方で右の一覧が押し上げられても、04 まで替わるように、画面の 45% より上も見る */
+  var y = Math.max(conn.getBoundingClientRect().top, innerHeight * .45), best = 0;
   items.forEach(function(li, i){ var h = li.querySelector('h3'), mb = parseFloat(getComputedStyle(li, '::before').marginBottom) || 0; if (h.getBoundingClientRect().top - mb <= y + 2) best = i; });
   if (best === cur) return; cur = best;
   marks.forEach(function(m, i){ m.classList.toggle('on', i === best); });
