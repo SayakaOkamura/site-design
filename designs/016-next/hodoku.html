@@ -42,31 +42,31 @@ footer{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; pa
 
 /* ===== 装飾（それぞれ body.off-〇〇 で消える） ===== */
 /* 色 */
-body:not(.off-purple),body:not(.off-purple) .pagebg{background:#ddd3e8}
+body:not(.off-purple),body:not(.off-purple) .pagebg{background:#c9b5e2}
 .pagebg{background:var(--bg)}   /* 写し（縮図・もどすときの画面）の地も、本物と同じ印で変わる */
-body:not(.off-purple) header{background:rgba(214,204,228,.92)}
+body:not(.off-purple) header{background:rgba(196,174,226,.94)}
 body:not(.off-purple) :is(#top p,.svc li p,dt,.logo small,footer){color:#2a1840}
-body:not(.off-rainbow) h2{display:inline-block; padding:.35em 1.6em; border-radius:999px; background:linear-gradient(90deg,#dccbf2,#f7dcc8)}
+body:not(.off-rainbow) h2{display:inline-block; padding:.35em 1.6em; border-radius:999px; background:linear-gradient(90deg,#c7a9f2,#ffc2a6,#ffe08a)}
 body:not(.off-rainbow) .oval{display:block}
-.oval{display:none; position:absolute; left:-4%; right:-4%; top:-10%; bottom:-12%; border-radius:48px; background:linear-gradient(90deg,#dccbf2,#f7dcc8); z-index:0}
-body:not(.off-colors) .svc li:nth-child(1) h3{color:#b5577e} body:not(.off-colors) .svc li:nth-child(2) h3{color:#3f6fb0}
-body:not(.off-colors) .svc li:nth-child(3) h3{color:#5f8a6b} body:not(.off-colors) .svc li:nth-child(4) h3{color:#b8862e}
-body:not(.off-colors) #philosophy h3{color:#3f6fb0} body:not(.off-colors) dt{color:#b5577e!important} body:not(.off-colors) .kick{color:#5f8a6b}
+.oval{display:none; position:absolute; left:-4%; right:-4%; top:-10%; bottom:-12%; border-radius:48px; background:linear-gradient(90deg,#c7a9f2,#ffc2a6,#ffe08a); z-index:0}
+body:not(.off-colors) .svc li:nth-child(1) h3{color:#d2457c} body:not(.off-colors) .svc li:nth-child(2) h3{color:#2f6fd6}
+body:not(.off-colors) .svc li:nth-child(3) h3{color:#3d9a5e} body:not(.off-colors) .svc li:nth-child(4) h3{color:#d68f1a}
+body:not(.off-colors) #philosophy h3{color:#2f6fd6} body:not(.off-colors) dt{color:#d2457c!important} body:not(.off-colors) .kick{color:#3d9a5e}
 body:not(.off-bevel) :is(.svc li,.btn){border:7px outset #d8c4f5; border-radius:0}
 body:not(.off-bevel) dl{background:#efe6ff; border:5px outset #d8c4f5; margin-bottom:6px; padding:12px}
-body:not(.off-shadow) :is(.svc li,.btn,dl){box-shadow:6px 6px 0 #1d1526}
-body:not(.off-frame) section{border:4px double #8a6bb0; margin:12px}
+body:not(.off-shadow) :is(.svc li,.btn,dl){box-shadow:9px 9px 0 #1d1526}
+body:not(.off-frame) section{border:7px double #a27ad8; margin:12px}
 /* 文字 */
-body:not(.off-slant) #top .in{transform:rotate(-2deg)}
+body:not(.off-slant) #top .in{transform:rotate(-4deg)}
 body:not(.off-wordart) h1 span.t{background:linear-gradient(#fff36b,#ff8a00 55%,#ff2e63); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:2px #1d1526}
 body:not(.off-popfont) :is(body,h1,h2,h3){font-family:var(--pop); font-weight:400}
-body:not(.off-red) .em{font-weight:700; background:linear-gradient(transparent 58%,#e3d4f6 58%)}
+body:not(.off-red) .em{font-weight:900; color:#7a3fc0; background:linear-gradient(transparent 50%,#f3c4ec 50%)}
 body:not(.off-center) main{text-align:center}
 body:not(.off-center) dl{grid-template-columns:1fr}
 .kome{display:none; font-size:11px; color:#2a1840; margin-top:6px}
 body:not(.off-kome) .kome{display:block}
 /* 飾り */
-body:not(.off-bullets) :is(.svc h3,dt,#philosophy h3)::before{content:""; display:inline-block; width:.42em; height:.42em; margin-right:.55em; vertical-align:.18em; background:var(--ac)}
+body:not(.off-bullets) :is(.svc h3,dt,#philosophy h3)::before{content:""; display:inline-block; width:.5em; height:.5em; margin-right:.6em; vertical-align:.14em; background:#d68f1a; transform:rotate(45deg)}
 .clip,.arw,.bal,.burst,.dots{display:none}
 body:not(.off-clipart) .clip{display:block}
 body:not(.off-arrows) .arw{display:block}
@@ -74,11 +74,12 @@ body:not(.off-balloon) .bal{display:inline-block}
 body:not(.off-burst) .burst{display:flex}
 body:not(.off-marquee) .dots{display:block}
 .clip{position:absolute; font-size:clamp(48px,7vw,88px); line-height:1; z-index:2; pointer-events:none}
-.arw{width:1.5px; height:56px; margin:-28px auto; background:var(--ac); position:relative; z-index:3}
-.arw::after{content:""; position:absolute; left:50%; bottom:0; width:11px; height:11px; border-right:1.5px solid var(--ac); border-bottom:1.5px solid var(--ac); transform:translate(-50%,-1px) rotate(45deg)}
-.bal{position:relative; margin:0 0 16px; padding:4px 12px; border-radius:3px; border:1px solid var(--ac); color:var(--ac); font-size:12px; letter-spacing:.1em}
-.burst{position:absolute; right:clamp(8px,6vw,80px); top:clamp(90px,16vh,140px); width:clamp(96px,10vw,120px); aspect-ratio:1; align-items:center; justify-content:center; text-align:center; z-index:3; border:1px solid var(--ac); border-radius:50%; color:var(--ac); font-size:clamp(11px,1.1vw,13px); line-height:1.5; letter-spacing:.08em}
-.dots{overflow:hidden; margin:0 auto 40px; max-width:980px; padding:8px 0; border-top:1px solid currentColor; border-bottom:1px solid currentColor; white-space:nowrap; color:var(--sub); font-size:13px; letter-spacing:.2em}
+.arw{width:4px; height:64px; margin:-32px auto; background:var(--ac); position:relative; z-index:3}
+.arw::after{content:""; position:absolute; left:50%; bottom:0; width:22px; height:22px; border-right:4px solid var(--ac); border-bottom:4px solid var(--ac); transform:translate(-50%,-2px) rotate(45deg)}
+.bal{position:relative; margin:0 0 16px; padding:5px 14px; border-radius:6px; border:2px solid #d2457c; color:#d2457c; background:#fff; font-size:13px; font-weight:700; letter-spacing:.1em}
+.bal::after{content:""; position:absolute; left:20px; bottom:-12px; border:6px solid transparent; border-top:8px solid #d2457c}
+.burst{position:absolute; right:clamp(8px,6vw,80px); top:clamp(90px,16vh,140px); width:clamp(96px,10vw,120px); aspect-ratio:1; align-items:center; justify-content:center; text-align:center; z-index:3; border-radius:50%; background:#ffe08a; color:#1d1526; font-size:clamp(12px,1.2vw,14px); font-weight:700; line-height:1.5; letter-spacing:.06em; transform:rotate(10deg)}
+.dots{overflow:hidden; margin:0 auto 40px; max-width:980px; padding:9px 0; background:var(--ac); white-space:nowrap; color:#fff; font-size:15px; font-weight:700; letter-spacing:.2em}
 .dots div{display:inline-block; padding-left:100%; animation:dots 16s linear infinite}
 @keyframes dots{to{transform:translateX(-100%)}}
 /* もう一段（2026-11-30）：素材の安っぽさ・やりすぎの強調・文字の扱い・配置の崩れ */
@@ -99,16 +100,16 @@ body:not(.off-wipe) .rv.on dl:nth-of-type(5){animation-delay:.6s} body:not(.off-
 @keyframes dwipe{0%{clip-path:inset(0 100% 0 0)} 50%,100%{clip-path:inset(0 0 0 0)}}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)} to{clip-path:inset(0 0 0 0)}}
 body:not(.off-shake) .bal{animation:float 3.2s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-4px)}}
+@keyframes float{50%{transform:translateY(-7px) rotate(-3deg)}}
 @keyframes fu{0%{transform:translateY(10px); opacity:0} 60%,100%{transform:none; opacity:1}}
 @keyframes shake{0%,70%,100%{transform:none} 74%{transform:translateX(-5px) rotate(-4deg)} 78%{transform:translateX(5px) rotate(4deg)} 82%{transform:translateX(-4px) rotate(-3deg)} 86%{transform:translateX(4px) rotate(3deg)} 90%{transform:none}}
-body:not(.off-spinin) .rv{opacity:0; transform:translateY(28px)}
-body:not(.off-spinin) .rv.on{opacity:1; transform:none; transition:transform 1s cubic-bezier(.2,.7,.2,1), opacity .9s}
+body:not(.off-spinin) .rv{opacity:0; transform:translateY(60px) rotate(-6deg)}
+body:not(.off-spinin) .rv.on{opacity:1; transform:none; transition:transform 1s cubic-bezier(.3,1.3,.5,1), opacity .7s}
 body:not(.off-bounce) .rv.on h2{animation:bn 1s cubic-bezier(.2,.7,.2,1) .15s backwards}
-@keyframes bn{0%{transform:translateY(14px); opacity:0} 100%{transform:none; opacity:1}}
-body:not(.off-blink) .btn{outline:2px solid transparent; outline-offset:5px; animation:bl 2.6s ease-in-out infinite}
-@keyframes bl{50%{outline-color:rgba(155,111,208,.55)}}
-body:not(.off-spinlogo) .logo i{animation:sl 20s linear infinite; border-color:var(--ac) var(--ac) var(--ac2) var(--ac2)}
+@keyframes bn{0%{transform:translateY(40px); opacity:0} 60%{transform:translateY(-10px); opacity:1} 100%{transform:none}}
+body:not(.off-blink) .btn{outline:2px solid transparent; outline-offset:5px; animation:bl 1.4s ease-in-out infinite}
+@keyframes bl{50%{outline-color:rgba(210,69,124,.8)}}
+body:not(.off-spinlogo) .logo i{animation:sl 6s linear infinite; border-color:var(--ac) var(--ac) var(--ac2) var(--ac2)}
 @keyframes sl{to{transform:rotate(360deg)}}
 
 /* ===== 整理する：斜めから見ると層に分かれる ===== */
@@ -310,7 +311,7 @@ body.open #tog:hover{background:#3a3342}
 #tog:hover,#fix:hover,body.open #tog:hover{background:#f1eef4}
 /* 群ごとの色：見出しの印、カードの上の細い帯、乗ったときの縁 */
 .gh{display:flex; align-items:center; gap:2px}
-.g0{--g:#b5577e} .g1{--g:#3f6fb0} .g2{--g:#c08a2e} .g3{--g:#3d8c78}
+.g0{--g:#d2457c} .g1{--g:#2f6fd6} .g2{--g:#c08a2e} .g3{--g:#3d8c78}
 .gh::after{content:""; order:-1; width:8px; height:8px; margin-right:8px; border-radius:2px; background:var(--g)}
 .card{box-shadow:inset 0 3px 0 var(--g)}
 /* 動線：いまのページの縮図（左上。消す・残すがその場で映る） */
@@ -450,7 +451,7 @@ var io = new IntersectionObserver(function(es){
 document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
 
 /* ---------- 斜めの層とカード ---------- */
-var GC = ['#b5577e', '#3f6fb0', '#c08a2e', '#3d8c78'];   /* 色・文字・飾り・動き */
+var GC = ['#d2457c', '#2f6fd6', '#c08a2e', '#3d8c78'];   /* 色・文字・飾り・動き */
 var GROUPS = [
   { name:'色',   items:['purple', 'rainbow', 'colors', 'bevel', 'shadow', 'frame', 'marble'] },
   { name:'文字', items:['slant', 'wordart', 'popfont', 'red', 'center', 'kome', 'squash'] },
@@ -459,34 +460,34 @@ var GROUPS = [
 ];
 var P = 'font-family:var(--pop); font-weight:400';
 var E = {
-  purple:{ src:'top', demo:'<div class="demo" style="background:#ddd3e8"></div>', n:'紫の背景', d:'背景を、紫一色にする', w:'会社の色を、全面に出したい' },
-  rainbow:{ src:'oval', demo:'<div class="demo"><i style="padding:4px 22px; border-radius:999px; background:linear-gradient(90deg,#dccbf2,#f7dcc8)">見出し</i></div>', n:'グラデーションの帯', d:'見出しの下に、淡いグラデーションの帯を敷く', w:'見出しを、とにかく目立たせたい' },
-  colors:{ src:'svc', demo:'<div class="demo"><i style="color:#b5577e">見出し</i>　<i style="color:#3f6fb0">見出し</i>　<i style="color:#5f8a6b">見出し</i></div>', n:'色分けした見出し', d:'見出しごとに、色を変える', w:'全部大事なので、全部目立たせたい' },
+  purple:{ src:'top', demo:'<div class="demo" style="background:#c9b5e2"></div>', n:'紫の背景', d:'背景を、紫一色にする', w:'会社の色を、全面に出したい' },
+  rainbow:{ src:'oval', demo:'<div class="demo"><i style="padding:4px 22px; border-radius:999px; background:linear-gradient(90deg,#c7a9f2,#ffc2a6,#ffe08a)">見出し</i></div>', n:'グラデーションの帯', d:'見出しの下に、淡いグラデーションの帯を敷く', w:'見出しを、とにかく目立たせたい' },
+  colors:{ src:'svc', demo:'<div class="demo"><i style="color:#d2457c">見出し</i>　<i style="color:#2f6fd6">見出し</i>　<i style="color:#3d9a5e">見出し</i></div>', n:'色分けした見出し', d:'見出しごとに、色を変える', w:'全部大事なので、全部目立たせたい' },
   bevel:{ src:'svc', demo:'<div class="demo"><i style="padding:4px 18px; border:5px outset #d8c4f5; background:#fff">囲み</i></div>', n:'立体の囲み', d:'囲みを、ボタンのような立体にする', w:'区切りを、はっきりさせたい' },
-  shadow:{ src:'h1', demo:'<div class="demo"><i style="padding:4px 16px; background:#fff; box-shadow:4px 4px 0 #1d1526">箱</i></div>', n:'濃い影', d:'箱とボタンに、濃い影を付ける', w:'浮き上がって見せたい' },
-  frame:{ src:'philosophy', demo:'<div class="demo" style="border:4px double #8a6bb0"></div>', n:'二重の枠', d:'節を、細い二重線で囲む', w:'どこまでが一つの話か、分かってほしい' },
-  slant:{ src:'hero', demo:'<div class="demo"><i style="transform:rotate(-3deg); font-weight:900">見出し</i></div>', n:'斜めの見出し', d:'一番大きい見出しを、少し傾ける', w:'勢いを出したい' },
+  shadow:{ src:'h1', demo:'<div class="demo"><i style="padding:4px 16px; background:#fff; box-shadow:6px 6px 0 #1d1526">箱</i></div>', n:'濃い影', d:'箱とボタンに、濃い影を付ける', w:'浮き上がって見せたい' },
+  frame:{ src:'philosophy', demo:'<div class="demo" style="border:6px double #a27ad8"></div>', n:'二重の枠', d:'節を、二重線で囲む', w:'どこまでが一つの話か、分かってほしい' },
+  slant:{ src:'hero', demo:'<div class="demo"><i style="transform:rotate(-5deg); font-weight:900">見出し</i></div>', n:'斜めの見出し', d:'一番大きい見出しを、傾ける', w:'勢いを出したい' },
   wordart:{ src:'h1', demo:'<div class="demo"><i style="background:linear-gradient(#fff36b,#ff8a00 55%,#ff2e63); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:1px #1d1526; font-size:20px; font-weight:900">ALTER</i></div>', n:'ワードアート', d:'見出しを、縁取りとグラデーションの文字にする', w:'見出しを、特別なものにしたい' },
   popfont:{ src:'phil', demo:'<div class="demo"><i style="' + P + '">ポップな書体</i></div>', n:'ポップな書体', d:'全部の文字を、丸くて太い書体にする', w:'親しみやすくしたい' },
-  red:{ src:'phil', demo:'<div class="demo"><i style="font-weight:700; background:linear-gradient(transparent 58%,#e3d4f6 58%)">ここ大事</i></div>', n:'蛍光ペンの強調', d:'大事な言葉に、蛍光ペンを引く', w:'ここだけは、読んでほしい' },
+  red:{ src:'phil', demo:'<div class="demo"><i style="font-weight:700; color:#7a3fc0; background:linear-gradient(transparent 50%,#f3c4ec 50%)">ここ大事</i></div>', n:'蛍光ペンの強調', d:'大事な言葉に、蛍光ペンを引く', w:'ここだけは、読んでほしい' },
   center:{ src:'phil', demo:'<div class="demo" style="flex-direction:column; gap:4px"><i style="width:60%; height:5px; background:#bbb"></i><i style="width:35%; height:5px; background:#bbb"></i><i style="width:50%; height:5px; background:#bbb"></i></div>', n:'全部まんなか', d:'全部の行を、真ん中にそろえる', w:'整って見せたい' },
   kome:{ src:'kome', demo:'<div class="demo" style="font-size:11px; font-weight:500">※ 念のため</div>', n:'※ の注釈', d:'※ の注釈を、あちこちに足す', w:'念のため、補足しておきたい' },
-  bullets:{ src:'svc', demo:'<div class="demo"><i style="display:inline-block; width:6px; height:6px; background:var(--ac); margin-right:6px"></i>見出し</div>', n:'頭の印', d:'見出しの頭に、小さな四角の印を付ける', w:'箇条書きだと、分かってほしい' },
+  bullets:{ src:'svc', demo:'<div class="demo"><i style="display:inline-block; width:7px; height:7px; background:#d68f1a; transform:rotate(45deg); margin-right:8px"></i>見出し</div>', n:'頭の印', d:'見出しの頭に、小さなひし形の印を付ける', w:'箇条書きだと、分かってほしい' },
   clipart:{ src:'', demo:'<div class="demo" style="font-size:28px">🧑‍💼💻</div>', n:'絵を置く', d:'人やパソコンの絵を、空いたところに置く', w:'空白が寂しいので、埋めたい' },
-  arrows:{ src:'arw', demo:'<div class="demo"><i style="position:relative; width:1.5px; height:30px; background:var(--ac)"><i style="position:absolute; left:50%; bottom:0; width:8px; height:8px; border-right:1.5px solid var(--ac); border-bottom:1.5px solid var(--ac); transform:translate(-50%,-1px) rotate(45deg)"></i></i></div>', n:'矢印', d:'節と節の間に、細い矢印を置く', w:'話の流れを、示したい' },
-  balloon:{ src:'bal', demo:'<div class="demo"><i style="padding:2px 10px; border:1px solid var(--ac); border-radius:3px; color:var(--ac); font-size:11px; letter-spacing:.1em">ここがポイント！</i></div>', n:'札', d:'「ここがポイント！」の札を付ける', w:'大事なところを、教えたい' },
-  burst:{ src:'burst', demo:'<div class="demo"><i style="width:46px; height:46px; border:1px solid var(--ac); border-radius:50%; color:var(--ac); font-size:8px; line-height:1.4; display:flex; align-items:center; justify-content:center; text-align:center">2025年6月<br>設立！</i></div>', n:'丸いバッジ', d:'丸いバッジに「2025年6月設立！」', w:'新しい会社だと、伝えたい' },
-  marquee:{ src:'dots', demo:'<div class="demo" style="color:var(--sub); font-size:11px; letter-spacing:.15em; overflow:hidden; justify-content:flex-start; border-top:1px solid var(--line); border-bottom:1px solid var(--line)"><i style="display:inline-block; white-space:nowrap; padding-left:100%; animation:dots 5s linear infinite">★サービス　★サービス</i></div>', n:'流れる文字', d:'サービス名を、細い帯の中で流す', w:'サービスを、全部見せたい' },
-  spinin:{ src:'phil', demo:'<div class="demo"><i style="width:26px; height:26px; background:var(--ac2); animation:fu 2s ease-out infinite"></i></div>', n:'ふわっと出る節', d:'節が、下からふわっと現れる', w:'見ていて、飽きないようにしたい' },
-  bounce:{ src:'svch', demo:'<div class="demo"><i style="animation:bn 1.6s cubic-bezier(.2,.7,.2,1) infinite">見出し</i></div>', n:'浮き上がる見出し', d:'見出しが、一度だけ軽く浮き上がる', w:'見出しに、目を向けてほしい' },
-  blink:{ src:'btn', demo:'<div class="demo"><i style="padding:4px 14px; border-radius:20px; background:var(--ac); color:#fff; font-size:11px; outline:2px solid transparent; outline-offset:3px; animation:bl 2.6s ease-in-out infinite">お問い合わせ</i></div>', n:'光るボタン', d:'お問い合わせのボタンの縁が、ゆっくり光る', w:'押してほしい' },
+  arrows:{ src:'arw', demo:'<div class="demo"><i style="position:relative; width:3px; height:32px; background:var(--ac)"><i style="position:absolute; left:50%; bottom:0; width:13px; height:13px; border-right:3px solid var(--ac); border-bottom:3px solid var(--ac); transform:translate(-50%,-1px) rotate(45deg)"></i></i></div>', n:'矢印', d:'節と節の間に、細い矢印を置く', w:'話の流れを、示したい' },
+  balloon:{ src:'bal', demo:'<div class="demo"><i style="padding:2px 10px; border:2px solid #d2457c; border-radius:6px; color:#d2457c; background:#fff; font-size:11px; font-weight:700">ここがポイント！</i></div>', n:'吹き出し', d:'「ここがポイント！」の吹き出しを付ける', w:'大事なところを、教えたい' },
+  burst:{ src:'burst', demo:'<div class="demo"><i style="width:46px; height:46px; background:#ffe08a; border-radius:50%; color:#1d1526; font-weight:700; transform:rotate(10deg); font-size:8px; line-height:1.4; display:flex; align-items:center; justify-content:center; text-align:center">2025年6月<br>設立！</i></div>', n:'丸いシール', d:'丸いシールに「2025年6月設立！」', w:'新しい会社だと、伝えたい' },
+  marquee:{ src:'dots', demo:'<div class="demo" style="background:var(--ac); color:#fff; font-size:11px; font-weight:700; letter-spacing:.15em; overflow:hidden; justify-content:flex-start"><i style="display:inline-block; white-space:nowrap; padding-left:100%; animation:dots 5s linear infinite">★サービス　★サービス</i></div>', n:'流れる文字', d:'サービス名を、紫の帯の中で流す', w:'サービスを、全部見せたい' },
+  spinin:{ src:'phil', demo:'<div class="demo"><i style="width:26px; height:26px; background:var(--ac2); animation:fu 2s ease-out infinite"></i></div>', n:'ふわっと出る節', d:'節が、少し傾きながら下から現れる', w:'見ていて、飽きないようにしたい' },
+  bounce:{ src:'svch', demo:'<div class="demo"><i style="animation:bn 1.6s cubic-bezier(.2,.7,.2,1) infinite">見出し</i></div>', n:'弾む見出し', d:'見出しが、下から弾んで出てくる', w:'見出しに、目を向けてほしい' },
+  blink:{ src:'btn', demo:'<div class="demo"><i style="padding:4px 14px; border-radius:20px; background:var(--ac); color:#fff; font-size:11px; outline:2px solid transparent; outline-offset:3px; animation:bl 1.4s ease-in-out infinite">お問い合わせ</i></div>', n:'光るボタン', d:'お問い合わせのボタンの縁が、光り続ける', w:'押してほしい' },
   marble:{ src:'services', demo:'<div class="demo" style="background:repeating-linear-gradient(0deg,rgba(110,90,70,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,#f2ede6,#ebe5dd)"></div>', n:'紙の質感', d:'節の背景に、紙のような質感を付ける', w:'高級感を出したい' },
   squash:{ src:'svc', demo:'<div class="demo"><i style="display:inline-block; transform:scale(1.45,.72); font-weight:700">ぎゅっと</i></div>', n:'潰れた文字', d:'文字を、縦や横に潰して引き伸ばす', w:'どうしても一行に収めたい' },
   handshake:{ src:'shake', demo:'<div class="demo" style="background:linear-gradient(#8fcfff,#fff); font-size:30px">🤝</div>', n:'握手の写真', d:'それらしい握手の写真素材を置く', w:'信頼できる会社だと思ってほしい' },
   type:{ src:'hero', demo:'<div class="demo"><i style="display:inline-block; overflow:hidden; white-space:nowrap; border-right:2px solid; animation:dtype 2.4s steps(6) infinite">一字ずつ出る</i></div>', n:'一字ずつ出る文字', d:'一文を、タイプライターのように一字ずつ出す', w:'最後まで読んでほしい' },
   wipe:{ src:'dl1', demo:'<div class="demo" style="flex-direction:column; gap:5px"><i style="width:70%; height:6px; background:#bbb; animation:dwipe 2s ease-in-out infinite"></i><i style="width:70%; height:6px; background:#bbb; animation:dwipe 2s ease-in-out .2s infinite"></i><i style="width:70%; height:6px; background:#bbb; animation:dwipe 2s ease-in-out .4s infinite"></i></div>', n:'ワイプで出る表', d:'会社概要の行が、左から一行ずつ拭き出てくる', w:'順番に、きちんと読ませたい' },
-  shake:{ src:'bal', demo:'<div class="demo"><i style="padding:2px 10px; border:1px solid var(--ac); border-radius:3px; color:var(--ac); font-size:11px; letter-spacing:.1em; animation:float 2.4s ease-in-out infinite">ここがポイント！</i></div>', n:'ゆれる札', d:'札が、小さくゆっくり上下にゆれる', w:'気づいてほしい' },
-  spinlogo:{ src:'hd', demo:'<div class="demo"><i style="width:28px; height:28px; border-radius:50%; border:5px solid; border-color:var(--ac) var(--ac) var(--ac2) var(--ac2); animation:sl 6s linear infinite"></i></div>', n:'回るロゴ', d:'左上のロゴが、ゆっくり回り続ける', w:'ロゴを、覚えてほしい' }
+  shake:{ src:'bal', demo:'<div class="demo"><i style="padding:2px 10px; border:2px solid #d2457c; border-radius:6px; color:#d2457c; background:#fff; font-size:11px; font-weight:700; animation:float 2.4s ease-in-out infinite">ここがポイント！</i></div>', n:'ゆれる吹き出し', d:'吹き出しが、ゆらゆら上下にゆれる', w:'気づいてほしい' },
+  spinlogo:{ src:'hd', demo:'<div class="demo"><i style="width:28px; height:28px; border-radius:50%; border:5px solid; border-color:var(--ac) var(--ac) var(--ac2) var(--ac2); animation:sl 6s linear infinite"></i></div>', n:'回るロゴ', d:'左上のロゴが、回り続ける', w:'ロゴを、覚えてほしい' }
 };
 
 var POP = 'font-family:var(--pop);';
@@ -494,34 +495,34 @@ var H1 = 'AI × ローコードで、<br>「上流工程中心のシステム開
 var STAR = 'clip-path:polygon(50% 0,61% 20%,82% 9%,79% 32%,100% 35%,84% 52%,98% 70%,76% 72%,79% 95%,59% 83%,50% 100%,41% 83%,21% 95%,24% 72%,2% 70%,16% 52%,0 35%,21% 32%,18% 9%,39% 20%)';
 function tx(css, html){ return '<i style="' + css + '">' + html + '</i>'; }
 var LE = {
-  purple:{ n:'紫の背景', d:'背景を、紫一色にする', w:'会社の色を、全面に出したい', pl:'<i style="inset:0; background:#ddd3e8"></i>' },
-  frame:{ n:'二重の枠', d:'節を、細い二重線で囲む', w:'どこまでが一つの話か、分かってほしい', pl:'<i style="inset:2.5%; border:calc(var(--u)*.5px) double #8a6bb0"></i>' },
+  purple:{ n:'紫の背景', d:'背景を、紫一色にする', w:'会社の色を、全面に出したい', pl:'<i style="inset:0; background:#c9b5e2"></i>' },
+  frame:{ n:'二重の枠', d:'節を、二重線で囲む', w:'どこまでが一つの話か、分かってほしい', pl:'<i style="inset:2.5%; border:calc(var(--u)*.8px) double #a27ad8"></i>' },
   bevel:{ n:'立体の囲み', d:'囲みを、ボタンのような立体にする', w:'区切りを、はっきりさせたい', pl:'<i style="left:8%; top:70%; width:34%; height:16%; border:calc(var(--u)*.8px) outset #d8c4f5; background:#fff"></i><i style="left:56%; top:70%; width:34%; height:16%; border:calc(var(--u)*.8px) outset #d8c4f5; background:#fff"></i>' },
   shadow:{ n:'濃い影', d:'箱とボタンに、濃い影を付ける', w:'浮き上がって見せたい', pl:'<i style="left:9%; top:71.5%; width:34%; height:16%; background:#1d1526"></i><i style="left:57%; top:71.5%; width:34%; height:16%; background:#1d1526"></i>' },
-  rainbow:{ n:'グラデーションの帯', d:'見出しの下に、淡いグラデーションの帯を敷く', w:'見出しを、とにかく目立たせたい', pl:'<i style="left:6%; top:20%; width:88%; height:38%; border-radius:calc(var(--u)*4px); background:linear-gradient(90deg,#dccbf2,#f7dcc8); transform:rotate(-2deg)"></i>' },
-  colors:{ n:'色分けした見出し', d:'見出しごとに、色を変える', w:'全部大事なので、全部目立たせたい', pl:tx('left:11%; top:74%; font-size:calc(var(--u)*1.9px); font-weight:700; color:#b5577e', '人間中心の次世代業務システム開発') + tx('left:59%; top:74%; font-size:calc(var(--u)*1.9px); font-weight:700; color:#3f6fb0', 'AI による意思決定支援') },
-  slant:{ n:'斜めの見出し', d:'一番大きい見出しを、少し傾ける', w:'勢いを出したい', pl:'<i style="left:12%; top:22%; width:76%; height:34%; border:2px dashed #b5577e; transform:rotate(-2deg)"></i>' },
-  wordart:{ n:'ワードアート', d:'見出しを、縁取りとグラデーションの文字にする', w:'見出しを、特別なものにしたい', pl:tx('left:12%; top:28%; width:78%; font-size:calc(var(--u)*4.6px); font-weight:900; line-height:1.4; text-align:center; background:linear-gradient(#fff36b,#ff8a00 55%,#ff2e63); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:1.5px #1d1526; transform:rotate(-2deg)', H1) },
+  rainbow:{ n:'グラデーションの帯', d:'見出しの下に、淡いグラデーションの帯を敷く', w:'見出しを、とにかく目立たせたい', pl:'<i style="left:6%; top:20%; width:88%; height:38%; border-radius:calc(var(--u)*4px); background:linear-gradient(90deg,#c7a9f2,#ffc2a6,#ffe08a); transform:rotate(-4deg)"></i>' },
+  colors:{ n:'色分けした見出し', d:'見出しごとに、色を変える', w:'全部大事なので、全部目立たせたい', pl:tx('left:11%; top:74%; font-size:calc(var(--u)*1.9px); font-weight:700; color:#d2457c', '人間中心の次世代業務システム開発') + tx('left:59%; top:74%; font-size:calc(var(--u)*1.9px); font-weight:700; color:#2f6fd6', 'AI による意思決定支援') },
+  slant:{ n:'斜めの見出し', d:'一番大きい見出しを、傾ける', w:'勢いを出したい', pl:'<i style="left:12%; top:22%; width:76%; height:34%; border:2px dashed #d2457c; transform:rotate(-4deg)"></i>' },
+  wordart:{ n:'ワードアート', d:'見出しを、縁取りとグラデーションの文字にする', w:'見出しを、特別なものにしたい', pl:tx('left:12%; top:28%; width:78%; font-size:calc(var(--u)*4.6px); font-weight:900; line-height:1.4; text-align:center; background:linear-gradient(#fff36b,#ff8a00 55%,#ff2e63); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:1.5px #1d1526; transform:rotate(-4deg)', H1) },
   popfont:{ n:'ポップな書体', d:'全部の文字を、丸くて太い書体にする', w:'親しみやすくしたい', pl:tx(POP + 'left:4%; top:9%; font-size:calc(var(--u)*2px); color:#2a1840', 'あいうえお ABC 123') },
-  red:{ n:'蛍光ペンの強調', d:'大事な言葉に、蛍光ペンを引く', w:'ここだけは、読んでほしい', pl:tx('left:39%; top:58%; font-size:calc(var(--u)*1.7px); font-weight:700; background:linear-gradient(transparent 58%,#e3d4f6 58%)', '業務設計からエンジニアリング') },
+  red:{ n:'蛍光ペンの強調', d:'大事な言葉に、蛍光ペンを引く', w:'ここだけは、読んでほしい', pl:tx('left:39%; top:58%; font-size:calc(var(--u)*1.7px); font-weight:700; color:#7a3fc0; background:linear-gradient(transparent 50%,#f3c4ec 50%)', '業務設計からエンジニアリング') },
   center:{ n:'全部まんなか', d:'全部の行を、真ん中にそろえる', w:'整って見せたい', pl:'<i style="left:50%; top:4%; bottom:4%; border-left:1px dashed #0050d8"></i>' },
   kome:{ n:'※ の注釈', d:'※ の注釈を、あちこちに足す', w:'念のため、補足しておきたい', pl:tx('left:26%; top:64%; font-size:calc(var(--u)*1.2px); color:#2a1840', '※ AI × ローコードで、「上流工程中心のシステム開発」に革新を') },
-  bullets:{ n:'頭の印', d:'見出しの頭に、小さな四角の印を付ける', w:'箇条書きだと、分かってほしい', pl:'<i style="left:9.4%; top:74.6%; width:calc(var(--u)*.8px); height:calc(var(--u)*.8px); background:#654087"></i><i style="left:57.4%; top:74.6%; width:calc(var(--u)*.8px); height:calc(var(--u)*.8px); background:#654087"></i>' },
+  bullets:{ n:'頭の印', d:'見出しの頭に、小さなひし形の印を付ける', w:'箇条書きだと、分かってほしい', pl:'<i style="left:9.4%; top:74.6%; width:calc(var(--u)*.9px); height:calc(var(--u)*.9px); background:#d68f1a; transform:rotate(45deg)"></i><i style="left:57.4%; top:74.6%; width:calc(var(--u)*.9px); height:calc(var(--u)*.9px); background:#d68f1a; transform:rotate(45deg)"></i>' },
   clipart:{ n:'絵を置く', d:'人やパソコンの絵を、空いたところに置く', w:'空白が寂しいので、埋めたい', pl:tx('left:2%; top:44%; font-size:calc(var(--u)*7px); line-height:1', '🧑‍💼') + tx('right:2%; top:44%; font-size:calc(var(--u)*7px); line-height:1', '💻') },
-  arrows:{ n:'矢印', d:'節と節の間に、細い矢印を置く', w:'話の流れを、示したい', pl:'<i style="left:50%; bottom:1%; width:1.5px; height:9%; background:#654087"></i><i style="left:50%; bottom:1%; width:calc(var(--u)*1.2px); height:calc(var(--u)*1.2px); border-right:1.5px solid #654087; border-bottom:1.5px solid #654087; transform:translate(-50%,0) rotate(45deg)"></i>' },
-  balloon:{ n:'札', d:'「ここがポイント！」の札を付ける', w:'大事なところを、教えたい', pl:tx('left:6%; top:16%; padding:.25em .8em; border:1px solid #654087; border-radius:2px; color:#654087; letter-spacing:.1em; font-size:calc(var(--u)*1.3px)', 'ここがポイント！') },
-  burst:{ n:'丸いバッジ', d:'丸いバッジに「2025年6月設立！」', w:'新しい会社だと、伝えたい', pl:'<i style="right:6%; top:9%; width:11%; aspect-ratio:1; border:1px solid #654087; border-radius:50%; color:#654087; font-size:calc(var(--u)*1.1px); display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.5">2025年6月<br>設立！</i>' },
-  marquee:{ n:'流れる文字', d:'サービス名を、細い帯の中で流す', w:'サービスを、全部見せたい', pl:'<i style="left:0; right:0; top:90%; height:7%; border-top:1px solid #6d6478; border-bottom:1px solid #6d6478"></i>' + tx('left:0; top:91.3%; white-space:nowrap; color:#6d6478; letter-spacing:.2em; font-size:calc(var(--u)*1.4px); line-height:1.4; animation:dots 9s linear infinite; padding-left:100%', '★人間中心の次世代業務システム開発　★AI による意思決定支援と事業変革支援') },
-  spinin:{ n:'ふわっと出る節', d:'節が、下からふわっと現れる', w:'見ていて、飽きないようにしたい', pl:'<i style="left:46%; top:44%; width:8%; aspect-ratio:1; border:3px solid #9b6fd0; border-radius:20%; animation:fu 2s ease-out infinite"></i>' },
-  bounce:{ n:'浮き上がる見出し', d:'見出しが、一度だけ軽く浮き上がる', w:'見出しに、目を向けてほしい', pl:'<i style="left:40%; top:6%; width:20%; height:4%; border-radius:4px; background:#9b6fd0; animation:bn 1.6s cubic-bezier(.2,.7,.2,1) infinite"></i>' },
-  blink:{ n:'光るボタン', d:'お問い合わせのボタンの縁が、ゆっくり光る', w:'押してほしい', pl:tx('left:40%; top:80%; padding:.4em 1.2em; border-radius:2em; background:#654087; color:#fff; font-size:calc(var(--u)*1.5px); outline:2px solid transparent; outline-offset:3px; animation:bl 2.6s ease-in-out infinite', 'お問い合わせフォームへ') },
+  arrows:{ n:'矢印', d:'節と節の間に、細い矢印を置く', w:'話の流れを、示したい', pl:'<i style="left:50%; bottom:1%; width:3px; height:10%; background:#654087"></i><i style="left:50%; bottom:1%; width:calc(var(--u)*2px); height:calc(var(--u)*2px); border-right:3px solid #654087; border-bottom:3px solid #654087; transform:translate(-50%,0) rotate(45deg)"></i>' },
+  balloon:{ n:'吹き出し', d:'「ここがポイント！」の吹き出しを付ける', w:'大事なところを、教えたい', pl:tx('left:6%; top:16%; padding:.25em .8em; border:2px solid #d2457c; border-radius:.4em; background:#fff; color:#d2457c; font-weight:700; letter-spacing:.1em; font-size:calc(var(--u)*1.4px)', 'ここがポイント！') },
+  burst:{ n:'丸いシール', d:'丸いシールに「2025年6月設立！」', w:'新しい会社だと、伝えたい', pl:'<i style="right:6%; top:9%; width:11%; aspect-ratio:1; background:#ffe08a; border-radius:50%; color:#1d1526; font-weight:700; transform:rotate(10deg); font-size:calc(var(--u)*1.2px); display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.5">2025年6月<br>設立！</i>' },
+  marquee:{ n:'流れる文字', d:'サービス名を、紫の帯の中で流す', w:'サービスを、全部見せたい', pl:'<i style="left:0; right:0; top:90%; height:7%; background:#654087"></i>' + tx('left:0; top:91.3%; white-space:nowrap; color:#fff; font-weight:700; letter-spacing:.2em; font-size:calc(var(--u)*1.4px); line-height:1.4; animation:dots 9s linear infinite; padding-left:100%', '★人間中心の次世代業務システム開発　★AI による意思決定支援と事業変革支援') },
+  spinin:{ n:'ふわっと出る節', d:'節が、少し傾きながら下から現れる', w:'見ていて、飽きないようにしたい', pl:'<i style="left:46%; top:44%; width:8%; aspect-ratio:1; border:3px solid #9b6fd0; border-radius:20%; animation:fu 2s ease-out infinite"></i>' },
+  bounce:{ n:'弾む見出し', d:'見出しが、下から弾んで出てくる', w:'見出しに、目を向けてほしい', pl:'<i style="left:40%; top:6%; width:20%; height:4%; border-radius:4px; background:#9b6fd0; animation:bn 1.6s cubic-bezier(.2,.7,.2,1) infinite"></i>' },
+  blink:{ n:'光るボタン', d:'お問い合わせのボタンの縁が、光り続ける', w:'押してほしい', pl:tx('left:40%; top:80%; padding:.4em 1.2em; border-radius:2em; background:#654087; color:#fff; font-size:calc(var(--u)*1.5px); outline:2px solid transparent; outline-offset:3px; animation:bl 1.4s ease-in-out infinite', 'お問い合わせフォームへ') },
   marble:{ n:'紙の質感', d:'節の背景に、紙のような質感を付ける', w:'高級感を出したい', pl:'<i style="left:0; top:66%; width:100%; height:34%; background:repeating-linear-gradient(0deg,rgba(110,90,70,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,#f2ede6,#ebe5dd)"></i>' },
   squash:{ n:'潰れた文字', d:'文字を、縦や横に潰して引き伸ばす', w:'どうしても一行に収めたい', pl:tx('left:10%; top:76%; white-space:nowrap; font-size:calc(var(--u)*2.2px); font-weight:700; color:#1d1526; transform:scale(1.25,.78); transform-origin:left center', '人間中心の次世代業務システム開発') },
   handshake:{ n:'握手の写真', d:'それらしい握手の写真素材を置く', w:'信頼できる会社だと思ってほしい', pl:'<i style="left:71%; top:42%; width:20%; height:20%; background:linear-gradient(#8fcfff,#fff); border:2px solid #fff; display:flex; align-items:center; justify-content:center; font-size:calc(var(--u)*5px); line-height:1">🤝</i>' },
   type:{ n:'一字ずつ出る文字', d:'一文を、タイプライターのように一字ずつ出す', w:'最後まで読んでほしい', pl:'<i style="left:21%; top:58%; width:30%; height:3.4%; background:rgba(101,64,135,.15); border-right:2px solid #654087; animation:caret .7s steps(2) infinite"></i>' },
   wipe:{ n:'ワイプで出る表', d:'会社概要の行が、左から一行ずつ拭き出てくる', w:'順番に、きちんと読ませたい', pl:'<i style="left:58%; top:70%; width:30%; height:3%; background:#bbb; animation:dwipe 2s ease-in-out infinite"></i><i style="left:58%; top:75%; width:30%; height:3%; background:#bbb; animation:dwipe 2s ease-in-out .2s infinite"></i><i style="left:58%; top:80%; width:30%; height:3%; background:#bbb; animation:dwipe 2s ease-in-out .4s infinite"></i>' },
-  shake:{ n:'ゆれる札', d:'札が、小さくゆっくり上下にゆれる', w:'気づいてほしい', pl:'<i style="left:6%; top:16%; width:13%; height:4.5%; border:1px solid #654087; border-radius:2px; animation:float 2.4s ease-in-out infinite"></i>' },
-  spinlogo:{ n:'回るロゴ', d:'左上のロゴが、ゆっくり回り続ける', w:'ロゴを、覚えてほしい', pl:'<i style="left:2.5%; top:3%; width:4%; aspect-ratio:1; border-radius:50%; border:calc(var(--u)*.6px) solid; border-color:#654087 #654087 #9b6fd0 #9b6fd0; animation:sl 6s linear infinite"></i>' }
+  shake:{ n:'ゆれる吹き出し', d:'吹き出しが、ゆらゆら上下にゆれる', w:'気づいてほしい', pl:'<i style="left:6%; top:16%; width:13%; height:4.5%; border:2px solid #d2457c; border-radius:.4em; animation:float 2.4s ease-in-out infinite"></i>' },
+  spinlogo:{ n:'回るロゴ', d:'左上のロゴが、回り続ける', w:'ロゴを、覚えてほしい', pl:'<i style="left:2.5%; top:3%; width:4%; aspect-ratio:1; border-radius:50%; border:calc(var(--u)*.6px) solid; border-color:#654087 #654087 #9b6fd0 #9b6fd0; animation:sl 6s linear infinite"></i>' }
 };
 
 /* 層の板の四角（左・上・幅・高さ、ページに対する %） */
