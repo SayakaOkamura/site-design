@@ -155,7 +155,8 @@ body.instant #stack{transition:none}
 #fix:hover::after,#fix:focus-visible::after{opacity:1}
 body.open #fix{opacity:0; pointer-events:none}
 /* 押したときの切り替え：カードの束のように。倒れる → 上から一枚ずつ横へ滑って開く → ダサい層が種類ごとに上へ抜ける（戻すときは降りてくる）→ 滑り戻って一枚に重なる → 正面に寄る。
-   一つずつ順に起こす。ページの見た目は、層が止まっているあいだに一度だけ替える */
+   次の動きは前の動きの終わり際から重ねて始め、速さの付け方は全部同じ曲線にそろえる。ページの見た目は、層が止まっているあいだに一度だけ替える */
+body.quick{--qe:cubic-bezier(.4,.1,.2,1)}
 body.quick #tog{opacity:0; pointer-events:none}
 /* 軽くするため、動いているあいだは 28 枚ではなく、種類ごとにまとめた 4 枚（中身の動きは止めた絵）にする。後ろの本物のページの動きも止める */
 .pl.qg{display:none}
@@ -163,16 +164,16 @@ body.quick .pl:not(.base):not(.qg){display:none}
 body.quick .pl.qg{display:block; will-change:transform, opacity}
 body.quick .pl.qg *{animation:none!important}
 body.quick>:not(#stack),body.quick>:not(#stack) *{animation-play-state:paused!important}
-body.quick:not(.closing) .scene,body.quick:not(.closing) .stage{transition:transform .8s cubic-bezier(.65,0,.25,1)}
+body.quick:not(.closing) .scene,body.quick:not(.closing) .stage{transition:transform .8s var(--qe)}
 /* 倒れるあいだは重なったまま */
 body.quick.split:not(.spread) .pl{transform:translateZ(calc(var(--i) * .4px))}
-/* 開く・重ねる：上のカードから順に、横へ滑りながら浮く（重ねるときは逆に滑り戻る） */
-body.quick.split .pl{transition:transform .55s cubic-bezier(.3,.6,.2,1) calc((4 - var(--k, 0)) * 60ms), opacity .3s}
-body.quick.spread .pl.qg{transform:translateX(calc(var(--k, 0) * var(--u) * 4.5px)) translateZ(calc(var(--i) * var(--gap)))}
+/* 開く・重ねる：上のカードから順に、横へ滑りながら浮く（重ねるときは逆に滑り戻る）。ずらしても束の真ん中は動かない */
+body.quick.split .pl{transition:transform .6s var(--qe) calc((4 - var(--k, 0)) * 60ms), opacity .3s}
+body.quick.spread .pl.qg,body.quick.spread .pl.base{transform:translateX(calc((var(--k, 0) - 2) * var(--u) * 4.5px)) translateZ(calc(var(--i) * var(--gap)))}
 /* 抜ける・降りる */
-body.quick.peel .pl{transition:transform .7s cubic-bezier(.5,0,.15,1) var(--d, 0ms), opacity .45s cubic-bezier(.4,0,.6,1) calc(var(--d, 0ms) + 150ms)}
-body.quick.peel.down .pl{transition:transform .7s cubic-bezier(.5,0,.15,1) var(--d, 0ms), opacity .3s ease var(--d, 0ms)}
-body.quick .pl.qg.gone{opacity:0; transform:translateX(calc(var(--k, 0) * var(--u) * 4.5px)) translateZ(calc(var(--i) * var(--gap) + 260px))}
+body.quick.peel .pl{transition:transform .7s var(--qe) var(--d, 0ms), opacity .45s cubic-bezier(.4,0,.6,1) calc(var(--d, 0ms) + 120ms)}
+body.quick.peel.down .pl{transition:transform .7s var(--qe) var(--d, 0ms), opacity .3s ease var(--d, 0ms)}
+body.quick .pl.qg.gone{opacity:0; transform:translateX(calc((var(--k, 0) - 2) * var(--u) * 4.5px)) translateZ(calc(var(--i) * var(--gap) + 260px))}
 body.quick .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
@@ -885,15 +886,19 @@ $('fix').addEventListener('click', function(){
   /* 倒れる（重なったまま） */
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ B.classList.add('split'); size(); fade(0, 300, 40); }); });
   later(function(){ if (snap) snap.style.visibility = 'hidden'; }, 420);   /* 透明になった写しは描かない */
-  /* 開く */
-  var t = 820;
+  /* 開く（倒れきる少し前から） */
+  var t = 580;
   later(function(){ B.classList.remove('instant', 'opening'); B.classList.add('spread'); }, t);
-  /* 抜ける（戻すときは降りる） */
-  t += 4 * 60 + 560;
-  later(function(){ B.classList.add('peel'); if (all) B.classList.add('down'); QG.forEach(function(p){ p.classList.toggle('gone', !all); }); }, t);
-  t += 3 * 120 + 720;
-  /* 重ねる（戻すときだけ。整えるときは下の一枚しか残らない） */
-  if (all){ later(function(){ B.classList.remove('peel', 'down', 'spread'); }, t); t += 4 * 60 + 560; }
+  /* 抜ける（戻すときは降りる）。開ききる少し前から */
+  t += 560;
+  later(function(){
+    B.classList.add('peel'); if (all) B.classList.add('down'); QG.forEach(function(p){ p.classList.toggle('gone', !all); });
+    /* 整えるときは、残る下の一枚が、カードが抜けていくあいだに真ん中へ滑り戻る */
+    if (!all) later(function(){ B.classList.remove('spread'); }, 240);
+  }, t);
+  /* 重ねる（戻すときだけ）。降りきる少し前から */
+  if (all){ t += 360 + 520; later(function(){ B.classList.remove('peel', 'down', 'spread'); }, t); t += 240 + 600; }
+  else t += 360 + 700;
   /* 止まっているあいだに、ページを替えて写し直す（動いている途中に重い処理を入れない） */
   later(function(){ finish(); requestAnimationFrame(function(){ shot(0); }); }, t);
   later(function(){
