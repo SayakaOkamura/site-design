@@ -723,15 +723,19 @@ function close(cb){
     B.classList.remove('split', 'layers', 'both');
     function done(){ tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false'); }
     if (RM){ done(); setScene('', true); B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; if (cb) cb(); return; }
-    /* 寄るほうも、いまの画面のまま：層が重なり始めると同時に写しに替わり、引きの絵から画面いっぱいまでずっと元の画面。戻りきったら本物のページに替わる */
+    /* 層が重なり始めると同時に、いまの画面の写しに替わる（引きの絵も元の画面のまま）。
+       傾きが戻って正面を向き、真ん中へ → 一拍おいて → 画面いっぱいまで寄る。戻りきったら本物のページに替わる */
     if (!snap || snap.dataset.y != scrollY) shot(0);
-    B.classList.add('closing'); fade(1, 200, 0); setScene(full());
+    B.classList.add('closing'); fade(1, 200, 0); setScene('');
     later(function(){
-      done(); B.classList.add('instant'); B.classList.remove('open', 'closing'); stack.setAttribute('aria-hidden', 'true'); view = null;
-      if (snap){ snap.remove(); snap = null; } setScene('', true);
-      requestAnimationFrame(function(){ B.classList.remove('instant'); });
-      if (cb) cb();
-    }, 920);
+      setScene(full());
+      later(function(){
+        done(); B.classList.add('instant'); B.classList.remove('open', 'closing'); stack.setAttribute('aria-hidden', 'true'); view = null;
+        if (snap){ snap.remove(); snap = null; } setScene('', true);
+        requestAnimationFrame(function(){ B.classList.remove('instant'); });
+        if (cb) cb();
+      }, 920);
+    }, 650);
   }
   if (view === 'cards') toLayers(false, fin); else fin();
 }
