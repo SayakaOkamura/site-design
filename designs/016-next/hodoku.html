@@ -154,12 +154,15 @@ body.instant #stack{transition:none}
 #fix::after{content:attr(aria-label); position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%); padding:5px 10px; border-radius:6px; background:var(--ink); color:#fff; font:500 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.06em; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s}
 #fix:hover::after,#fix:focus-visible::after{opacity:1}
 body.open #fix{opacity:0; pointer-events:none}
-/* 押したときの切り替え：いまのページが一瞬斜めの層に割れて、ダサい層が種類ごとに上へ抜け、正面に戻る（戻すときは上から降りてくる） */
+/* 押したときの切り替え：いまのページが一瞬斜めの層に割れて、ダサい層が種類ごとに上へ抜け、正面に戻る（戻すときは上から降りてくる）。
+   抜ける・降りるは、層ごとに少しずつずらした一回の動き（色→文字→飾り→動きの順）。ページの見た目は、層が動き終わって止まっているあいだに一度だけ替える */
 body.quick #tog{opacity:0; pointer-events:none}
-body.quick:not(.closing) .scene,body.quick:not(.closing) .stage{transition-duration:.65s}
-body.quick.opening.split .pl{transition:transform .65s cubic-bezier(.6,0,.3,1) calc(var(--i) * 2ms), opacity .4s}
-body.quick.peel .pl{transition:transform .45s cubic-bezier(.4,0,.2,1), opacity .35s}
-body.quick.peel .pl.gone{opacity:0; transform:translateZ(calc(var(--i) * var(--gap) + 220px))}
+body.quick .pl{will-change:transform, opacity}
+body.quick:not(.closing) .scene,body.quick:not(.closing) .stage{transition:transform .8s cubic-bezier(.65,0,.25,1)}
+body.quick.opening.split .pl{transition:transform .8s cubic-bezier(.65,0,.25,1), opacity .3s}
+body.quick.peel .pl{transition:transform .75s cubic-bezier(.5,0,.15,1) var(--d, 0ms), opacity .5s cubic-bezier(.4,0,.6,1) calc(var(--d, 0ms) + 120ms)}
+body.quick.peel.down .pl{transition:transform .75s cubic-bezier(.5,0,.15,1) var(--d, 0ms), opacity .35s ease var(--d, 0ms)}
+body.quick.peel .pl.gone{opacity:0; transform:translateZ(calc(var(--i) * var(--gap) + 260px))}
 body.quick .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
@@ -857,19 +860,26 @@ var busy = false;
 $('fix').addEventListener('click', function(){
   if (busy || view) return;
   var all = Object.keys(E).every(function(k){ return OFF[k]; });
-  function step(g){ g.items.forEach(function(k){ if (all) delete OFF[k]; else OFF[k] = 1; }); save(); apply(); mark(); }
-  if (RM){ GROUPS.forEach(step); return; }
+  function finish(){ OFF = {}; if (!all) Object.keys(E).forEach(function(k){ OFF[k] = 1; }); save(); apply(); mark(); }
+  if (RM){ finish(); return; }
   busy = true; clear(); view = 'layers';
+  var n = 0;
+  GROUPS.forEach(function(g, gi){ g.items.forEach(function(k, j){ PL[k].style.setProperty('--d', (gi * 130 + j * 22) + 'ms'); n++; }); });
   B.classList.add('instant', 'quick', 'open', 'opening'); B.classList.remove('closing', 'zoomin');
-  if (all) B.classList.add('peel');
+  if (all) B.classList.add('peel', 'down');
   OFF0 = Object.keys(OFF).sort().join(); size(); mark(); shot(1); setScene(full(), true);
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ B.classList.add('split'); size(); fade(0, 300, 40); }); });
-  later(function(){ B.classList.remove('instant'); B.classList.add('peel'); }, 650);
-  GROUPS.forEach(function(g, i){ later(function(){ step(g); }, 700 + i * 130); });
+  /* 広がりきる少し前から、層が抜ける（戻すときは降りる） */
   later(function(){
-    snap.dataset.y = -1;   /* 戻るときは整ったあとのページを写し直す */
-    close(function(){ B.classList.remove('quick', 'peel', 'opening'); busy = false; });
-  }, 700 + GROUPS.length * 130 + 380);
+    B.classList.remove('instant', 'opening'); B.classList.add('peel');
+    each(function(k){ PL[k].classList.toggle('gone', !all); });
+  }, 620);
+  var end = 620 + 3 * 130 + 6 * 22 + 760;
+  /* 止まっているあいだに、ページを替えて写し直す（動いている途中に重い処理を入れない） */
+  later(function(){ finish(); requestAnimationFrame(function(){ shot(0); }); }, end);
+  later(function(){
+    close(function(){ B.classList.remove('quick', 'peel', 'down'); each(function(k){ PL[k].style.removeProperty('--d'); }); busy = false; });
+  }, end + 140);
 });
 })();
 </script>
