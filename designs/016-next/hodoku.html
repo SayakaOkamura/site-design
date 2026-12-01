@@ -59,7 +59,7 @@ body:not(.off-shadow) :is(.svc li,.btn,dl){box-shadow:10px 10px 0 #3a2a4a}
 body:not(.off-frame) section{border:7px double #e85aa8; margin:12px}
 /* 文字 */
 body:not(.off-slant) #top .in{transform:rotate(-6deg)}
-body:not(.off-wordart) h1 span.t{color:#fff; -webkit-text-stroke:8px #1d1526; paint-order:stroke fill}
+body:not(.off-wordart) h1 span.t{background:linear-gradient(#c79bff,#7a3fc0 50%,#2f5fd6); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:2px #1d1526}
 body:not(.off-popfont) :is(body,h1,h2,h3){font-family:var(--pop); font-weight:400}
 body:not(.off-red) .em{font-weight:900; color:#e0204f; background:linear-gradient(transparent 50%,#f3c4ec 50%)}
 body:not(.off-center) main{text-align:center}
@@ -468,7 +468,7 @@ var E = {
   shadow:{ src:'h1', demo:'<div class="demo"><i style="padding:4px 16px; background:#fff; box-shadow:6px 6px 0 #1d1526">箱</i></div>', n:'濃い影', d:'箱とボタンに、濃い影を付ける', w:'浮き上がって見せたい' },
   frame:{ src:'philosophy', demo:'<div class="demo" style="border:6px double #e85aa8"></div>', n:'二重の枠', d:'節を、二重線で囲む', w:'どこまでが一つの話か、分かってほしい' },
   slant:{ src:'hero', demo:'<div class="demo"><i style="transform:rotate(-7deg); font-weight:900">見出し</i></div>', n:'斜めの見出し', d:'一番大きい見出しを、傾ける', w:'勢いを出したい' },
-  wordart:{ src:'h1', demo:'<div class="demo"><i style="color:#fff; -webkit-text-stroke:4px #1d1526; paint-order:stroke fill; font-size:20px; font-weight:900">ALTER</i></div>', n:'ワードアート', d:'見出しを、白抜きに太い縁取りの文字にする', w:'見出しを、特別なものにしたい' },
+  wordart:{ src:'h1', demo:'<div class="demo"><i style="background:linear-gradient(#c79bff,#7a3fc0 50%,#2f5fd6); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:1px #1d1526; font-size:20px; font-weight:900">ALTER</i></div>', n:'ワードアート', d:'見出しを、縁取りとグラデーションの文字にする', w:'見出しを、特別なものにしたい' },
   popfont:{ src:'phil', demo:'<div class="demo"><i style="' + P + '">ポップな書体</i></div>', n:'ポップな書体', d:'全部の文字を、丸くて太い書体にする', w:'親しみやすくしたい' },
   red:{ src:'phil', demo:'<div class="demo"><i style="font-weight:700; color:#e0204f; background:linear-gradient(transparent 50%,#f3c4ec 50%)">ここ大事</i></div>', n:'赤い蛍光ペン', d:'大事な言葉を、赤い太字と蛍光ペンにする', w:'ここだけは、読んでほしい' },
   center:{ src:'phil', demo:'<div class="demo" style="flex-direction:column; gap:4px"><i style="width:60%; height:5px; background:#bbb"></i><i style="width:35%; height:5px; background:#bbb"></i><i style="width:50%; height:5px; background:#bbb"></i></div>', n:'全部まんなか', d:'全部の行を、真ん中にそろえる', w:'整って見せたい' },
@@ -503,7 +503,7 @@ var LE = {
   rainbow:{ n:'虹色の帯', d:'見出しの下に、虹色の帯を敷く', w:'見出しを、とにかく目立たせたい', pl:'<i style="left:6%; top:20%; width:88%; height:38%; border-radius:calc(var(--u)*4px); background:linear-gradient(90deg,#9fd0ff,#9be08a,#ffe066,#ff9a6a); transform:rotate(-6deg)"></i>' },
   colors:{ n:'色分けした見出し', d:'見出しごとに、色を変える', w:'全部大事なので、全部目立たせたい', pl:tx('left:11%; top:74%; font-size:calc(var(--u)*1.9px); font-weight:700; color:#e0204f', '人間中心の次世代業務システム開発') + tx('left:59%; top:74%; font-size:calc(var(--u)*1.9px); font-weight:700; color:#1f5fe0', 'AI による意思決定支援') },
   slant:{ n:'斜めの見出し', d:'一番大きい見出しを、傾ける', w:'勢いを出したい', pl:'<i style="left:12%; top:22%; width:76%; height:34%; border:2px dashed #e0204f; transform:rotate(-6deg)"></i>' },
-  wordart:{ n:'ワードアート', d:'見出しを、白抜きに太い縁取りの文字にする', w:'見出しを、特別なものにしたい', pl:tx('left:12%; top:28%; width:78%; font-size:calc(var(--u)*4.6px); font-weight:900; line-height:1.4; text-align:center; color:#fff; -webkit-text-stroke:calc(var(--u)*.8px) #1d1526; paint-order:stroke fill; transform:rotate(-6deg)', H1) },
+  wordart:{ n:'ワードアート', d:'見出しを、縁取りとグラデーションの文字にする', w:'見出しを、特別なものにしたい', pl:tx('left:12%; top:28%; width:78%; font-size:calc(var(--u)*4.6px); font-weight:900; line-height:1.4; text-align:center; background:linear-gradient(#c79bff,#7a3fc0 50%,#2f5fd6); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:1.5px #1d1526; transform:rotate(-6deg)', H1) },
   popfont:{ n:'ポップな書体', d:'全部の文字を、丸くて太い書体にする', w:'親しみやすくしたい', pl:tx(POP + 'left:4%; top:9%; font-size:calc(var(--u)*2px); color:#2a1840', 'あいうえお ABC 123') },
   red:{ n:'赤い蛍光ペン', d:'大事な言葉を、赤い太字と蛍光ペンにする', w:'ここだけは、読んでほしい', pl:tx('left:39%; top:58%; font-size:calc(var(--u)*1.7px); font-weight:700; color:#e0204f; background:linear-gradient(transparent 50%,#f3c4ec 50%)', '業務設計からエンジニアリング') },
   center:{ n:'全部まんなか', d:'全部の行を、真ん中にそろえる', w:'整って見せたい', pl:'<i style="left:50%; top:4%; bottom:4%; border-left:1px dashed #0050d8"></i>' },
