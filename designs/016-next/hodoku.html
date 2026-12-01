@@ -145,7 +145,7 @@ body.instant #stack{transition:none}
 .snap *{transition:none!important; animation-delay:-60s!important}   /* 出てくる動きは、写しでは繰り返さない（終わった形で） */
 .pl.gone{opacity:0}
 /* 勝手に整う：剥がれた層は、浮き上がって消える。そのあいだボタンは隠す */
-body.auto.split .pl.gone{opacity:0; transform:translateZ(calc(var(--i) * var(--gap) + 160px)); transition:transform .6s cubic-bezier(.4,0,.6,1), opacity .5s}
+body.auto.split .pl.gone{opacity:0; transform:translateZ(calc(var(--i) * var(--gap) + 160px)); transition:transform .9s cubic-bezier(.4,0,.6,1), opacity .8s}
 body.auto #tog{opacity:0; pointer-events:none}
 body.split .pl.gone{opacity:.12}
 body.split .pl.gone>:not(.sh){visibility:hidden}
@@ -761,7 +761,7 @@ function open(auto){
    見る人は何もしなくても答えに着く。自分で選び直すのは「整理する」から。覚えはしない（次に来たときはまたダサいところから） */
 function autoTidy(){
   B.classList.add('auto'); open(true);
-  var keys = Object.keys(PL).reverse(), step = 70;
+  var keys = Object.keys(PL).reverse(), step = 150;
   later(function(){
     keys.forEach(function(k, i){ later(function(){ OFF[k] = 1; apply(); mark(); }, i * step); });
     later(function(){
@@ -769,8 +769,8 @@ function autoTidy(){
         B.classList.remove('auto'); PEELED = false;
         tog.animate([{ transform:'none' }, { transform:'scale(1.14)', boxShadow:'0 0 0 10px rgba(101,64,135,.25), 0 8px 24px rgba(0,0,0,.25)' }, { transform:'none' }], { duration:520, iterations:2, easing:'ease-in-out' });
       });
-    }, keys.length * step + 700);
-  }, 1100);
+    }, keys.length * step + 1000);
+  }, 1600);
 }
 function toCards(){
   clear(); view = 'cards';
@@ -878,7 +878,7 @@ apply();
     a.onfinish = function(){
       OFF.burst = 1; PEELED = true; apply(); mark(); a.cancel();
       /* 一枚剥がれたのを合図に、残りも勝手にほどけていく */
-      setTimeout(function(){ if (!view && scrollY <= innerHeight * .5) autoTidy(); }, 500);
+      setTimeout(function(){ if (!view && scrollY <= innerHeight * .5) autoTidy(); }, 900);
     };
   }, 1300);
 })();
