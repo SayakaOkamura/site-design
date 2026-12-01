@@ -547,8 +547,7 @@ function size(){
 /* 場面の上下の真ん中を、画面の上下の真ん中へ（広い画面だけ。狭い画面は下へ続く並び） */
 function midY(){
   var sc = stack.querySelector('.scene');
-  /* 計算上の真ん中より少し下（上の層は細い飾りばかりで軽く、下の板が重いので、真ん中だと上がって見えた） */
-  return innerWidth > 820 ? Math.round(VH() / 2 - (sc.offsetTop + sc.offsetHeight / 2) + VH() * .07) : 0;
+  return innerWidth > 820 ? Math.round(VH() / 2 - (sc.offsetTop + sc.offsetHeight / 2)) : 0;
 }
 /* 斜めにした束を画面に映したときの上端と下端を計算して、その真ん中が場面の真ん中に来るずらし量を返す */
 function centerY(w, h, gap){
