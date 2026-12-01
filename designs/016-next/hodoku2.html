@@ -6,43 +6,66 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Mochiy+Pop+One&display=swap">
 <style>
-:root{ --ink:#1a1a1a; --sub:#555; --bg:#fff; --ac:#654087; --ac2:#9b6fd0; --pale:#e9e2f1; --line:#e5e5e5; --board:#ecebef; --pop:"Mochiy Pop One",sans-serif; }
+:root{ --ink:#161616; --sub:#5a5a5a; --bg:#fff; --ac:#654087; --ac2:#9b6fd0; --pale:#e9e2f1; --line:#e8e8e8; --board:#ecebef; --pop:"Mochiy Pop One",sans-serif; }
 *{box-sizing:border-box; margin:0; padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg); color:var(--ink); font-family:"Zen Kaku Gothic New",sans-serif; font-size:16px; line-height:1.95; letter-spacing:.02em; overflow-x:hidden}
 a{color:inherit}
 
-/* ===== 普通のサイト（装飾を全部消すとこれだけ残る） ===== */
-header{position:fixed; inset:0 0 auto; z-index:20; display:flex; align-items:center; justify-content:space-between; padding:14px clamp(16px,4vw,48px); background:rgba(255,255,255,.92); backdrop-filter:blur(8px); box-shadow:0 1px 0 var(--line)}
-.logo{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:500; line-height:1.1}
-.logo i{width:28px; height:28px; border-radius:50%; border:5px solid var(--ac); box-shadow:inset 0 0 0 2px var(--pale)}
-.logo small{display:block; font-size:10px; color:var(--sub); text-align:right}
-nav ul{display:flex; gap:clamp(14px,2.6vw,36px); list-style:none; font-size:14px; letter-spacing:.08em}
-nav a{text-decoration:none}
+/* ===== 下地：センスのいいサイト（装飾を全部消すとこれが出てくる） =====
+   白地に黒、紫は会社の色として要所だけ。左に見出し・右に本文の二段組み、大きな余白、最後は濃い色の帯で締める */
+header{position:fixed; inset:0 0 auto; z-index:20; display:flex; align-items:center; justify-content:space-between; height:72px; padding:0 clamp(20px,4vw,56px); background:rgba(255,255,255,.88); backdrop-filter:blur(10px); box-shadow:0 1px 0 var(--line)}
+.logo{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:500; line-height:1.1; letter-spacing:.02em}
+.logo i{width:26px; height:26px; border-radius:50%; border:5px solid var(--ac)}
+.logo small{display:block; font-size:10px; color:var(--sub); text-align:right; letter-spacing:.08em}
+nav ul{display:flex; gap:clamp(18px,3vw,44px); list-style:none; font-size:13px; letter-spacing:.12em}
+nav a{text-decoration:none; padding:6px 0; background:linear-gradient(currentColor,currentColor) 0 100% / 0 1px no-repeat; transition:background-size .3s}
+nav a:hover{background-size:100% 1px}
 @media (max-width:640px){ nav{display:none} }
-section{position:relative; padding:clamp(88px,12vw,128px) clamp(20px,6vw,96px)}
-.in{max-width:960px; margin:0 auto; position:relative; z-index:1}
-.in>p:not(.kick),.in>div>p{max-width:36em}
-h1{position:relative; z-index:1; font-size:clamp(30px,5.2vw,60px); font-weight:900; line-height:1.4; letter-spacing:.01em; margin-bottom:28px}
-h2{position:relative; font-size:clamp(24px,3.2vw,34px); font-weight:900; line-height:1.5; margin-bottom:40px}
+section{position:relative; padding:clamp(96px,13vw,160px) clamp(20px,6vw,96px)}
+.in{max-width:1120px; margin:0 auto; position:relative; z-index:1}
+.sec-body>p,.lead{max-width:34em}
+h1{position:relative; z-index:1; font-size:clamp(34px,5.6vw,74px); font-weight:900; line-height:1.28; letter-spacing:-.005em; margin-bottom:32px}
+h2{position:relative; font-size:clamp(22px,2.1vw,27px); font-weight:900; line-height:1.6; margin-bottom:24px}
 h3{font-size:18px; font-weight:700; line-height:1.6; margin-bottom:12px}
-.kick{font-size:13px; font-weight:700; letter-spacing:.22em; color:var(--ac); margin-bottom:14px}
-#top{min-height:92vh; display:flex; align-items:center; overflow:hidden}
-#top p{color:var(--sub); font-size:clamp(16px,1.5vw,19px)}
-.btn.hero-cta{display:table; margin-top:40px}
-#philosophy h3{font-size:clamp(20px,2.6vw,26px); font-weight:900; margin-bottom:24px}
-#philosophy .in>p{font-size:17px; line-height:2.1}
-.svc{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:24px; list-style:none}
-.svc li{background:#fff; border-radius:14px; padding:32px; border:1px solid var(--line)}
-.svc li p{font-size:15px; line-height:1.95; color:var(--sub)}
-dl{display:grid; grid-template-columns:9em 1fr; gap:4px 24px; padding:20px 0; border-bottom:1px solid var(--line); font-size:15px}
+.kick{font-size:12px; font-weight:700; letter-spacing:.26em; color:var(--ac); margin-bottom:18px}
+/* 最初の画面：大きな見出しを左に、会社のロゴの輪を大きく薄く右に */
+#top{min-height:100vh; display:flex; align-items:center; overflow:hidden; padding-top:120px}
+#top .in{width:100%}
+.eyebrow{font-size:12px; letter-spacing:.3em; text-transform:uppercase; color:var(--sub); margin-bottom:32px}
+.lead{color:var(--sub); font-size:clamp(16px,1.4vw,19px); line-height:1.9}
+.ring{position:absolute; right:-10vw; top:52%; width:min(56vw,720px); aspect-ratio:1; border-radius:50%; border:clamp(28px,4.4vw,64px) solid var(--ac); opacity:.07; transform:translateY(-50%); pointer-events:none}
+.btn.hero-cta{display:table; margin-top:48px}
+/* 節：左に英字の小見出しと見出し、右に本文の二段組み */
+@media (min-width:900px){
+  .in.rv{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); column-gap:clamp(40px,6vw,96px); align-items:start}
+  .in.rv::before{grid-column:1 / -1}
+  .sec-head{position:sticky; top:120px}
+}
+.sec-head h2{font-size:clamp(20px,1.8vw,24px)}
+#philosophy h3{font-size:clamp(22px,2.3vw,30px); font-weight:900; line-height:1.6; margin-bottom:32px}
+#philosophy .sec-body>p{font-size:17px; line-height:2.15}
+.svc{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; list-style:none}
+.svc li{background:#fff; border-radius:12px; padding:32px 30px 34px; border:1px solid var(--line)}
+.svc li h3{font-size:17px}
+.svc li p{font-size:14.5px; line-height:1.95; color:var(--sub)}
+dl{display:grid; grid-template-columns:9em 1fr; gap:4px 24px; padding:22px 0; border-bottom:1px solid var(--line); font-size:15px}
 dl:first-of-type{border-top:1px solid var(--line)}
-dt{color:var(--sub)}
+dt{color:var(--sub); font-size:13px; letter-spacing:.08em; padding-top:2px}
 @media (max-width:560px){ dl{grid-template-columns:1fr} }
-#contact{text-align:center}
-#contact .in>p{margin:0 auto}
-.btn{display:inline-block; margin-top:36px; padding:18px 44px; border-radius:40px; background:var(--ac); color:#fff; text-decoration:none; font-weight:700}
-footer{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:32px clamp(20px,6vw,96px); font-size:13px; color:var(--sub); border-top:1px solid var(--line)}
+/* 最後：濃い色の帯で締める */
+#contact{text-align:center; background:var(--ink); color:#fff}
+#contact .in.rv{display:block}
+#contact .kick{color:#b9a3d6}
+#contact h2{color:#fff}
+#contact p{color:#c9c9c9; max-width:none}
+#contact .btn{background:#fff; color:var(--ink)}
+#contact h2{font-size:clamp(24px,2.6vw,32px)}
+#contact h2::after{margin-left:auto; margin-right:auto}
+#contact .em{color:#fff; background:linear-gradient(transparent 62%,rgba(185,163,214,.35) 62%)}
+.btn{display:inline-block; margin-top:40px; padding:18px 48px; border-radius:40px; background:var(--ac); color:#fff; text-decoration:none; font-weight:700; letter-spacing:.08em; transition:transform .2s, background .2s}
+.btn:hover{transform:translateY(-2px)}
+footer{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:28px clamp(20px,6vw,96px); font-size:12px; color:#9a9a9a; background:var(--ink); border-top:1px solid #333}
 .rv{opacity:1}
 
 /* ===== 装飾（それぞれ body.off-〇〇 で消える） =====
@@ -53,7 +76,7 @@ footer{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; pa
 /* 色 */
 body:not(.off-dull),body:not(.off-dull) .pagebg{background:#ebe7ef}
 body:not(.off-dull) header{background:rgba(235,231,239,.94)}
-body:not(.off-gray) :is(#top p,.svc li p,dd,#philosophy .in>p,#contact p){color:#9b9aa2}
+body:not(.off-gray) :is(#top p,.svc li p,dd,#philosophy .sec-body>p){color:#9b9aa2}
 body:not(.off-hues) h2{color:#4a3a6a}
 body:not(.off-hues) #philosophy h3{color:#3d5a99}
 body:not(.off-hues) .svc li:nth-child(1) h3{color:#5a3a87} body:not(.off-hues) .svc li:nth-child(2) h3{color:#6a4c9c}
@@ -71,7 +94,7 @@ body:not(.off-flat) h2{font-size:21px}
 body:not(.off-flat) #philosophy h3{font-size:18px}
 body:not(.off-wide) main{letter-spacing:.16em}
 body:not(.off-center) main{text-align:center}
-body:not(.off-center) :is(.in>p:not(.kick),.in>div>p){margin-left:auto; margin-right:auto}
+body:not(.off-center) :is(.sec-body>p,.lead){margin-left:auto; margin-right:auto}
 body:not(.off-center) h2::after,body:not(.off-center) .hero-cta{margin-left:auto; margin-right:auto}
 body:not(.off-bigen) .in[data-en]::before{content:attr(data-en); display:block; font-size:clamp(44px,8vw,104px); font-weight:900; letter-spacing:.02em; line-height:1; color:rgba(101,64,135,.12); margin-bottom:-.4em}
 body:not(.off-mark) .em{font-weight:700; background:linear-gradient(transparent 62%,#ece3f8 62%)}
@@ -100,7 +123,7 @@ body:not(.off-pulse) .btn{animation:pl 1.8s ease-in-out infinite}
 @keyframes pl{50%{transform:scale(1.06)}}
 body:not(.off-spinlogo) .logo i{animation:sl 12s linear infinite; border-color:var(--ac) var(--ac) var(--ac2) var(--ac2)}
 @keyframes sl{to{transform:rotate(360deg)}}
-body:not(.off-type) #top .in>p:first-of-type{display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; vertical-align:bottom; border-right:2px solid currentColor; animation:type 2.6s steps(31) .6s forwards, caret 1.1s ease-in-out infinite}
+body:not(.off-type) #top .lead{display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; vertical-align:bottom; border-right:2px solid currentColor; animation:type 2.6s steps(31) .6s forwards, caret 1.1s ease-in-out infinite}
 @keyframes type{to{max-width:32em}}
 @keyframes caret{50%{border-right-color:transparent}}
 body:not(.off-wipe) .rv.on dl{animation:wipe .7s cubic-bezier(.4,0,.2,1) both}
@@ -354,77 +377,59 @@ body.both.cardview.shown .mini-t{opacity:1}
 
 <main>
   <section id="top">
-    <div class="burst" id="burst">2025年6月<br>設立！</div>
-    <div class="clip" style="left:4%; bottom:10%">🧑‍💼</div>
-    <div class="clip" style="right:8%; bottom:14%">💻</div>
+    <i class="ring" aria-hidden="true"></i>
     <div class="in" id="hero">
-      <div style="position:relative">
-        <span class="oval" id="oval"></span>
-        <h1 id="h1"><span class="t">AI × ローコードで、<br>「上流工程中心のシステム開発」に革新を</span></h1>
-      </div>
-      <p>コンサルティングによる<span class="em">業務設計からエンジニアリング</span>までを行います</p>
-      <p class="kome" id="kome">※ AI × ローコードで、「上流工程中心のシステム開発」に革新を</p>
+      <p class="eyebrow">Alter Design Consulting</p>
+      <h1 id="h1"><span class="t">AI × ローコードで、<br>「上流工程中心のシステム開発」に革新を</span></h1>
+      <p class="lead">コンサルティングによる<span class="em">業務設計からエンジニアリング</span>までを行います</p>
       <a class="btn hero-cta" href="#contact">お問い合わせ</a>
     </div>
   </section>
 
-  <div class="arw" id="arw"></div>
-
   <section id="philosophy">
-    <div class="clip" style="right:6%; top:8%">🎈</div>
     <div class="in rv" id="phil" data-en="PHILOSOPHY">
-      <p class="kick">PHILOSOPHY</p>
-      <h2>アルターデザインコンサルティングの企業理念</h2>
-      <div><span class="bal" id="bal">ここがポイント！</span></div>
-      <h3>経営の力で「遊ぶように働く世界」をデザインする</h3>
-      <p><b class="em">「遊ぶように働く」</b>とは、楽をすることではなく、<b class="em">人が夢中になり自発的に創造する状態で働く</b>こと<br>
-      子供が遊びに没頭するように、大人も「やらされる」でなく「やりたい」仕事に向き合うこと<br>
-      このような働き方が自然に生まれる組織を、経営の意思と創造の力で意図的に構想し設計していく<br>
-      それが「経営の力で遊ぶように働く世界をデザインする」という当社の企業理念の本質です</p>
-      <p class="kome">※「遊ぶように働く」とは、楽をすることではありません</p>
+      <div class="sec-head"><p class="kick">PHILOSOPHY</p><h2>アルターデザインコンサルティングの<br>企業理念</h2></div>
+      <div class="sec-body">
+        <h3>経営の力で「遊ぶように働く世界」を<br>デザインする</h3>
+        <p><b class="em">「遊ぶように働く」</b>とは、楽をすることではなく、<b class="em">人が夢中になり自発的に創造する状態で働く</b>こと<br>
+        子供が遊びに没頭するように、大人も「やらされる」でなく「やりたい」仕事に向き合うこと<br>
+        このような働き方が自然に生まれる組織を、経営の意思と創造の力で意図的に構想し設計していく<br>
+        それが「経営の力で遊ぶように働く世界をデザインする」という当社の企業理念の本質です</p>
+      </div>
     </div>
   </section>
-
-  <div class="arw"></div>
 
   <section id="services">
     <div class="in rv" data-en="SERVICE">
-      <p class="kick">SERVICE</p>
-      <h2 id="svch">私たちが提供するサービス</h2>
+      <div class="sec-head"><p class="kick">SERVICE</p><h2 id="svch">私たちが提供する<br>サービス</h2></div>
+      <div class="sec-body">
+        <div class="photo" id="shake">🤝<small>※ 画像はイメージです</small></div>
+        <ul class="svc" id="svc">
+          <li><h3>人間中心の次世代業務システム開発</h3><p>業務を効率化するだけでなく、<span class="em">「使う人」を中心に据えて</span>再設計された業務システムを提供<br>ノーコードやローコードなど最新の技術を活用し、直感的で創造性を刺激するワークフローを構築します</p></li>
+          <li><h3>AI による意思決定支援と事業変革支援</h3><p>経営判断や業務プロセスの高度化を目的に、企業の持つデータ資産を活用した AI 導入を支援<br>未来予測や需要分析など、<span class="em">戦略的な意思決定を加速</span>させるための環境を整備します</p></li>
+          <li><h3>自律型・共創型の組織設計支援</h3><p>テクノロジーによる分業・協業の再定義を通じて、フラットかつ柔軟な組織体制を実現<br><span class="em">個人の自律とチームの共創を両立</span>させる、新しい働き方のプラットフォームを提案します</p></li>
+          <li><h3>地域格差の解消を目指したデジタル支援</h3><p>都市部に偏在するデジタル機会を全国へと広げるため、地方企業・自治体に対するノーコードツールやクラウド AI の導入支援、DX 人材の育成など、<span class="em">地域に根差したデジタル変革</span>を推進します</p></li>
+        </ul>
+      </div>
     </div>
-    <div class="dots" id="dots"><div>★人間中心の次世代業務システム開発　★AI による意思決定支援と事業変革支援　★自律型・共創型の組織設計支援　★地域格差の解消を目指したデジタル支援</div></div>
-    <div class="photo" id="shake">🤝<small>※ 画像はイメージです</small></div>
-    <ul class="svc in rv" id="svc">
-      <li><h3>人間中心の次世代業務システム開発</h3><p>業務を効率化するだけでなく、<span class="em">「使う人」を中心に据えて</span>再設計された業務システムを提供<br>ノーコードやローコードなど最新の技術を活用し、直感的で創造性を刺激するワークフローを構築します</p></li>
-      <li><h3>AI による意思決定支援と事業変革支援</h3><p>経営判断や業務プロセスの高度化を目的に、企業の持つデータ資産を活用した AI 導入を支援<br>未来予測や需要分析など、<span class="em">戦略的な意思決定を加速</span>させるための環境を整備します</p></li>
-      <li><h3>自律型・共創型の組織設計支援</h3><p>テクノロジーによる分業・協業の再定義を通じて、フラットかつ柔軟な組織体制を実現<br><span class="em">個人の自律とチームの共創を両立</span>させる、新しい働き方のプラットフォームを提案します</p></li>
-      <li><h3>地域格差の解消を目指したデジタル支援</h3><p>都市部に偏在するデジタル機会を全国へと広げるため、地方企業・自治体に対するノーコードツールやクラウド AI の導入支援、DX 人材の育成など、<span class="em">地域に根差したデジタル変革</span>を推進します</p></li>
-    </ul>
-    <p class="kome in">※ サービスは上記の四つです</p>
   </section>
-
-  <div class="arw"></div>
 
   <section id="company">
-    <div class="clip" style="left:3%; top:12%">🏢</div>
     <div class="in rv" data-en="COMPANY">
-      <p class="kick">COMPANY</p>
-      <h2>会社概要</h2>
-      <dl id="dl1"><dt>会社名</dt><dd>株式会社アルターデザインコンサルティング</dd></dl>
-      <dl><dt>代表者</dt><dd>藤田 靖広</dd></dl>
-      <dl><dt>所在地</dt><dd>本社<br>東京都港区西新橋3-23-5 ANYZ304（御成門郵船ビル）</dd></dl>
-      <dl><dt>事業内容</dt><dd>AI技術を活用した組織最適化に関するコンサルティング事業<br>AIとローコードを組み合わせた次世代型のシステム開発事業</dd></dl>
-      <dl><dt>資本金</dt><dd>60百万円</dd></dl>
-      <dl><dt>設立年月日</dt><dd>2025年6月</dd></dl>
-      <dl><dt>株主</dt><dd>株式会社ＢｌｕｅＭｅｍｅ<br>株式会社ハイ・アベイラビリティ・システムズ<br>株式会社サーバーワークス・キャピタル<br>リックソフト株式会社</dd></dl>
-      <p class="kome">※ 資本金は 60百万円です</p>
+      <div class="sec-head"><p class="kick">COMPANY</p><h2>会社概要</h2></div>
+      <div class="sec-body">
+        <dl id="dl1"><dt>会社名</dt><dd>株式会社アルターデザインコンサルティング</dd></dl>
+        <dl><dt>代表者</dt><dd>藤田 靖広</dd></dl>
+        <dl><dt>所在地</dt><dd>本社<br>東京都港区西新橋3-23-5 ANYZ304（御成門郵船ビル）</dd></dl>
+        <dl><dt>事業内容</dt><dd>AI技術を活用した組織最適化に関するコンサルティング事業<br>AIとローコードを組み合わせた次世代型のシステム開発事業</dd></dl>
+        <dl><dt>資本金</dt><dd>60百万円</dd></dl>
+        <dl><dt>設立年月日</dt><dd>2025年6月</dd></dl>
+        <dl><dt>株主</dt><dd>株式会社ＢｌｕｅＭｅｍｅ<br>株式会社ハイ・アベイラビリティ・システムズ<br>株式会社サーバーワークス・キャピタル<br>リックソフト株式会社</dd></dl>
+      </div>
     </div>
   </section>
 
-  <div class="arw"></div>
-
   <section id="contact">
-    <div class="clip" style="right:10%; top:18%">📞</div>
     <div class="in rv" data-en="CONTACT">
       <p class="kick">CONTACT</p>
       <h2>お問い合わせ</h2>
