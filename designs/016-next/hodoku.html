@@ -130,8 +130,8 @@ body.open:not(.split) .pl{transition:transform .55s cubic-bezier(.05,.85,.3,1), 
 /* もどすときは、層の図は消えて、いまの画面の写しだけが寄ってくる（引きの絵も元の画面のまま） */
 body.closing .pl{opacity:0!important}
 /* もどすの動き：正面に戻る・前に出る、どちらもなめらかに始まってなめらかに止まる（終わりがのろのろ続くと、拍が長く見えた） */
-body.closing .scene,body.closing .stage{transition:transform .5s cubic-bezier(.45,0,.2,1)}
-body.closing.zoomin .scene{transition:transform .5s cubic-bezier(.3,0,.2,1)}
+body.closing .scene,body.closing .stage{transition:transform .7s cubic-bezier(.45,0,.2,1)}
+body.closing.zoomin .scene{transition:transform .7s cubic-bezier(.3,0,.2,1)}
 /* 層が広がる：傾いてから、下の層から順に少しずつ離れていく。左右に分かれると、もう一段広がる */
 /* 開くときだけ。戻るときは一斉に（ずらすと束が縦に伸びて見えた）。
    広がりは引く動きより遅らせて始める（同じ速さだと、画面の上で一度開いてから縮んで見えた） */
@@ -738,8 +738,8 @@ function close(cb){
         if (snap){ snap.remove(); snap = null; } setScene('', true);
         requestAnimationFrame(function(){ B.classList.remove('instant'); });
         if (cb) cb();
-      }, 520);
-    }, 480);
+      }, 720);
+    }, 680);
   }
   if (view === 'cards') toLayers(false, fin); else fin();
 }
