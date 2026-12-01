@@ -6,10 +6,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Mochiy+Pop+One&display=swap">
 <style>
-:root{ --ink:#1d1526; --sub:#6d6478; --bg:#f6f4f8; --ac:#654087; --ac2:#9b6fd0; --pale:#e9e2f1; --line:#ddd5e6; --board:#ecebef; --pop:"Mochiy Pop One",sans-serif; }
+:root{ --ink:#1d1526; --sub:#544a5f; --bg:#f6f4f8; --ac:#654087; --ac2:#9b6fd0; --pale:#e9e2f1; --line:#ddd5e6; --board:#ecebef; --pop:"Mochiy Pop One",sans-serif; }
 *{box-sizing:border-box; margin:0; padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg); color:var(--ink); font-family:"Zen Kaku Gothic New",sans-serif; line-height:1.9; overflow-x:hidden}
+body{background:var(--bg); color:var(--ink); font-family:"Zen Kaku Gothic New",sans-serif; font-size:16px; line-height:1.95; letter-spacing:.02em; overflow-x:hidden}
 a{color:inherit}
 
 /* ===== 普通のサイト（装飾を全部消すとこれだけ残る） ===== */
@@ -17,27 +17,32 @@ header{position:fixed; inset:0 0 auto; z-index:20; display:flex; align-items:cen
 .logo{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:500; line-height:1.1}
 .logo i{width:28px; height:28px; border-radius:50%; border:5px solid var(--ac); box-shadow:inset 0 0 0 2px var(--pale)}
 .logo small{display:block; font-size:10px; color:var(--sub); text-align:right}
-nav ul{display:flex; gap:clamp(12px,2.4vw,32px); list-style:none; font-size:13px; letter-spacing:.08em}
+nav ul{display:flex; gap:clamp(14px,2.6vw,36px); list-style:none; font-size:14px; letter-spacing:.08em}
 nav a{text-decoration:none}
 @media (max-width:640px){ nav{display:none} }
-section{position:relative; padding:clamp(80px,14vh,140px) clamp(16px,6vw,96px)}
-.in{max-width:880px; margin:0 auto; position:relative; z-index:1}
-h1{position:relative; z-index:1; font-size:clamp(28px,5vw,56px); font-weight:900; line-height:1.45; margin-bottom:24px}
-h2{position:relative; font-size:clamp(22px,3vw,30px); font-weight:900; margin-bottom:24px}
-h3{font-size:17px; font-weight:700; margin-bottom:8px}
-.kick{font-size:12px; letter-spacing:.2em; color:var(--ac); margin-bottom:12px}
-#top{min-height:100vh; display:flex; align-items:center; overflow:hidden}
-#top p{color:var(--sub)}
-#philosophy h3{font-size:clamp(18px,2.4vw,24px); font-weight:900; margin-bottom:20px}
-.svc{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); gap:20px; list-style:none}
-.svc li{background:#fff; border-radius:14px; padding:26px; box-shadow:0 1px 2px rgba(40,20,60,.06),0 10px 30px rgba(40,20,60,.06)}
-.svc li p{font-size:14px; color:var(--sub)}
-dl{display:grid; grid-template-columns:8em 1fr; gap:4px 24px; padding:16px 0; border-bottom:1px solid var(--line); font-size:14px}
+section{position:relative; padding:clamp(88px,12vw,128px) clamp(20px,6vw,96px)}
+.in{max-width:960px; margin:0 auto; position:relative; z-index:1}
+.in>p:not(.kick),.in>div>p{max-width:36em}
+h1{position:relative; z-index:1; font-size:clamp(30px,5.2vw,60px); font-weight:900; line-height:1.4; letter-spacing:.01em; margin-bottom:28px}
+h2{position:relative; font-size:clamp(24px,3.2vw,34px); font-weight:900; line-height:1.5; margin-bottom:40px}
+h3{font-size:18px; font-weight:700; line-height:1.6; margin-bottom:12px}
+.kick{font-size:13px; font-weight:700; letter-spacing:.22em; color:var(--ac); margin-bottom:14px}
+#top{min-height:92vh; display:flex; align-items:center; overflow:hidden}
+#top p{color:var(--sub); font-size:clamp(16px,1.5vw,19px)}
+.hero-cta{margin-top:40px}
+#philosophy h3{font-size:clamp(20px,2.6vw,26px); font-weight:900; margin-bottom:24px}
+#philosophy .in>p{font-size:17px; line-height:2.1}
+.svc{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:24px; list-style:none}
+.svc li{background:#fff; border-radius:14px; padding:32px; box-shadow:0 1px 2px rgba(40,20,60,.06),0 10px 30px rgba(40,20,60,.06)}
+.svc li p{font-size:15px; line-height:1.95; color:var(--sub)}
+dl{display:grid; grid-template-columns:9em 1fr; gap:4px 24px; padding:20px 0; border-bottom:1px solid var(--line); font-size:15px}
+dl:first-of-type{border-top:1px solid var(--line)}
 dt{color:var(--sub)}
 @media (max-width:560px){ dl{grid-template-columns:1fr} }
 #contact{text-align:center}
-.btn{display:inline-block; margin-top:28px; padding:16px 40px; border-radius:40px; background:var(--ac); color:#fff; text-decoration:none; font-weight:700}
-footer{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:28px clamp(16px,4vw,48px); font-size:12px; color:var(--sub); border-top:1px solid var(--line)}
+#contact .in>p{margin:0 auto}
+.btn{display:inline-block; margin-top:36px; padding:18px 44px; border-radius:40px; background:var(--ac); color:#fff; text-decoration:none; font-weight:700}
+footer{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:32px clamp(20px,6vw,96px); font-size:13px; color:var(--sub); border-top:1px solid var(--line)}
 .rv{opacity:1}
 
 /* ===== 装飾（それぞれ body.off-〇〇 で消える） ===== */
@@ -367,6 +372,7 @@ body.both.cardview.shown .mini-t{opacity:1}
       </div>
       <p>コンサルティングによる<span class="em">業務設計からエンジニアリング</span>までを行います</p>
       <p class="kome" id="kome">※ AI × ローコードで、「上流工程中心のシステム開発」に革新を</p>
+      <a class="btn hero-cta" href="#contact">お問い合わせ</a>
     </div>
   </section>
 
