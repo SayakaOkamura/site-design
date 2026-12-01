@@ -274,6 +274,9 @@ body.split .pl.gone .sh{border-color:rgba(101,64,135,.35)}
 .bd{margin-bottom:96px}
 body.open #tog::before{content:"← "; font-weight:400}
 body.open #tog:hover{background:#3a3342}
+/* 左下・右下のボタンは白。紫の地でも、整った地でも、細い縁で浮かせる */
+#tog,#fix{background:#fff; color:var(--ink); box-shadow:0 0 0 1px rgba(31,27,36,.1), 0 6px 20px rgba(31,27,36,.18)}
+#tog:hover,#fix:hover,body.open #tog:hover{background:#f1eef4}
 /* 群ごとの色：見出しの印、カードの上の細い帯、乗ったときの縁 */
 .gh{display:flex; align-items:center; gap:2px}
 .g0{--g:#b5577e} .g1{--g:#3f6fb0} .g2{--g:#c08a2e} .g3{--g:#3d8c78}
