@@ -154,7 +154,7 @@ body.instant #stack{transition:none}
 #fix::after{content:attr(aria-label); position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%); padding:5px 10px; border-radius:6px; background:var(--ink); color:#fff; font:500 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.06em; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s}
 #fix:hover::after,#fix:focus-visible::after{opacity:1}
 body.open #fix{opacity:0; pointer-events:none}
-/* 押したときの切り替え：カードの束のように。倒れる → 上から一枚ずつ横へ滑って開く → ダサい層が種類ごとに上へ抜ける（戻すときは降りてくる）→ 滑り戻って一枚に重なる → 正面に寄る。
+/* 押したときの切り替え：カードの束のように。倒れる → 上から一枚ずつ持ち上がって開く → ダサい層が種類ごとに上へ抜ける（戻すときは降りてくる）→ 落ちて一枚に重なる → 正面に寄る。
    次の動きは前の動きの終わり際から重ねて始め、速さの付け方は全部同じ曲線にそろえる。ページの見た目は、層が止まっているあいだに一度だけ替える */
 body.quick{--qe:cubic-bezier(.4,.1,.2,1)}
 body.quick #tog{opacity:0; pointer-events:none}
@@ -173,20 +173,13 @@ body.quick:not(.closing) .scene{transition:transform .6s var(--qe)}
 body.quick:not(.closing) .stage{transition:transform .8s var(--qe)}
 /* 倒れるあいだは重なったまま */
 body.quick.split:not(.spread) .pl{transform:translateZ(calc(var(--i) * .4px))}
-/* 開く：オーバーハンドシャッフルのように、上のカードから順に、束から横へ抜き出して、自分の段へ落として収める。
-   重ねる：逆に滑り戻る。ずらしても束の真ん中は動かない（横のずれは translate、高さは transform に分けて動かす） */
-body.quick.split .pl{transition:transform .6s var(--qe) calc((4 - var(--k, 0)) * 70ms), translate .6s var(--qe) calc((4 - var(--k, 0)) * 70ms), opacity .3s}
-body.quick.spread .pl.qg,body.quick.spread .pl.base{translate:calc((var(--k, 0) - 2) * var(--u) * 4.5px) 0; transform:translateZ(calc(var(--i) * var(--gap)))}
-body.quick.spread .pl.qg{animation:overhand .75s var(--qe) calc((4 - var(--k, 0)) * 70ms) backwards}
-@keyframes overhand{
-  0%{translate:0 0; transform:translateZ(calc(var(--i) * .4px))}
-  45%{translate:calc(var(--u) * 26px) 0; transform:translateZ(calc(var(--i) * .4px + 28 * var(--gap) * .15))}
-  100%{translate:calc((var(--k, 0) - 2) * var(--u) * 4.5px) 0; transform:translateZ(calc(var(--i) * var(--gap)))}
-}
+/* 開く：上のカードから順に、一枚ずつ持ち上がって離れる。重ねる：落ちて重なる */
+body.quick.split .pl{transition:transform .6s var(--qe) calc((4 - var(--k, 0)) * 70ms), opacity .3s}
+body.quick.spread .pl.qg{transform:translateZ(calc(var(--i) * var(--gap)))}
 /* 抜ける・降りる */
-body.quick.peel .pl{transition:transform .7s var(--qe) var(--d, 0ms), translate .6s var(--qe), opacity .45s cubic-bezier(.4,0,.6,1) calc(var(--d, 0ms) + 120ms)}
-body.quick.peel.down .pl{transition:transform .7s var(--qe) var(--d, 0ms), translate .6s var(--qe), opacity .3s ease var(--d, 0ms)}
-body.quick .pl.qg.gone{opacity:0; translate:calc((var(--k, 0) - 2) * var(--u) * 4.5px) 0; transform:translateZ(calc(var(--i) * var(--gap) + 260px))}
+body.quick.peel .pl{transition:transform .7s var(--qe) var(--d, 0ms), opacity .45s cubic-bezier(.4,0,.6,1) calc(var(--d, 0ms) + 120ms)}
+body.quick.peel.down .pl{transition:transform .7s var(--qe) var(--d, 0ms), opacity .3s ease var(--d, 0ms)}
+body.quick .pl.qg.gone{opacity:0; transform:translateZ(calc(var(--i) * var(--gap) + 260px))}
 body.quick .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
@@ -904,11 +897,9 @@ $('fix').addEventListener('click', function(){
   var t = 830;
   later(function(){ B.classList.remove('instant', 'opening'); B.classList.add('spread'); }, t);
   /* 抜ける（戻すときは降りる）。開ききる少し前から */
-  t += 3 * 70 + 750;
+  t += 620;
   later(function(){
     B.classList.add('peel'); if (all) B.classList.add('down'); QG.forEach(function(p){ p.classList.toggle('gone', !all); });
-    /* 整えるときは、残る下の一枚が、カードが抜けていくあいだに真ん中へ滑り戻る */
-    if (!all) later(function(){ B.classList.remove('spread'); }, 240);
   }, t);
   /* 重ねる（戻すときだけ）。降りきる少し前から */
   if (all){ t += 360 + 520; later(function(){ B.classList.remove('peel', 'down', 'spread'); }, t); t += 240 + 600; }
