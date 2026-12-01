@@ -187,11 +187,10 @@ body.quick.closing .pl:not(.away){opacity:1!important}
 body.quick .pl.gone>:not(.sh),body.quick.split .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
-/* ダサいページをスクロールしているあいだ、左下のきらきらが光って気づかせる */
-#fix.nudge{animation:nudge 1.4s ease-in-out infinite}
-#fix.nudge .spark{animation:twinkle 1.4s ease-in-out infinite}
-@keyframes nudge{0%,100%{box-shadow:0 0 0 1px rgba(31,27,36,.1), 0 6px 20px rgba(31,27,36,.18), 0 0 0 0 rgba(255,214,90,0)} 50%{box-shadow:0 0 0 1px rgba(31,27,36,.1), 0 6px 20px rgba(31,27,36,.18), 0 0 0 9px rgba(255,214,90,.45), 0 0 34px 10px rgba(255,236,160,.75)}}
-@keyframes twinkle{50%{transform:scale(1.18) rotate(18deg)}}
+/* ダサいページをスクロールしているあいだ、左下のきらきらのボタンの内側が光る（動きはなし。ふわっと点いて、ふわっと消える） */
+#fix::before{content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 50% 50%,#fffbe0 0%,#ffe680 62%,#ffd23f 100%); box-shadow:inset 0 0 12px rgba(255,170,0,.55); opacity:0; transition:opacity .35s; pointer-events:none}
+#fix svg{position:relative}
+#fix.nudge::before{opacity:1}
 body.split .pl.gone{opacity:.12}
 body.split .pl.gone>:not(.sh){visibility:hidden}
 .pl.base{background:#f6f4f8; border:1px solid transparent; transition:transform .8s cubic-bezier(.3,.7,.2,1), border-color .2s}
