@@ -721,8 +721,9 @@ function close(cb){
     B.classList.remove('split', 'layers', 'both');
     function done(){ tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false'); }
     if (RM){ done(); setScene('', true); B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; if (cb) cb(); return; }
-    /* 画面いっぱいへ戻りながら、写しが重なっていく。戻りきったら、そのまま本物のページに替わる */
-    if (!snap || snap.dataset.y != scrollY) shot(0); setScene(full()); fade(1, 380, 420);
+    /* 寄るほうも、いまの画面のまま：寄り始めてすぐ写しが重なり、大きくなる間はずっと本物の画面。戻りきったら本物のページに替わる */
+    if (!snap || snap.dataset.y != scrollY) shot(0); setScene(full());
+    requestAnimationFrame(function(){ fade(1, 260, 0); });
     later(function(){
       done(); B.classList.add('instant'); B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null;
       if (snap){ snap.remove(); snap = null; } setScene('', true);
