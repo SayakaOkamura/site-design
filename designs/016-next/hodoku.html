@@ -154,7 +154,7 @@ body.instant #stack{transition:none}
 #fix::after{content:attr(aria-label); position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%); padding:5px 10px; border-radius:6px; background:var(--ink); color:#fff; font:500 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.06em; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s}
 #fix:hover::after,#fix:focus-visible::after{opacity:1}
 body.open #fix{opacity:0; pointer-events:none}
-/* 押したときの切り替え：カードの束のように。倒れる → 真ん中から上下へ開く → ダサい層が種類ごとにその場で薄れて消える（戻すときは現れる）→ 束が閉じながら正面を向き、そのまま画面いっぱいまで一続きで寄る。
+/* 押したときの切り替え：カードの束のように。倒れる → 真ん中から上下へ開く → ダサい層を種類ごとに抜いて脇へ置く（戻すときは脇から戻る）→ 束が閉じながら正面を向き、そのまま画面いっぱいまで一続きで寄る。
    次の動きは前の動きの終わり際から重ねて始め、速さの付け方は全部同じ曲線にそろえる。ページの見た目は、層が止まっているあいだに一度だけ替える */
 body.quick{--qe:cubic-bezier(.4,.1,.2,1)}
 body.quick #tog{opacity:0; pointer-events:none}
@@ -177,12 +177,13 @@ body.quick.split:not(.spread) .pl{transform:translateZ(calc(14 * var(--gap) + va
 body.quick.split .pl{transition:transform .7s var(--qe), opacity .3s}
 body.quick.spread .pl.qg,body.quick.spread .pl.base{transform:translateZ(calc(var(--i) * var(--gap)))}
 /* 抜ける・降りる */
-/* 消える：その高さのまま、少し縮みながら透けて消える（戻すときは逆に現れる） */
-body.quick.peel .pl{transition:transform .55s var(--qe) var(--d, 0ms), opacity .45s ease var(--d, 0ms)}
-body.quick .pl.qg.gone{opacity:0; transform:translateZ(calc(var(--i) * var(--gap))) scale(.9)}
-/* 正面へ：動き出しと同時に写しへ替わり、正面を向きながら、そのまま画面いっぱいまで一続きで寄る */
+/* 外す：ダサい層は消さずに、束から抜いて奥の脇へ滑らせ、そこに重ねて置いておく（戻すときは、脇から自分の段へ戻る） */
+body.quick.peel .pl{transition:transform .75s var(--qe) var(--d, 0ms)}
+body.quick .pl.qg.gone{opacity:1; transform:translate(calc((var(--k, 0) - 2.5) * 2%), calc(-106% - var(--k, 0) * 2%)) translateZ(calc(var(--k, 0) * 3px))}
+/* 正面へ：重ねた束のまま閉じて、正面を向きながら、そのまま画面いっぱいまで一続きで寄る。脇に置いたカードは画面の外へ流れていく。寄りきる直前に写しへ替わる */
 body.quick.closing .scene,body.quick.closing .stage,body.quick.closing .pl{transition:transform .95s var(--qe)}
-body.quick .pl.gone>:not(.sh){visibility:visible}
+body.quick.closing .pl{opacity:1!important}
+body.quick .pl.gone>:not(.sh),body.quick.split .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
 body.split .pl.gone{opacity:.12}
@@ -900,17 +901,17 @@ $('fix').addEventListener('click', function(){
   /* 開く（倒れきる少し前から） */
   var t = 830;
   later(function(){ B.classList.remove('instant', 'opening'); B.classList.add('spread'); }, t);
-  /* 消える（戻すときは現れる）。開ききる少し前から */
+  /* 外して脇へ置く（戻すときは脇から戻る）。開ききる少し前から */
   t += 500;
   later(function(){ B.classList.add('peel'); QG.forEach(function(p){ p.classList.toggle('gone', !all); }); }, t);
-  t += 3 * 120 + 560;
+  t += 3 * 120 + 760;
   /* 止まっているあいだに、ページを替えて写し直す（動いている途中に重い処理を入れない） */
   later(function(){ finish(); requestAnimationFrame(function(){ shot(0); }); }, t);
-  /* 正面へ一続きで寄る。動き出しと同時に写しへ替わり、最後に本物のページへ */
+  /* 正面へ一続きで寄る。寄りきる直前に写しへ替わり、最後に本物のページへ */
   later(function(){
     var whole = full();
     B.classList.add('closing'); B.classList.remove('split', 'spread', 'peel');
-    setScene(whole); fade(1, 220, 0);
+    setScene(whole); fade(1, 150, 800);
     /* 寄りきってから本物のページへ（遅れて始まっても、寄りきるのを待つ） */
     var ended = false;
     function end(){
