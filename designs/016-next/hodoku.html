@@ -42,7 +42,8 @@ footer{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; pa
 
 /* ===== 装飾（それぞれ body.off-〇〇 で消える） ===== */
 /* 色 */
-body:not(.off-purple){background:#a678de}
+body:not(.off-purple),body:not(.off-purple) .pagebg{background:#a678de}
+.pagebg{background:var(--bg)}   /* 写し（縮図・もどすときの画面）の地も、本物と同じ印で変わる */
 body:not(.off-purple) header{background:#8e5cc9}
 body:not(.off-purple) :is(#top p,.svc li p,dt,.logo small,footer){color:#2a1840}
 body:not(.off-rainbow) h2{display:inline-block; padding:.35em 1.6em; border-radius:50%; background:linear-gradient(90deg,#a6d4ff,#7cd36b,#ffd23f,#ff5a1f)}
@@ -685,9 +686,9 @@ function VH(){ return document.documentElement.clientHeight; }
 function shot(op){
   if (snap) snap.remove();
   var cs = getComputedStyle(B), s = document.createElement('div'), inner = document.createElement('div');
-  s.className = 'snap';
+  s.className = 'snap pagebg';
   s.style.cssText = 'width:' + VW() + 'px; height:' + VH() + 'px; margin:' + (-VH() / 2) + 'px 0 0 ' + (-VW() / 2) + 'px; transform:translateZ(16px) scale(' + (stage.offsetWidth / VW() * (2200 - 16) / 2200) + '); opacity:' + op +
-    '; background:' + cs.background + '; color:' + cs.color + '; font-family:' + cs.fontFamily + '; font-size:' + cs.fontSize + '; line-height:' + (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 'normal') + '; text-align:' + cs.textAlign + '; letter-spacing:' + cs.letterSpacing;
+    '; color:' + cs.color + '; font-family:' + cs.fontFamily + '; font-size:' + cs.fontSize + '; line-height:' + (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 'normal') + '; text-align:' + cs.textAlign + '; letter-spacing:' + cs.letterSpacing;
   inner.style.cssText = 'position:absolute; left:0; top:' + (-scrollY) + 'px; width:100%';
   clonePage(inner);
   s.dataset.y = scrollY; s.appendChild(inner); stage.appendChild(s); snap = s;
@@ -714,8 +715,8 @@ function makeMini(){
   var cs = getComputedStyle(B), pad = Math.min(40, Math.max(16, innerWidth * .03)), w = innerWidth * .30 - pad * 2, k = w / VW(), h = VH() * k;
   miniT = document.createElement('p'); miniT.className = 'mini-t'; miniT.textContent = 'いまのページ';
   miniT.style.cssText = 'left:' + pad + 'px; top:' + (pad + 4) + 'px';
-  mini = document.createElement('div'); mini.className = 'mini'; mini.setAttribute('aria-hidden', 'true');
-  mini.style.cssText = 'left:' + pad + 'px; top:' + (pad + 26) + 'px; width:' + w + 'px; height:' + h + 'px; background:' + cs.background;
+  mini = document.createElement('div'); mini.className = 'mini pagebg'; mini.setAttribute('aria-hidden', 'true');
+  mini.style.cssText = 'left:' + pad + 'px; top:' + (pad + 26) + 'px; width:' + w + 'px; height:' + h + 'px';
   var box = document.createElement('div'), inner = document.createElement('div');
   box.style.cssText = 'width:' + VW() + 'px; height:' + VH() + 'px; transform:scale(' + k + '); color:' + cs.color + '; font-family:' + cs.fontFamily + '; font-size:' + cs.fontSize + '; line-height:' + (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 'normal') + '; text-align:' + cs.textAlign;
   inner.style.cssText = 'position:absolute; left:0; top:' + (-scrollY) + 'px; width:100%';
