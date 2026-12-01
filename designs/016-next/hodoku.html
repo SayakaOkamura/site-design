@@ -125,9 +125,17 @@ body.open #stack{opacity:1; visibility:visible; transition:opacity .45s}
 body.split .stage{transform:translateY(-6%) rotateX(56deg) rotateZ(-32deg) translateZ(-160px)}
 .pl{position:absolute; inset:0; transform:translateZ(calc(var(--i) * .4px)); transition:transform .8s cubic-bezier(.3,.7,.2,1), opacity .4s; overflow:hidden; pointer-events:none}
 body.split .pl{transform:translateZ(calc(var(--i) * var(--gap)))}
+/* 重なるときは、寄る動きより先に縮める（同じ速さだと、画面の上で一度開いてから縮んで見えた） */
+body.open:not(.split) .pl{transition:transform .55s cubic-bezier(.05,.85,.3,1), opacity .4s, border-color .2s}
 /* 層が広がる：傾いてから、下の層から順に少しずつ離れていく。左右に分かれると、もう一段広がる */
-body.opening.split .pl{transition-delay:calc(var(--i) * 3ms)}   /* 開くときだけ。戻るときは一斉に（ずらすと束が縦に伸びて見えた） */
+/* 開くときだけ。戻るときは一斉に（ずらすと束が縦に伸びて見えた）。
+   広がりは引く動きより遅らせて始める（同じ速さだと、画面の上で一度開いてから縮んで見えた） */
+body.opening.split .pl{transition:transform .9s cubic-bezier(.6,0,.3,1) calc(var(--i) * 3ms), opacity .4s}
 body.split .pl.hl{transform:translateZ(calc(var(--i) * var(--gap) + 40px))}
+/* 引き始めは、いま見ている画面そのもの（写し）。傾くあいだに層へ溶ける */
+.snap{position:absolute; left:50%; top:50%; transform-origin:50% 50%; overflow:hidden; pointer-events:none; -webkit-font-smoothing:auto}
+body.instant #stack{transition:none}
+.snap *{transition:none!important; animation-delay:-60s!important}   /* 出てくる動きは、写しでは繰り返さない（終わった形で） */
 .pl.gone{opacity:0}
 body.split .pl.gone{opacity:.12}
 body.split .pl.gone>:not(.sh){visibility:hidden}
@@ -514,7 +522,7 @@ function size(){
     /* 広がるのは一回だけ：傾いたときに、左右に分かれたあとの間隔まで一度に広げる（広い画面） */
     var wide = innerWidth > 820, f = wide ? 1.8 : 1;
     /* 板の縦横比は、いま開いている画面と同じ（引いたとき、そのままの画面が縮んだように見える） */
-    var ar = innerHeight / innerWidth;
+    var ar = VH() / VW();
     var w = Math.min(r.width * .66, (r.height || 360) * (wide ? .43 : .57) / ar, 780), h = w * ar;
     stage.style.width = w + 'px'; stage.style.height = h + 'px';
     stage.style.setProperty('--u', w / 100); stage.style.setProperty('--gap', Math.max(10, w / 46) * f + 'px');
@@ -620,8 +628,37 @@ function full(){
   /* 板がちょうど画面に重なる大きさと位置（場面の真ん中と画面の真ん中のずれも足す） */
   var t = scene.style.transform; scene.style.transition = 'none'; scene.style.transform = '';
   var r = scene.getBoundingClientRect(); scene.style.transform = t; void scene.offsetWidth; scene.style.transition = '';
-  var k = Math.max(innerWidth / stage.offsetWidth, innerHeight / stage.offsetHeight);
-  return 'translate(' + (innerWidth / 2 - (r.left + r.width / 2)) + 'px,' + (innerHeight / 2 - (r.top + r.height / 2)) + 'px) scale(' + k + ')';
+  var k = Math.max(VW() / stage.offsetWidth, VH() / stage.offsetHeight);
+  return 'translate(' + (VW() / 2 - (r.left + r.width / 2)) + 'px,' + (VH() / 2 - (r.top + r.height / 2)) + 'px) scale(' + k + ')';
+}
+/* いまの画面の写し：ページを複製して、板と同じ大きさに縮めて一番上に置く */
+var snap = null;
+/* 見えている広さ（スクロールバーを除く） */
+function VW(){ return document.documentElement.clientWidth; }
+function VH(){ return document.documentElement.clientHeight; }
+function shot(op){
+  if (snap) snap.remove();
+  var cs = getComputedStyle(B), s = document.createElement('div'), inner = document.createElement('div');
+  s.className = 'snap';
+  s.style.cssText = 'width:' + VW() + 'px; height:' + VH() + 'px; margin:' + (-VH() / 2) + 'px 0 0 ' + (-VW() / 2) + 'px; transform:translateZ(16px) scale(' + (stage.offsetWidth / VW() * (2200 - 16) / 2200) + '); opacity:' + op +
+    '; background:' + cs.background + '; color:' + cs.color + '; font-family:' + cs.fontFamily + '; font-size:' + cs.fontSize + '; line-height:' + (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 'normal') + '; text-align:' + cs.textAlign + '; letter-spacing:' + cs.letterSpacing;
+  inner.style.cssText = 'position:absolute; left:0; top:' + (-scrollY) + 'px; width:100%';
+  Array.prototype.forEach.call(B.children, function(el){
+    if (el === stack || el === board || el === tog || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+    var c = el.cloneNode(true); inner.appendChild(c);
+    /* 流れている・回っているものは、本物と同じところから */
+    var rs = el.querySelectorAll('*'), cs2 = c.querySelectorAll('*');
+    Array.prototype.forEach.call(rs, function(r, i){
+      var an = r.getAnimations ? r.getAnimations().filter(function(x){ return x.animationName; }) : [];
+      if (an.length && cs2[i]) cs2[i].style.setProperty('animation-delay', an.map(function(x){ return -((x.currentTime || 0) - x.effect.getTiming().delay) + 'ms'; }).join(','), 'important');
+    });
+  });
+  s.dataset.y = scrollY; s.appendChild(inner); stage.appendChild(s); snap = s;
+}
+function fade(op, ms, delay){
+  if (!snap) return;
+  void snap.offsetWidth;
+  snap.style.transition = 'opacity ' + ms + 'ms ease ' + (delay || 0) + 'ms'; snap.style.opacity = op;
 }
 function setScene(t, instant){
   if (instant){ scene.style.transition = 'none'; scene.style.transform = t; void scene.offsetWidth; scene.style.transition = ''; }
@@ -629,13 +666,16 @@ function setScene(t, instant){
 }
 function open(){
   clear(); view = 'layers';
+  if (!RM) B.classList.add('instant');
   B.classList.add('open', 'opening'); stack.setAttribute('aria-hidden', 'false'); tog.textContent = 'もどす'; tog.setAttribute('aria-pressed', 'true');
   size(); mark();
-  if (!RM) setScene(full(), true);
-  /* 画面いっぱいの板から、引く・傾く・広がる・左へ寄るを一つの動きで */
+  if (!RM){ shot(1); setScene(full(), true); }
+  /* いまの画面がそのまま、引く・傾く・広がる・左へ寄るを一つの動きで。傾くあいだに写しが溶けて層が見える */
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
     B.classList.add('split'); B.classList.toggle('both', innerWidth > 820); size();
+    fade(0, 420, 60);
   }); });
+  later(function(){ B.classList.remove('instant'); }, 700);   /* 写しは消さずに透明で残す（もどすときに使う） */
   later(function(){ toCards(); }, 1000);
 }
 function toCards(){
@@ -678,10 +718,17 @@ function toLayers(stay, cb){
 function close(cb){
   clear(); B.classList.remove('opening');
   function fin(){
-    B.classList.remove('split', 'layers', 'both'); tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false');
-    if (!RM) setScene(full()); else setScene('', true);
-    later(function(){ B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; }, 520);
-    later(function(){ setScene('', true); if (cb) cb(); }, 1000);
+    B.classList.remove('split', 'layers', 'both');
+    function done(){ tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false'); }
+    if (RM){ done(); setScene('', true); B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; if (cb) cb(); return; }
+    /* 画面いっぱいへ戻りながら、写しが重なっていく。戻りきったら、そのまま本物のページに替わる */
+    if (!snap || snap.dataset.y != scrollY) shot(0); setScene(full()); fade(1, 380, 420);
+    later(function(){
+      done(); B.classList.add('instant'); B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null;
+      if (snap){ snap.remove(); snap = null; } setScene('', true);
+      requestAnimationFrame(function(){ B.classList.remove('instant'); });
+      if (cb) cb();
+    }, 920);
   }
   if (view === 'cards') toLayers(false, fin); else fin();
 }
