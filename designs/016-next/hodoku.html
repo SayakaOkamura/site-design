@@ -162,12 +162,13 @@ body.quick #tog{opacity:0; pointer-events:none}
 body.quick .pl:not(.base):not(.qg){display:none}
 body.quick .pl.qg{display:block; will-change:transform, opacity}
 body.quick .pl.qg *{animation:none!important}
-/* 割れるとき：下の層から順に少し遅れて離れ、途中で一枚ずつ違う向きにずれて回り、止まるときに束に揃う */
-body.quick.scat.split .pl.qg,body.quick.scat.split .pl.base{animation:scatter .7s cubic-bezier(.5,0,.3,1) calc(var(--k, 0) * 50ms) backwards}
-@keyframes scatter{
-  0%{transform:translateZ(calc(var(--i) * .4px))}
-  55%{transform:translate(var(--sx, 0px), var(--sy2, 0px)) rotateZ(var(--sr, 0deg)) translateZ(calc(var(--i) * var(--gap) * .75))}
-  100%{transform:translateZ(calc(var(--i) * var(--gap)))}
+/* 割れるとき：トランプを扇に開くように、角を軸に一枚ずつ少しずつ遅れて回って開き、閉じながら束に揃う */
+body.quick.scat .pl.qg,body.quick.scat .pl.base{transform-origin:0 100%}
+body.quick.scat.split .pl.qg,body.quick.scat.split .pl.base{animation:fan .7s calc(var(--k, 0) * 40ms) backwards}
+@keyframes fan{
+  0%{transform:rotateZ(0deg) translateZ(calc(var(--i) * .4px)); animation-timing-function:cubic-bezier(.3,0,.2,1)}
+  45%{transform:rotateZ(calc(var(--k, 0) * -9deg)) translateZ(calc(var(--i) * var(--gap) * .55)); animation-timing-function:cubic-bezier(.5,0,.2,1)}
+  100%{transform:rotateZ(0deg) translateZ(calc(var(--i) * var(--gap)))}
 }
 body.quick>:not(#stack),body.quick>:not(#stack) *{animation-play-state:paused!important}
 body.quick:not(.closing) .scene,body.quick:not(.closing) .stage{transition:transform .8s cubic-bezier(.65,0,.25,1)}
@@ -881,11 +882,7 @@ $('fix').addEventListener('click', function(){
   if (RM){ finish(); return; }
   busy = true; clear(); view = 'layers';
   QG.forEach(function(p){ p.classList.toggle('gone', all); });
-  /* ずれる向きと回る角度は押すたびに少し変える */
-  [stage.querySelector('.pl.base')].concat(QG).forEach(function(p, k){
-    var a = (k % 2 ? 1 : -1) * (18 + Math.random() * 22), b = (Math.random() - .5) * 50, r = (k % 2 ? -1 : 1) * (2 + Math.random() * 4) * (k ? 1 : .4);
-    p.style.setProperty('--k', k); p.style.setProperty('--sx', a + 'px'); p.style.setProperty('--sy2', b + 'px'); p.style.setProperty('--sr', r + 'deg');
-  });
+  [stage.querySelector('.pl.base')].concat(QG).forEach(function(p, k){ p.style.setProperty('--k', k); });
   B.classList.add('instant', 'quick', 'scat', 'open', 'opening'); B.classList.remove('closing', 'zoomin');
   if (all) B.classList.add('peel', 'down');
   OFF0 = Object.keys(OFF).sort().join(); size(); mark(); shot(1); setScene(full(), true);
@@ -895,8 +892,8 @@ $('fix').addEventListener('click', function(){
   later(function(){
     B.classList.remove('instant', 'opening'); B.classList.add('peel');
     QG.forEach(function(p){ p.classList.toggle('gone', !all); });
-  }, 900);
-  var end = 900 + 3 * 150 + 820;
+  }, 1000);
+  var end = 1000 + 3 * 150 + 820;
   /* 止まっているあいだに、ページを替えて写し直す（動いている途中に重い処理を入れない） */
   later(function(){ finish(); requestAnimationFrame(function(){ shot(0); }); }, end);
   later(function(){
