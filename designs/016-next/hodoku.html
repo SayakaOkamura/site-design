@@ -144,9 +144,9 @@ body.split .pl.hl{transform:translateZ(calc(var(--i) * var(--gap) + 40px))}
 body.instant #stack{transition:none}
 .snap *{transition:none!important; animation-delay:-60s!important}   /* 出てくる動きは、写しでは繰り返さない（終わった形で） */
 .pl.gone{opacity:0}
-/* 勝手に整う：剥がれた層は、浮き上がって消える。そのあいだボタンは隠す */
-body.auto.split .pl.gone{opacity:0; transform:translateZ(calc(var(--i) * var(--gap) + 160px)); transition:transform .9s cubic-bezier(.4,0,.6,1), opacity .8s}
-body.auto #tog{opacity:0; pointer-events:none}
+/* 勝手に整う：画面は動かさず、その場で飾りが剥がれる。色や書体のような飾りは、ふっと元に戻る */
+body.melt :is(header,main,footer),body.melt :is(header,main,footer) *{transition:color .8s, background-color .8s, border-color .8s, box-shadow .8s, filter .8s, transform .8s, border-radius .8s, padding .8s, margin .8s}
+body.melt{transition:background-color .8s}
 body.split .pl.gone{opacity:.12}
 body.split .pl.gone>:not(.sh){visibility:hidden}
 .pl.base{background:#f6f4f8; border:1px solid transparent; transition:transform .8s cubic-bezier(.3,.7,.2,1), border-color .2s}
@@ -551,12 +551,6 @@ function size(){
     var gap = Math.max(10, w / 46) * f;
     stage.style.setProperty('--u', w / 100); stage.style.setProperty('--gap', gap + 'px');
     stage.style.setProperty('--sy', centerY(w, h, gap) + 'px');
-    /* 勝手に整うときは、束全体が画面に収まる大きさに縮めて、画面の真ん中へ */
-    if (B.classList.contains('auto')){
-      var ka = Math.min(1, VH() * .8 / (h * 2.9), VW() * .7 / (w * 1.3));
-      sc.style.transform = 'translateY(' + Math.round(VH() / 2 - (sc.offsetTop + sc.offsetHeight / 2)) + 'px) scale(' + ka + ')';
-      return;
-    }
     sc.style.transform = midY() ? 'translateY(' + midY() + 'px)' : '';
     return;
   }
@@ -742,7 +736,7 @@ function setScene(t, instant){
   if (instant){ scene.style.transition = 'none'; scene.style.transform = t; void scene.offsetWidth; scene.style.transition = ''; }
   else scene.style.transform = t;
 }
-function open(auto){
+function open(){
   clear(); view = 'layers';
   if (!RM) B.classList.add('instant');
   B.classList.remove('closing', 'zoomin'); B.classList.add('open', 'opening'); stack.setAttribute('aria-hidden', 'false'); tog.textContent = 'もどす'; tog.setAttribute('aria-pressed', 'true');
@@ -751,26 +745,43 @@ function open(auto){
   if (!RM){ shot(1); setScene(full(), true); }
   /* いまの画面がそのまま、引く・傾く・広がる・左へ寄るを一つの動きで。傾くあいだに写しが溶けて層が見える */
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
-    B.classList.add('split'); B.classList.toggle('both', !auto && innerWidth > 820); size();
+    B.classList.add('split'); B.classList.toggle('both', innerWidth > 820); size();
     fade(0, 420, 60);
   }); });
   later(function(){ B.classList.remove('instant'); }, 700);   /* 写しは消さずに透明で残す（もどすときに使う） */
-  if (!auto) later(function(){ toCards(); }, 1000);
+  stopAuto();
+  later(function(){ toCards(); }, 1000);
 }
-/* 勝手に整う：ダサいページから引いて層に分かれ、上の層から一枚ずつ剥がれて、整ったページに戻る。
-   見る人は何もしなくても答えに着く。自分で選び直すのは「整理する」から。覚えはしない（次に来たときはまたダサいところから） */
+/* 勝手に整う：画面は持っていかずに、本物のページの上で飾りが一つずつ剥がれ落ちる。そのあいだも読めるし、スクロールもできる。
+   形のある飾り（絵・矢印・吹き出しなど）は落ちて消え、色や書体のような飾りはその場でふっと戻る。
+   見る人は何もしなくても整ったページに着く。斜めの層とカードは「整理する」を押した人だけ。覚えはしない */
+var AUTO = [], FALL = { clipart:'.clip', arrows:'.arw', balloon:'.bal', marquee:'.dots', handshake:'.photo', kome:'.kome', rainbow:'.oval', bullets:null };
+function stopAuto(){ AUTO.forEach(clearTimeout); AUTO = []; B.classList.remove('melt'); }
 function autoTidy(){
-  B.classList.add('auto'); open(true);
-  var keys = Object.keys(PL).reverse(), step = 150;
-  later(function(){
-    keys.forEach(function(k, i){ later(function(){ OFF[k] = 1; apply(); mark(); }, i * step); });
-    later(function(){
-      close(function(){
-        B.classList.remove('auto'); PEELED = false;
-        tog.animate([{ transform:'none' }, { transform:'scale(1.14)', boxShadow:'0 0 0 10px rgba(101,64,135,.25), 0 8px 24px rgba(0,0,0,.25)' }, { transform:'none' }], { duration:520, iterations:2, easing:'ease-in-out' });
+  var order = ['clipart', 'balloon', 'handshake', 'arrows', 'marquee', 'kome', 'rainbow'].concat(Object.keys(PL).filter(function(k){ return !FALL.hasOwnProperty(k) || FALL[k] === null; }).reverse());
+  order = order.filter(function(k){ return !OFF[k]; });
+  B.classList.add('melt');
+  order.forEach(function(k, n){
+    AUTO.push(setTimeout(function(){
+      var sel = FALL[k], els = sel ? Array.prototype.filter.call(document.querySelectorAll('main ' + sel + ', header ' + sel), function(el){ var r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < VH(); }) : [];
+      function off(){ OFF[k] = 1; apply(); mark(); }
+      if (!els.length){ off(); return; }
+      var left = els.length;
+      els.forEach(function(el, m){
+        var t = getComputedStyle(el).transform; t = t === 'none' ? '' : t + ' ';
+        var a = el.animate([
+          { transform:t || 'none', opacity:1 },
+          { transform:t + 'translate(-4px,-10px) rotate(-6deg)', opacity:1, offset:.25 },
+          { transform:t + 'translate(' + (m % 2 ? 30 : -30) + 'px,' + (VH() * .6) + 'px) rotate(' + (m % 2 ? 40 : -40) + 'deg)', opacity:0 }
+        ], { duration:1000, delay:m * 80, easing:'cubic-bezier(.5,0,.75,.4)', fill:'forwards' });
+        a.onfinish = function(){ if (--left === 0){ off(); els.forEach(function(e){ e.getAnimations().forEach(function(x){ if (x.effect && x.effect.getTiming().duration === 1000) x.cancel(); }); }); } };
       });
-    }, keys.length * step + 1000);
-  }, 1600);
+    }, n * 320));
+  });
+  AUTO.push(setTimeout(function(){
+    B.classList.remove('melt'); PEELED = false;
+    tog.animate([{ transform:'none' }, { transform:'scale(1.14)', boxShadow:'0 0 0 10px rgba(101,64,135,.25), 0 8px 24px rgba(0,0,0,.25)' }, { transform:'none' }], { duration:520, iterations:2, easing:'ease-in-out' });
+  }, order.length * 320 + 1200));
 }
 function toCards(){
   clear(); view = 'cards';
@@ -878,7 +889,7 @@ apply();
     a.onfinish = function(){
       OFF.burst = 1; PEELED = true; apply(); mark(); a.cancel();
       /* 一枚剥がれたのを合図に、残りも勝手にほどけていく */
-      setTimeout(function(){ if (!view && scrollY <= innerHeight * .5) autoTidy(); }, 900);
+      setTimeout(function(){ if (!view) autoTidy(); }, 700);
     };
   }, 1300);
 })();
