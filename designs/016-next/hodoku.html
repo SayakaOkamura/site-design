@@ -154,7 +154,7 @@ body.instant #stack{transition:none}
 #fix::after{content:attr(aria-label); position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%); padding:5px 10px; border-radius:6px; background:var(--ink); color:#fff; font:500 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.06em; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s}
 #fix:hover::after,#fix:focus-visible::after{opacity:1}
 body.open #fix{opacity:0; pointer-events:none}
-/* 押したときの切り替え：カードの束のように。倒れる → 上から一枚ずつ持ち上がって開く → ダサい層が種類ごとに上へ抜ける（戻すときは降りてくる）→ 落ちて一枚に重なる → 正面に寄る。
+/* 押したときの切り替え：カードの束のように。倒れる → 真ん中から上下へ開く → ダサい層が種類ごとに上へ抜ける（戻すときは降りてくる）→ 上下から真ん中へ閉じて一枚に重なる → 正面に寄る。
    次の動きは前の動きの終わり際から重ねて始め、速さの付け方は全部同じ曲線にそろえる。ページの見た目は、層が止まっているあいだに一度だけ替える */
 body.quick{--qe:cubic-bezier(.4,.1,.2,1)}
 body.quick #tog{opacity:0; pointer-events:none}
@@ -171,11 +171,11 @@ body.quick .pl.qg [style*="repeating-linear-gradient"]{background:#d3cdd8!import
 body.quick:not(.split) .pl{visibility:hidden}
 body.quick:not(.closing) .scene{transition:transform .6s var(--qe)}
 body.quick:not(.closing) .stage{transition:transform .8s var(--qe)}
-/* 倒れるあいだは重なったまま */
-body.quick.split:not(.spread) .pl{transform:translateZ(calc(var(--i) * .4px))}
-/* 開く：上のカードから順に、一枚ずつ持ち上がって離れる。重ねる：落ちて重なる */
-body.quick.split .pl{transition:transform .6s var(--qe) calc((4 - var(--k, 0)) * 70ms), opacity .3s}
-body.quick.spread .pl.qg{transform:translateZ(calc(var(--i) * var(--gap)))}
+/* 倒れるあいだは、束の真ん中の高さで重なったまま */
+body.quick.split:not(.spread) .pl{transform:translateZ(calc(14 * var(--gap) + var(--i) * .4px))}
+/* 開く：束の真ん中の高さは止まったまま、上のカードは上へ、下のカードは下へ、同時に離れる（端ほど大きく動く）。重ねる：上下から真ん中へ閉じる */
+body.quick.split .pl{transition:transform .7s var(--qe), opacity .3s}
+body.quick.spread .pl.qg,body.quick.spread .pl.base{transform:translateZ(calc(var(--i) * var(--gap)))}
 /* 抜ける・降りる */
 body.quick.peel .pl{transition:transform .7s var(--qe) var(--d, 0ms), opacity .45s cubic-bezier(.4,0,.6,1) calc(var(--d, 0ms) + 120ms)}
 body.quick.peel.down .pl{transition:transform .7s var(--qe) var(--d, 0ms), opacity .3s ease var(--d, 0ms)}
@@ -888,7 +888,9 @@ $('fix').addEventListener('click', function(){
   QG.forEach(function(p, gi){ p.classList.toggle('gone', all); p.style.setProperty('--d', (gi * 120) + 'ms'); });
   [stage.querySelector('.pl.base')].concat(QG).forEach(function(p, k){ p.style.setProperty('--k', k); });
   B.classList.add('instant', 'quick', 'open', 'opening'); B.classList.remove('closing', 'zoomin');
-  OFF0 = Object.keys(OFF).sort().join(); size(); mark(); shot(1); setScene(full(), true);
+  /* 写しも束の真ん中の高さに置く（遠近で大きく見える分は縮めて打ち消す）。重なった束と同じ高さで入れ替わる */
+  function lift(){ if (!snap) return; var z = 14 * (parseFloat(stage.style.getPropertyValue('--gap')) || 0) + 16; snap.style.transform = 'translateZ(' + z + 'px) scale(' + (stage.offsetWidth / VW() * (2200 - z) / 2200) + ')'; }
+  OFF0 = Object.keys(OFF).sort().join(); size(); mark(); shot(1); lift(); setScene(full(), true);
   /* 縮む（平らな写し一枚だけ）→ 倒れ始めたら束に替わる（重なったまま）*/
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ size(); }); });
   later(function(){ B.classList.add('split'); size(); fade(0, 300, 0); }, 330);
@@ -897,15 +899,17 @@ $('fix').addEventListener('click', function(){
   var t = 830;
   later(function(){ B.classList.remove('instant', 'opening'); B.classList.add('spread'); }, t);
   /* 抜ける（戻すときは降りる）。開ききる少し前から */
-  t += 620;
+  t += 500;
   later(function(){
     B.classList.add('peel'); if (all) B.classList.add('down'); QG.forEach(function(p){ p.classList.toggle('gone', !all); });
+    /* 整えるときは、残る下の一枚が、カードが抜けていくあいだに真ん中の高さへ戻る */
+    if (!all) later(function(){ B.classList.remove('spread'); }, 240);
   }, t);
   /* 重ねる（戻すときだけ）。降りきる少し前から */
-  if (all){ t += 360 + 520; later(function(){ B.classList.remove('peel', 'down', 'spread'); }, t); t += 240 + 600; }
+  if (all){ t += 360 + 520; later(function(){ B.classList.remove('peel', 'down', 'spread'); }, t); t += 720; }
   else t += 360 + 700;
   /* 止まっているあいだに、ページを替えて写し直す（動いている途中に重い処理を入れない） */
-  later(function(){ finish(); requestAnimationFrame(function(){ shot(0); }); }, t);
+  later(function(){ finish(); requestAnimationFrame(function(){ shot(0); lift(); }); }, t);
   later(function(){
     close(function(){ B.classList.remove('quick', 'spread', 'peel', 'down'); busy = false; });
   }, t + 140);
