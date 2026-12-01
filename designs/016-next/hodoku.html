@@ -144,9 +144,16 @@ body.split .pl.hl{transform:translateZ(calc(var(--i) * var(--gap) + 40px))}
 body.instant #stack{transition:none}
 .snap *{transition:none!important; animation-delay:-60s!important}   /* 出てくる動きは、写しでは繰り返さない（終わった形で） */
 .pl.gone{opacity:0}
-/* 勝手に整う：画面は動かさず、その場で飾りが剥がれる。色や書体のような飾りは、ふっと元に戻る */
-body.melt :is(header,main,footer),body.melt :is(header,main,footer) *{transition:color .8s, background-color .8s, border-color .8s, box-shadow .8s, filter .8s, transform .8s, border-radius .8s, padding .8s, margin .8s}
-body.melt{transition:background-color .8s}
+/* 左下：ワンクリックで整う（きらきら）。整ったあとは戻す矢印に。開いているあいだは隠す */
+#fix{position:fixed; left:clamp(16px,3vw,32px); bottom:clamp(16px,3vw,32px); z-index:60; width:52px; height:52px; display:grid; place-items:center; border:0; border-radius:50%; background:var(--ink); color:#fff; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.25); transition:opacity .3s, transform .2s}
+#fix:hover{transform:scale(1.06)}
+#fix:focus-visible{outline:3px solid var(--ac2); outline-offset:3px}
+#fix svg{width:24px; height:24px}
+#fix .undo{display:none}
+#fix.done .spark{display:none} #fix.done .undo{display:block}
+#fix::after{content:attr(aria-label); position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%); padding:5px 10px; border-radius:6px; background:var(--ink); color:#fff; font:500 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.06em; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s}
+#fix:hover::after,#fix:focus-visible::after{opacity:1}
+body.open #fix{opacity:0; pointer-events:none}
 body.split .pl.gone{opacity:.12}
 body.split .pl.gone>:not(.sh){visibility:hidden}
 .pl.base{background:#f6f4f8; border:1px solid transparent; transition:transform .8s cubic-bezier(.3,.7,.2,1), border-color .2s}
@@ -272,9 +279,6 @@ body.open #tog:hover{background:#3a3342}
 .g0{--g:#b5577e} .g1{--g:#3f6fb0} .g2{--g:#c08a2e} .g3{--g:#3d8c78}
 .gh::after{content:""; order:-1; width:8px; height:8px; margin-right:8px; border-radius:2px; background:var(--g)}
 .card{box-shadow:inset 0 3px 0 var(--g)}
-/* 動線：最初の一手の見本（冒頭で剥がれたギザギザのカードが光る） */
-.card.hint{animation:hint 1.1s ease-in-out 3}
-@keyframes hint{50%{box-shadow:inset 0 3px 0 var(--g), 0 0 0 3px var(--t-ac), 0 8px 24px rgba(101,64,135,.25)}}
 /* 動線：いまのページの縮図（左上。消す・残すがその場で映る） */
 .mini{position:absolute; z-index:2; overflow:hidden; border:1px solid var(--t-line); border-radius:8px; box-shadow:0 6px 18px rgba(31,27,36,.08); opacity:0; transition:opacity .4s; pointer-events:none}
 .mini>div{position:absolute; left:0; top:0; transform-origin:0 0; overflow:hidden; -webkit-font-smoothing:auto}
@@ -391,6 +395,7 @@ body.both.cardview.shown .mini-t{opacity:1}
   <small>© 2025 Alter Design Consulting Co., Ltd.</small>
 </footer>
 
+<button id="fix" type="button" aria-label="読みやすくする"><svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3c.5 4.2 2.8 6.5 7 7-4.2.5-6.5 2.8-7 7-.5-4.2-2.8-6.5-7-7 4.2-.5 6.5-2.8 7-7z"/><path d="M18.5 2c.25 1.9 1.1 2.75 3 3-1.9.25-2.75 1.1-3 3-.25-1.9-1.1-2.75-3-3 1.9-.25 2.75-1.1 3-3z"/></svg><svg class="undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11a5 5 0 0 1 0 10h-3"/><path d="M8 6 4 10l4 4"/></svg></button>
 <button id="tog" type="button" aria-pressed="false">整理する</button>
 
 <script>
@@ -606,9 +611,11 @@ ways(ctl.querySelector('.ways'));
 ctl.querySelector('.tolayers').addEventListener('click', function(){ toLayers(true); });
 bd.appendChild(ctl);
 
-var OFF0 = '', PEELED = false;
+var OFF0 = '';
 function changed(){ return Object.keys(OFF).sort().join() !== OFF0; }
 function mark(){
+  var all = Object.keys(E).every(function(k){ return OFF[k]; }), fx = $('fix');
+  fx.classList.toggle('done', all); fx.setAttribute('aria-label', all ? '元に戻す' : '読みやすくする');
   if (view) tog.textContent = changed() ? '整えたページを見る' : 'もどす';
   each(function(k){
     var off = !!OFF[k];
@@ -749,39 +756,7 @@ function open(){
     fade(0, 420, 60);
   }); });
   later(function(){ B.classList.remove('instant'); }, 700);   /* 写しは消さずに透明で残す（もどすときに使う） */
-  stopAuto();
   later(function(){ toCards(); }, 1000);
-}
-/* 勝手に整う：画面は持っていかずに、本物のページの上で飾りが一つずつ剥がれ落ちる。そのあいだも読めるし、スクロールもできる。
-   形のある飾り（絵・矢印・吹き出しなど）は落ちて消え、色や書体のような飾りはその場でふっと戻る。
-   見る人は何もしなくても整ったページに着く。斜めの層とカードは「整理する」を押した人だけ。覚えはしない */
-var AUTO = [], FALL = { clipart:'.clip', arrows:'.arw', balloon:'.bal', marquee:'.dots', handshake:'.photo', kome:'.kome', rainbow:'.oval', bullets:null };
-function stopAuto(){ AUTO.forEach(clearTimeout); AUTO = []; B.classList.remove('melt'); }
-function autoTidy(){
-  var order = ['clipart', 'balloon', 'handshake', 'arrows', 'marquee', 'kome', 'rainbow'].concat(Object.keys(PL).filter(function(k){ return !FALL.hasOwnProperty(k) || FALL[k] === null; }).reverse());
-  order = order.filter(function(k){ return !OFF[k]; });
-  B.classList.add('melt');
-  order.forEach(function(k, n){
-    AUTO.push(setTimeout(function(){
-      var sel = FALL[k], els = sel ? Array.prototype.filter.call(document.querySelectorAll('main ' + sel + ', header ' + sel), function(el){ var r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < VH(); }) : [];
-      function off(){ OFF[k] = 1; apply(); mark(); }
-      if (!els.length){ off(); return; }
-      var left = els.length;
-      els.forEach(function(el, m){
-        var t = getComputedStyle(el).transform; t = t === 'none' ? '' : t + ' ';
-        var a = el.animate([
-          { transform:t || 'none', opacity:1 },
-          { transform:t + 'translate(-4px,-10px) rotate(-6deg)', opacity:1, offset:.25 },
-          { transform:t + 'translate(' + (m % 2 ? 30 : -30) + 'px,' + (VH() * .6) + 'px) rotate(' + (m % 2 ? 40 : -40) + 'deg)', opacity:0 }
-        ], { duration:1000, delay:m * 80, easing:'cubic-bezier(.5,0,.75,.4)', fill:'forwards' });
-        a.onfinish = function(){ if (--left === 0){ off(); els.forEach(function(e){ e.getAnimations().forEach(function(x){ if (x.effect && x.effect.getTiming().duration === 1000) x.cancel(); }); }); } };
-      });
-    }, n * 320));
-  });
-  AUTO.push(setTimeout(function(){
-    B.classList.remove('melt'); PEELED = false;
-    tog.animate([{ transform:'none' }, { transform:'scale(1.14)', boxShadow:'0 0 0 10px rgba(101,64,135,.25), 0 8px 24px rgba(0,0,0,.25)' }, { transform:'none' }], { duration:520, iterations:2, easing:'ease-in-out' });
-  }, order.length * 320 + 1200));
 }
 function toCards(){
   clear(); view = 'cards';
@@ -801,15 +776,7 @@ function fly(){
   });
   if (!B.classList.contains('both')) later(function(){ B.classList.add('away'); }, 200);
   later(function(){ B.classList.add('shown'); B.classList.remove('opening'); }, 30 + i * 16 + 500);
-  /* 最初の一手の見本：冒頭で剥がれたギザギザは「消した」状態で、カードと層が光る（剥がれた回の最初だけ） */
-  if (PEELED && OFF.burst && B.classList.contains('both')){
-    PEELED = false;
-    later(function(){
-      var c = cards.burst; c.classList.remove('hint'); void c.offsetWidth; c.classList.add('hint');
-      c.scrollIntoView({ block:'nearest', behavior:'smooth' });
-      PL.burst.classList.add('hl'); later(function(){ PL.burst.classList.remove('hl'); }, 3300);
-    }, 30 + i * 16 + 700);
-  }
+
 }
 function toLayers(stay, cb){
   clear(); view = 'layers';
@@ -872,26 +839,11 @@ tog.addEventListener('click', function(){ view ? close() : open(); });
 addEventListener('keydown', function(e){ if (e.key === 'Escape' && view) close(); });
 addEventListener('resize', function(){ if (!view) return; if (view === 'cards') B.classList.toggle('both', innerWidth > 820); size(); if (view === 'cards') layout(); });
 apply();
-/* 開いてすぐ、ギザギザの図形が一枚だけ浮いて剥がれる（剥がせる飾りだと、言葉なしで分かるように）。
-   それを合図に、残りも勝手にほどけて整ったページに着く。終わると「整理する」が弾む。覚えない。同じタブでは一度だけ */
-(function(){
-  var b = $('burst'), seen = false;
-  try { seen = sessionStorage.getItem('hodoku-peel') === '1'; sessionStorage.setItem('hodoku-peel', '1'); } catch(e){}
-  if (RM || seen || Object.keys(OFF).length || !b) return;
-  setTimeout(function(){
-    if (view || scrollY > innerHeight * .5) return;
-    var a = b.animate([
-      { transform:'rotate(12deg)' },
-      { transform:'translate(-6px,-14px) rotate(6deg) scale(1.08)', offset:.3 },
-      { transform:'translate(-10px,-18px) rotate(4deg) scale(1.1)', offset:.5 },
-      { transform:'translate(60px,-120px) rotate(40deg) scale(.5)', opacity:0 }
-    ], { duration:1100, easing:'cubic-bezier(.5,0,.6,1)', fill:'forwards' });
-    a.onfinish = function(){
-      OFF.burst = 1; PEELED = true; apply(); mark(); a.cancel();
-      /* 一枚剥がれたのを合図に、残りも勝手にほどけていく */
-      setTimeout(function(){ if (!view) autoTidy(); }, 700);
-    };
-  }, 1300);
-})();
+/* 左下のきらきら：押すと飾りが一度に全部消えて、普通のページに。もう一度押すと全部戻る。どちらも覚えておく */
+$('fix').addEventListener('click', function(){
+  var all = Object.keys(E).every(function(k){ return OFF[k]; });
+  OFF = {}; if (!all) Object.keys(E).forEach(function(k){ OFF[k] = 1; });
+  save(); apply(); mark();
+});
 })();
 </script>
