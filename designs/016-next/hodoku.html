@@ -192,10 +192,10 @@ body.quick.closing .pl:not(.away){opacity:1!important}
 body.quick .pl.gone>:not(.sh),body.quick.split .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
-/* ダサいページをしばらく見ていると、左下のきらきらのボタンの内側が、ぴかぴかと 3 回光って「なにかあるよ」と知らせる（10 秒おき。押したらもう光らない） */
-#fix::before{content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 50% 50%,#fffbe0 0%,#ffe680 62%,#ffd23f 100%); box-shadow:inset 0 0 12px rgba(255,170,0,.55); opacity:0; transition:opacity .35s; pointer-events:none}
+/* ダサいページを 4 秒見ていると、左下のきらきらのボタン全体が黄色くゆっくり点滅し続けて「なにかあるよ」と知らせる（押したらもう光らない） */
+#fix::before{content:""; position:absolute; inset:0; border-radius:50%; background:#ffe27a; opacity:0; transition:opacity .35s; pointer-events:none}
 #fix svg{position:relative}
-#fix.nudge::before{animation:pika .9s ease-in-out 3}
+#fix.nudge::before{animation:pika 2.4s ease-in-out infinite}
 @keyframes pika{50%{opacity:1}}
 body.split .pl.gone{opacity:.12}
 body.split .pl.gone>:not(.sh){visibility:hidden}
@@ -896,12 +896,10 @@ apply();
 var busy = false;
 var nudgeT = 0, seen = 0, tapped = false;
 setInterval(function(){
-  if (tapped || view || busy || RM || document.hidden || DASA().every(function(k){ return OFF[k]; })) return;
-  seen++;
-  if (seen >= 6 && (seen - 6) % 10 === 0){
-    var fx = $('fix'); fx.classList.remove('nudge'); void fx.offsetWidth; fx.classList.add('nudge');
-    clearTimeout(nudgeT); nudgeT = setTimeout(function(){ fx.classList.remove('nudge'); }, 2800);
-  }
+  var fx = $('fix');
+  if (tapped || view || busy || RM || DASA().every(function(k){ return OFF[k]; })){ fx.classList.remove('nudge'); return; }
+  if (!document.hidden) seen++;
+  if (seen >= 4) fx.classList.add('nudge');
 }, 1000);
 $('fix').addEventListener('click', function(){
   if (busy || view) return;
