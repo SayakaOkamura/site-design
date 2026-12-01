@@ -727,9 +727,9 @@ function close(cb){
     function done(){ tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false'); }
     if (RM){ done(); setScene('', true); B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; if (cb) cb(); return; }
     /* 層が重なり始めると同時に、いまの画面の写しに替わる（引きの絵も元の画面のまま）。
-       傾きが戻って正面を向きながら、真ん中へ、画面の九割近くまで近づく → 一拍 → 画面いっぱいまで寄る。戻りきったら本物のページに替わる */
+       傾きが戻って正面を向きながら、真ん中へ、画面の六割半くらいまで近づく（向き直るのが主）→ 一拍 → 画面いっぱいまで寄る。戻りきったら本物のページに替わる */
     if (!snap || snap.dataset.y != scrollY) shot(0);
-    var near = full(.86), whole = full();   /* 寄る先は、動き出す前に一度だけ測る（途中で測り直すと跳ねた） */
+    var near = full(.65), whole = full();   /* 寄る先は、動き出す前に一度だけ測る（途中で測り直すと跳ねた） */
     B.classList.add('closing'); fade(1, 200, 0); setScene(near);
     later(function(){
       B.classList.add('zoomin'); setScene(whole);
