@@ -154,12 +154,15 @@ body.instant #stack{transition:none}
 #fix::after{content:attr(aria-label); position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%); padding:5px 10px; border-radius:6px; background:var(--ink); color:#fff; font:500 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.06em; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s}
 #fix:hover::after,#fix:focus-visible::after{opacity:1}
 body.open #fix{opacity:0; pointer-events:none}
-/* 押したときの切り替え：押したボタンから円が広がって新しい見た目が現れる。元の見た目は少し暗く、ぼけて奥へ */
-::view-transition-group(root){animation-duration:.9s}
-::view-transition-old(root){animation:recede .9s cubic-bezier(.7,0,.2,1) both}
-::view-transition-new(root){animation:reveal .9s cubic-bezier(.7,0,.2,1) both}
-@keyframes reveal{from{clip-path:circle(0 at var(--cx,40px) var(--cy,90%))} to{clip-path:circle(150vmax at var(--cx,40px) var(--cy,90%))}}
-@keyframes recede{to{filter:blur(3px) brightness(.8)}}
+/* 押したときの切り替え：色→文字→飾り→動きの順に、押したボタンから円が四回広がって、そのたびにその種類だけ整う。円の縁はカードの色 */
+::view-transition-group(root){animation-duration:.55s}
+::view-transition-old(root){animation:recede .55s cubic-bezier(.6,0,.2,1) both}
+::view-transition-new(root){animation:reveal .55s cubic-bezier(.6,0,.2,1) both}
+@keyframes reveal{from{clip-path:circle(0 at var(--cx,40px) var(--cy,90%))} to{clip-path:circle(var(--R,150vmax) at var(--cx,40px) var(--cy,90%))}}
+@keyframes recede{to{filter:blur(2px) brightness(.88)}}
+@property --r{syntax:'<length>'; inherits:false; initial-value:0px}
+.wave{position:fixed; inset:0; z-index:99; pointer-events:none; background:radial-gradient(circle at var(--cx,40px) var(--cy,90%), transparent calc(var(--r) - 5px), var(--wc) calc(var(--r) - 5px), var(--wc) var(--r), transparent var(--r)); animation:wave .55s cubic-bezier(.6,0,.2,1) both}
+@keyframes wave{from{--r:0px} to{--r:var(--R,150vmax)}}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
 body.split .pl.gone{opacity:.12}
@@ -851,12 +854,22 @@ addEventListener('keydown', function(e){ if (e.key === 'Escape' && view) close()
 addEventListener('resize', function(){ if (!view) return; if (view === 'cards') B.classList.toggle('both', innerWidth > 820); size(); if (view === 'cards') layout(); });
 apply();
 /* 左下のきらきら：押すと飾りが一度に全部消えて、普通のページに。もう一度押すと全部戻る。どちらも覚えておく */
+var busy = false;
 $('fix').addEventListener('click', function(){
+  if (busy) return;
   var all = Object.keys(E).every(function(k){ return OFF[k]; });
-  function change(){ OFF = {}; if (!all) Object.keys(E).forEach(function(k){ OFF[k] = 1; }); save(); apply(); mark(); }
+  function step(g){ g.items.forEach(function(k){ if (all) delete OFF[k]; else OFF[k] = 1; }); save(); apply(); mark(); }
   var r = this.getBoundingClientRect(), de = document.documentElement;
   de.style.setProperty('--cx', (r.left + r.width / 2) + 'px'); de.style.setProperty('--cy', (r.top + r.height / 2) + 'px');
-  if (document.startViewTransition && !RM) document.startViewTransition(change); else change();
+  de.style.setProperty('--R', Math.ceil(Math.hypot(Math.max(r.left, innerWidth - r.left), Math.max(r.top, innerHeight - r.top)) + 8) + 'px');
+  if (!document.startViewTransition || RM){ GROUPS.forEach(step); return; }
+  busy = true;
+  (function run(i){
+    if (i === GROUPS.length){ busy = false; return; }
+    var w;
+    var vt = document.startViewTransition(function(){ step(GROUPS[i]); w = document.createElement('i'); w.className = 'wave'; w.style.setProperty('--wc', GC[i]); B.appendChild(w); });
+    vt.finished.finally(function(){ if (w) w.remove(); run(i + 1); });
+  })(0);
 });
 })();
 </script>
