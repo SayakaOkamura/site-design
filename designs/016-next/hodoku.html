@@ -154,15 +154,13 @@ body.instant #stack{transition:none}
 #fix::after{content:attr(aria-label); position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%); padding:5px 10px; border-radius:6px; background:var(--ink); color:#fff; font:500 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.06em; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s}
 #fix:hover::after,#fix:focus-visible::after{opacity:1}
 body.open #fix{opacity:0; pointer-events:none}
-/* 押したときの切り替え：色→文字→飾り→動きの順に、押したボタンから円が四回広がって、そのたびにその種類だけ整う。円の縁はカードの色 */
-::view-transition-group(root){animation-duration:.55s}
-::view-transition-old(root){animation:recede .55s cubic-bezier(.6,0,.2,1) both}
-::view-transition-new(root){animation:reveal .55s cubic-bezier(.6,0,.2,1) both}
-@keyframes reveal{from{clip-path:circle(0 at var(--cx,40px) var(--cy,90%))} to{clip-path:circle(var(--R,150vmax) at var(--cx,40px) var(--cy,90%))}}
-@keyframes recede{to{filter:blur(2px) brightness(.88)}}
-@property --r{syntax:'<length>'; inherits:false; initial-value:0px}
-.wave{position:fixed; inset:0; z-index:99; pointer-events:none; background:radial-gradient(circle at var(--cx,40px) var(--cy,90%), transparent calc(var(--r) - 5px), var(--wc) calc(var(--r) - 5px), var(--wc) var(--r), transparent var(--r)); animation:wave .55s cubic-bezier(.6,0,.2,1) both}
-@keyframes wave{from{--r:0px} to{--r:var(--R,150vmax)}}
+/* 押したときの切り替え：いまのページが一瞬斜めの層に割れて、ダサい層が種類ごとに上へ抜け、正面に戻る（戻すときは上から降りてくる） */
+body.quick #tog{opacity:0; pointer-events:none}
+body.quick:not(.closing) .scene,body.quick:not(.closing) .stage{transition-duration:.65s}
+body.quick.opening.split .pl{transition:transform .65s cubic-bezier(.6,0,.3,1) calc(var(--i) * 2ms), opacity .4s}
+body.quick.peel .pl{transition:transform .45s cubic-bezier(.4,0,.2,1), opacity .35s}
+body.quick.peel .pl.gone{opacity:0; transform:translateZ(calc(var(--i) * var(--gap) + 220px))}
+body.quick .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
 body.split .pl.gone{opacity:.12}
@@ -853,23 +851,25 @@ tog.addEventListener('click', function(){ view ? close() : open(); });
 addEventListener('keydown', function(e){ if (e.key === 'Escape' && view) close(); });
 addEventListener('resize', function(){ if (!view) return; if (view === 'cards') B.classList.toggle('both', innerWidth > 820); size(); if (view === 'cards') layout(); });
 apply();
-/* 左下のきらきら：押すと飾りが一度に全部消えて、普通のページに。もう一度押すと全部戻る。どちらも覚えておく */
+/* 左下のきらきら：押すと、いまのページが一瞬斜めの層に割れて、ダサい層が色・文字・飾り・動きの順に上へ抜け、正面に戻ると普通のページ。
+   もう一度押すと、同じ形で層が降りてきて全部戻る。どちらも覚えておく */
 var busy = false;
 $('fix').addEventListener('click', function(){
-  if (busy) return;
+  if (busy || view) return;
   var all = Object.keys(E).every(function(k){ return OFF[k]; });
   function step(g){ g.items.forEach(function(k){ if (all) delete OFF[k]; else OFF[k] = 1; }); save(); apply(); mark(); }
-  var r = this.getBoundingClientRect(), de = document.documentElement;
-  de.style.setProperty('--cx', (r.left + r.width / 2) + 'px'); de.style.setProperty('--cy', (r.top + r.height / 2) + 'px');
-  de.style.setProperty('--R', Math.ceil(Math.hypot(Math.max(r.left, innerWidth - r.left), Math.max(r.top, innerHeight - r.top)) + 8) + 'px');
-  if (!document.startViewTransition || RM){ GROUPS.forEach(step); return; }
-  busy = true;
-  (function run(i){
-    if (i === GROUPS.length){ busy = false; return; }
-    var w;
-    var vt = document.startViewTransition(function(){ step(GROUPS[i]); w = document.createElement('i'); w.className = 'wave'; w.style.setProperty('--wc', GC[i]); B.appendChild(w); });
-    vt.finished.finally(function(){ if (w) w.remove(); run(i + 1); });
-  })(0);
+  if (RM){ GROUPS.forEach(step); return; }
+  busy = true; clear(); view = 'layers';
+  B.classList.add('instant', 'quick', 'open', 'opening'); B.classList.remove('closing', 'zoomin');
+  if (all) B.classList.add('peel');
+  OFF0 = Object.keys(OFF).sort().join(); size(); mark(); shot(1); setScene(full(), true);
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ B.classList.add('split'); size(); fade(0, 300, 40); }); });
+  later(function(){ B.classList.remove('instant'); B.classList.add('peel'); }, 650);
+  GROUPS.forEach(function(g, i){ later(function(){ step(g); }, 700 + i * 130); });
+  later(function(){
+    snap.dataset.y = -1;   /* 戻るときは整ったあとのページを写し直す */
+    close(function(){ B.classList.remove('quick', 'peel', 'opening'); busy = false; });
+  }, 700 + GROUPS.length * 130 + 380);
 });
 })();
 </script>
