@@ -154,10 +154,12 @@ body.instant #stack{transition:none}
 #fix::after{content:attr(aria-label); position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%); padding:5px 10px; border-radius:6px; background:var(--ink); color:#fff; font:500 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.06em; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s}
 #fix:hover::after,#fix:focus-visible::after{opacity:1}
 body.open #fix{opacity:0; pointer-events:none}
-/* 押したときの切り替え：新しい見た目が、斜めの境目で左から右へ拭き取るように広がる（元の見た目は写真として下に残る） */
-::view-transition-old(root){animation:none}
-::view-transition-new(root){animation:sweep .8s cubic-bezier(.65,0,.35,1) both}
-@keyframes sweep{from{clip-path:polygon(0 0, 0 0, -20% 100%, 0 100%)} to{clip-path:polygon(0 0, 120% 0, 100% 100%, 0 100%)}}
+/* 押したときの切り替え：押したボタンから円が広がって新しい見た目が現れる。元の見た目は少し暗く、ぼけて奥へ */
+::view-transition-group(root){animation-duration:.9s}
+::view-transition-old(root){animation:recede .9s cubic-bezier(.7,0,.2,1) both}
+::view-transition-new(root){animation:reveal .9s cubic-bezier(.7,0,.2,1) both}
+@keyframes reveal{from{clip-path:circle(0 at var(--cx,40px) var(--cy,90%))} to{clip-path:circle(150vmax at var(--cx,40px) var(--cy,90%))}}
+@keyframes recede{to{filter:blur(3px) brightness(.8)}}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
 body.split .pl.gone{opacity:.12}
@@ -852,6 +854,8 @@ apply();
 $('fix').addEventListener('click', function(){
   var all = Object.keys(E).every(function(k){ return OFF[k]; });
   function change(){ OFF = {}; if (!all) Object.keys(E).forEach(function(k){ OFF[k] = 1; }); save(); apply(); mark(); }
+  var r = this.getBoundingClientRect(), de = document.documentElement;
+  de.style.setProperty('--cx', (r.left + r.width / 2) + 'px'); de.style.setProperty('--cy', (r.top + r.height / 2) + 'px');
   if (document.startViewTransition && !RM) document.startViewTransition(change); else change();
 });
 })();
