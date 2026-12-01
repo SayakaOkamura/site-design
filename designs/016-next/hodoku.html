@@ -154,7 +154,8 @@ body.instant #stack{transition:none}
 #fix::after{content:attr(aria-label); position:absolute; left:calc(100% + 10px); top:50%; transform:translateY(-50%); padding:5px 10px; border-radius:6px; background:var(--ink); color:#fff; font:500 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.06em; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s}
 #fix:hover::after,#fix:focus-visible::after{opacity:1}
 body.open #fix{opacity:0; pointer-events:none}
-/* 押したときの切り替え：カードの束のように。倒れる → 真ん中から上下へ開く → ダサい層を種類ごとに抜いて脇へ置く（戻すときは脇から戻る）→ 束が閉じながら正面を向き、そのまま画面いっぱいまで一続きで寄る。
+/* 押したときの切り替え：カードの束のように。倒れる → 真ん中から上下へ開く → ダサい層はその場に置いたまま、下の整ったページだけが層の間をくぐり抜けて一番上へ出て、正面を向きながら画面いっぱいまで一続きで寄る。
+   戻すときは逆：整ったページが一番上から層の間を下りて一番下に収まり、重ねた束のまま正面へ寄る。
    次の動きは前の動きの終わり際から重ねて始め、速さの付け方は全部同じ曲線にそろえる。ページの見た目は、層が止まっているあいだに一度だけ替える */
 body.quick{--qe:cubic-bezier(.4,.1,.2,1)}
 body.quick #tog{opacity:0; pointer-events:none}
@@ -176,13 +177,15 @@ body.quick.split:not(.spread) .pl{transform:translateZ(calc(14 * var(--gap) + va
 /* 開く：束の真ん中の高さは止まったまま、上のカードは上へ、下のカードは下へ、同時に離れる（端ほど大きく動く）。 */
 body.quick.split .pl{transition:transform .7s var(--qe), opacity .3s}
 body.quick.spread .pl.qg,body.quick.spread .pl.base{transform:translateZ(calc(var(--i) * var(--gap)))}
-/* 抜ける・降りる */
-/* 外す：ダサい層は消さずに、束から抜いて奥の脇へ滑らせ、そこに重ねて置いておく（戻すときは、脇から自分の段へ戻る） */
-body.quick.peel .pl{transition:transform .75s var(--qe) var(--d, 0ms)}
-body.quick .pl.qg.gone{opacity:1; transform:translate(calc((var(--k, 0) - 2.5) * 2%), calc(-106% - var(--k, 0) * 2%)) translateZ(calc(var(--k, 0) * 3px))}
-/* 正面へ：重ねた束のまま閉じて、正面を向きながら、そのまま画面いっぱいまで一続きで寄る。脇に置いたカードは画面の外へ流れていく。寄りきる直前に写しへ替わる */
+/* 置いたまま：外す層（gone）は、開いた位置から動かさない */
+body.quick .pl.qg.gone{opacity:1; transform:translateZ(calc(var(--i) * var(--gap)))}
+/* 一番上：整ったページを、層の一番上より上に置く（遠近で大きく見える分は縮めて打ち消す。値は JS で） */
+body.quick.btop .pl.base{transform:translateZ(var(--bz)) scale(var(--bs))}
+/* 正面へ：正面を向きながら、そのまま画面いっぱいまで一続きで寄る。寄りきる直前に写しへ替わる */
 body.quick.closing .scene,body.quick.closing .stage,body.quick.closing .pl{transition:transform .95s var(--qe)}
 body.quick.closing .pl{opacity:1!important}
+/* くぐり抜けは、寄りより先に済ませる（大きく寄ったときに、置いた層が手前に残らないように） */
+body.quick.closing.btop .pl.base{transition:transform .6s var(--qe)}
 body.quick .pl.gone>:not(.sh),body.quick.split .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
@@ -888,36 +891,39 @@ $('fix').addEventListener('click', function(){
   function finish(){ OFF = {}; if (!all) Object.keys(E).forEach(function(k){ OFF[k] = 1; }); save(); apply(); mark(); }
   if (RM){ finish(); return; }
   busy = true; clear(); view = 'layers';
-  QG.forEach(function(p, gi){ p.classList.toggle('gone', all); p.style.setProperty('--d', (gi * 120) + 'ms'); });
-  [stage.querySelector('.pl.base')].concat(QG).forEach(function(p, k){ p.style.setProperty('--k', k); });
-  B.classList.add('instant', 'quick', 'open', 'opening'); B.classList.remove('closing', 'zoomin');
-  /* 写しも束の真ん中の高さに置く（遠近で大きく見える分は縮めて打ち消す）。重なった束と同じ高さで入れ替わる */
-  function lift(){ if (!snap) return; var z = 14 * (parseFloat(stage.style.getPropertyValue('--gap')) || 0) + 16; snap.style.transform = 'translateZ(' + z + 'px) scale(' + (stage.offsetWidth / VW() * (2200 - z) / 2200) + ')'; }
-  OFF0 = Object.keys(OFF).sort().join(); size(); mark(); shot(1); lift(); setScene(full(), true);
-  /* 縮む（平らな写し一枚だけ）→ 倒れ始めたら束に替わる（重なったまま）*/
+  /* 戻すとき：ダサい層ははじめから開いた位置に置いてあり、整ったページは一番上にいる */
+  QG.forEach(function(p){ p.classList.toggle('gone', all); });
+  B.classList.add('instant', 'quick', 'open', 'opening'); B.classList.remove('closing', 'zoomin', 'btop', 'spread');
+  OFF0 = Object.keys(OFF).sort().join(); size(); mark();
+  var gap = parseFloat(stage.style.getPropertyValue('--gap')) || 0, bz = 28 * gap + 30;
+  stage.style.setProperty('--bz', bz + 'px'); stage.style.setProperty('--bs', (2200 - bz) / 2200);
+  if (all) B.classList.add('btop');
+  /* 写しは、入れ替わる板と同じ高さに置く（遠近で大きく見える分は縮めて打ち消す） */
+  function lift(z){ if (!snap) return; z += 16; snap.style.transform = 'translateZ(' + z + 'px) scale(' + (stage.offsetWidth / VW() * (2200 - z) / 2200) + ')'; }
+  shot(1); lift(all ? bz : 14 * gap); setScene(full(), true);
+  /* 縮む（平らな写し一枚だけ）→ 倒れ始めたら束に替わる */
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ size(); }); });
   later(function(){ B.classList.add('split'); size(); fade(0, 300, 0); }, 330);
   later(function(){ if (snap) snap.style.visibility = 'hidden'; }, 680);   /* 透明になった写しは描かない */
-  /* 開く（倒れきる少し前から） */
+  /* 開く（整えるとき：真ん中から上下へ）／下りる（戻すとき：整ったページが層の間を下りて一番下へ） */
   var t = 830;
-  later(function(){ B.classList.remove('instant', 'opening'); B.classList.add('spread'); }, t);
-  /* 外して脇へ置く（戻すときは脇から戻る）。開ききる少し前から */
-  t += 500;
-  later(function(){ B.classList.add('peel'); QG.forEach(function(p){ p.classList.toggle('gone', !all); }); }, t);
-  t += 3 * 120 + 760;
+  later(function(){ B.classList.remove('instant', 'opening', 'btop'); B.classList.add('spread'); }, t);
+  t += 760;
   /* 止まっているあいだに、ページを替えて写し直す（動いている途中に重い処理を入れない） */
-  later(function(){ finish(); requestAnimationFrame(function(){ shot(0); }); }, t);
+  later(function(){ finish(); requestAnimationFrame(function(){ shot(0); if (!all) lift(bz); }); }, t);
   /* 正面へ一続きで寄る。寄りきる直前に写しへ替わり、最後に本物のページへ */
   later(function(){
     var whole = full();
-    B.classList.add('closing'); B.classList.remove('split', 'spread', 'peel');
+    /* 整えるとき：ダサい層は置いたまま、整ったページが層の間をくぐり抜けて一番上へ。戻すとき：全部が重なって閉じる */
+    if (all) QG.forEach(function(p){ p.classList.remove('gone'); }); else { QG.forEach(function(p){ p.classList.add('gone'); }); B.classList.add('btop'); }
+    B.classList.add('closing'); B.classList.remove('split', 'spread');
     setScene(whole); fade(1, 150, 800);
     /* 寄りきってから本物のページへ（遅れて始まっても、寄りきるのを待つ） */
     var ended = false;
     function end(){
       if (ended) return; ended = true; stack.removeEventListener('transitionend', onEnd);
       tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false');
-      B.classList.add('instant'); B.classList.remove('open', 'closing', 'quick', 'opening'); stack.setAttribute('aria-hidden', 'true'); view = null;
+      B.classList.add('instant'); B.classList.remove('open', 'closing', 'quick', 'opening', 'btop'); stack.setAttribute('aria-hidden', 'true'); view = null;
       if (snap){ snap.remove(); snap = null; } setScene('', true);
       requestAnimationFrame(function(){ B.classList.remove('instant'); });
       busy = false;
