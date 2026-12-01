@@ -268,12 +268,6 @@ body.open #tog:hover{background:#3a3342}
 .g0{--g:#b5577e} .g1{--g:#3f6fb0} .g2{--g:#c08a2e} .g3{--g:#3d8c78}
 .gh::after{content:""; order:-1; width:8px; height:8px; margin-right:8px; border-radius:2px; background:var(--g)}
 .card{box-shadow:inset 0 3px 0 var(--g)}
-/* 山：まだ開いていない群は、カードが重なった山。押すと開く */
-.card.pile{cursor:pointer}
-.card.pile .x{pointer-events:none}
-.card.pile:not(.ptop)>*{visibility:hidden}
-.gh{cursor:pointer}
-.gh i{margin-left:auto; font-style:normal; font-weight:500; color:var(--t-sub); font-feature-settings:"tnum"}
 .card:hover{border-color:var(--g); box-shadow:inset 0 3px 0 var(--g),0 8px 22px rgba(31,27,36,.07)}
 .card.gone{box-shadow:none}
 .card.hl{border-color:var(--t-ac); box-shadow:inset 0 3px 0 var(--g),0 0 0 1px var(--t-ac),0 8px 22px rgba(101,64,135,.12)}
@@ -572,15 +566,13 @@ function centerY(w, h, gap){
 /* カード */
 var board = document.createElement('div'); board.id = 'board'; board.setAttribute('aria-hidden', 'true');
 board.innerHTML = '<div class="bd" id="bd"></div>'; B.appendChild(board);
-var bd = $('bd'), heads = [], cards = {}, ctl, GI = {}, OPENG = {};
+var bd = $('bd'), heads = [], cards = {}, ctl;
 GROUPS.forEach(function(g, gi){
-  var h = document.createElement('div'); h.className = 'gh g' + gi; h.innerHTML = '<b>0' + (gi + 1) + '</b>' + g.name + '<i>' + g.items.length + '</i>'; bd.appendChild(h); heads.push(h);
-  h.addEventListener('click', function(){ openGroup(gi, !OPENG[gi]); });
+  var h = document.createElement('div'); h.className = 'gh g' + gi; h.innerHTML = '<b>0' + (gi + 1) + '</b>' + g.name; bd.appendChild(h); heads.push(h);
   g.items.forEach(function(k){
-    GI[k] = gi;
     var e = E[k], c = document.createElement('div'); c.className = 'card'; c.style.setProperty('--g', GC[gi]); c.tabIndex = 0; c.setAttribute('role', 'button');
     c.innerHTML = e.demo + '<b>' + e.n + '</b><p><span>すること</span>' + e.d + '</p><p><span>ねらい</span>' + e.w + '</p><button class="x" type="button"></button>';
-    c.addEventListener('click', function(ev){ if (c.classList.contains('pile')){ openGroup(gi, true); return; } if (ev.target.closest('.x')) return; back(k); });
+    c.addEventListener('click', function(ev){ if (ev.target.closest('.x')) return; back(k); });
     c.addEventListener('keydown', function(ev){ if (ev.target === c && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); back(k); } });
     c.querySelector('.x').addEventListener('click', function(){ toggle(k); });
     c.addEventListener('mouseenter', function(){ PL[k].classList.add('hl'); c.classList.add('hl'); });
@@ -605,7 +597,7 @@ function mark(){
 }
 function layout(){
   var W = board.clientWidth, M = Math.max(16, Math.min(48, W * .04)), G = 28, cw = 170;
-  if (!B.classList.contains('both')) each(function(k){ cards[k].style.height = ''; cards[k].classList.remove('pile', 'ptop'); cards[k].style.zIndex = ''; });
+  if (!B.classList.contains('both')) each(function(k){ cards[k].style.height = ''; });
   if (B.classList.contains('both')){
     /* 右側：上に整え方、その下に四つの群を一列ずつ（色・文字・飾り・動き） */
     var G2 = 18, cw2 = (W - M * 2 - G2 * 3) / 4, top2 = Math.max(70, innerHeight * .08), hs = [];
@@ -614,18 +606,10 @@ function layout(){
     each(function(k){ var c = cards[k]; c.style.height = 'auto'; c.style.width = cw2 + 'px'; ch = Math.max(ch, c.offsetHeight); });
     each(function(k){ cards[k].style.height = ch + 'px'; });
     GROUPS.forEach(function(g, gi){
-      var x = M + gi * (cw2 + G2), yy = y0, n = g.items.length;
-      heads[gi].style.cssText = 'left:' + x + 'px; top:' + yy + 'px; width:' + cw2 + 'px'; yy += 32 + (n - 1) * 5;   /* 開いた群の一枚目は、山の一番上と同じ高さから */
-      g.items.forEach(function(k, j){
-        var c = cards[k], open = OPENG[gi];
-        /* 開いていない群は山：同じところに少しずつずらして重ねる（一番上は群の最初の一枚） */
-        c.classList.toggle('pile', !open); c.classList.toggle('ptop', !open && j === 0);
-        c.style.zIndex = open ? '' : n - j;
-        c.style.left = x + 'px'; c.style.width = cw2 + 'px';
-        c.style.top = (open ? yy : y0 + 32 + (n - 1 - j) * 5) + 'px';
-        if (open) yy += c.offsetHeight + 12;
-      });
-      hs.push(OPENG[gi] ? yy : y0 + 32 + ch + (n - 1) * 5 + 12);
+      var x = M + gi * (cw2 + G2), yy = y0;
+      heads[gi].style.cssText = 'left:' + x + 'px; top:' + yy + 'px; width:' + cw2 + 'px'; yy += 32;
+      g.items.forEach(function(k){ var c = cards[k]; c.style.left = x + 'px'; c.style.top = yy + 'px'; c.style.width = cw2 + 'px'; yy += c.offsetHeight + 12; });
+      hs.push(yy);
     });
     bd.style.height = (Math.max.apply(null, hs) + 100) + 'px';
     return;
@@ -727,15 +711,7 @@ function toCards(){
   var both = innerWidth > 820, was = B.classList.contains('both'); B.classList.toggle('both', both);
   if (both && !was){ size(); later(fly, 650); } else fly();
 }
-/* 山を開く・閉じる */
-function openGroup(gi, on){
-  if (!B.classList.contains('both')) return;
-  if (on) OPENG[gi] = 1; else delete OPENG[gi];
-  GROUPS[gi].items.forEach(function(k){ cards[k].style.transition = 'top .5s cubic-bezier(.3,.7,.2,1), opacity .25s'; });
-  layout();
-}
 function fly(){
-  OPENG = {};   /* 開くたびに、四つの山から */
   B.classList.add('cardview'); board.setAttribute('aria-hidden', 'false'); board.scrollTop = 0;
   mark(); layout();
   var i = 0;
