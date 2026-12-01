@@ -126,7 +126,9 @@ body.split .stage{transform:translateY(-6%) rotateX(56deg) rotateZ(-32deg) trans
 .pl{position:absolute; inset:0; transform:translateZ(calc(var(--i) * .4px)); transition:transform .8s cubic-bezier(.3,.7,.2,1), opacity .4s; overflow:hidden; pointer-events:none}
 body.split .pl{transform:translateZ(calc(var(--i) * var(--gap)))}
 /* 重なるときは、寄る動きより先に縮める（同じ速さだと、画面の上で一度開いてから縮んで見えた） */
-body.open:not(.split) .pl{transition:transform .55s cubic-bezier(.05,.85,.3,1), opacity .4s, border-color .2s}
+body.open:not(.split) .pl{transition:transform .55s cubic-bezier(.05,.85,.3,1), opacity .2s, border-color .2s}
+/* もどすときは、層の図は消えて、いまの画面の写しだけが寄ってくる（引きの絵も元の画面のまま） */
+body.closing .pl{opacity:0!important}
 /* 層が広がる：傾いてから、下の層から順に少しずつ離れていく。左右に分かれると、もう一段広がる */
 /* 開くときだけ。戻るときは一斉に（ずらすと束が縦に伸びて見えた）。
    広がりは引く動きより遅らせて始める（同じ速さだと、画面の上で一度開いてから縮んで見えた） */
@@ -667,7 +669,7 @@ function setScene(t, instant){
 function open(){
   clear(); view = 'layers';
   if (!RM) B.classList.add('instant');
-  B.classList.add('open', 'opening'); stack.setAttribute('aria-hidden', 'false'); tog.textContent = 'もどす'; tog.setAttribute('aria-pressed', 'true');
+  B.classList.remove('closing'); B.classList.add('open', 'opening'); stack.setAttribute('aria-hidden', 'false'); tog.textContent = 'もどす'; tog.setAttribute('aria-pressed', 'true');
   size(); mark();
   if (!RM){ shot(1); setScene(full(), true); }
   /* いまの画面がそのまま、引く・傾く・広がる・左へ寄るを一つの動きで。傾くあいだに写しが溶けて層が見える */
@@ -721,11 +723,11 @@ function close(cb){
     B.classList.remove('split', 'layers', 'both');
     function done(){ tog.textContent = '整理する'; tog.setAttribute('aria-pressed', 'false'); }
     if (RM){ done(); setScene('', true); B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null; if (cb) cb(); return; }
-    /* 寄るほうも、いまの画面のまま：寄り始めてすぐ写しが重なり、大きくなる間はずっと本物の画面。戻りきったら本物のページに替わる */
-    if (!snap || snap.dataset.y != scrollY) shot(0); setScene(full());
-    requestAnimationFrame(function(){ fade(1, 260, 0); });
+    /* 寄るほうも、いまの画面のまま：層が重なり始めると同時に写しに替わり、引きの絵から画面いっぱいまでずっと元の画面。戻りきったら本物のページに替わる */
+    if (!snap || snap.dataset.y != scrollY) shot(0);
+    B.classList.add('closing'); fade(1, 200, 0); setScene(full());
     later(function(){
-      done(); B.classList.add('instant'); B.classList.remove('open'); stack.setAttribute('aria-hidden', 'true'); view = null;
+      done(); B.classList.add('instant'); B.classList.remove('open', 'closing'); stack.setAttribute('aria-hidden', 'true'); view = null;
       if (snap){ snap.remove(); snap = null; } setScene('', true);
       requestAnimationFrame(function(){ B.classList.remove('instant'); });
       if (cb) cb();
