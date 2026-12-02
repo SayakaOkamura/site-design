@@ -195,6 +195,39 @@ for (var r0 = 0; r0 < ROWS; r0++) for (var c0 = 0; c0 < COLS; c0++) el(board,'ci
 var ends = el(board,'g',{}), tileL = el(board,'g',{id:'tiles'});
 var ENTRY = null, EXIT = null;
 
+/* ── 通った道を走る小さな電車：組み上がった道（入口→出口）を、できあがったあとにことこと走る ── */
+var trainG = el(board,'g',{id:'train'}); trainG.style.display = 'none';
+(function(){ var COL = ['#654087','#8f63b4','#8f63b4']; for (var i = 0; i < 3; i++){ var g = el(trainG,'g',{}), w = i ? 12 : 15;
+  el(g,'rect',{x:-w / 2,y:-4.5,width:w,height:9,rx:3,fill:COL[i],stroke:'#fff','stroke-width':1});
+  if (i === 0){ el(g,'rect',{x:1,y:-9,width:4,height:5,rx:1,fill:COL[0]}); el(g,'circle',{cx:5,cy:0,r:1.5,fill:'#ffe27a'}); } } })();
+var trainParts = [].slice.call(trainG.childNodes);
+var route = [], routeLen = 0, trainRAF = 0, trainT0 = 0;
+function buildRoute(){
+  var pts = [[GX - 22, cy(cells[0].r)]];
+  cells.forEach(function(c){ pts.push([cx(c.c), cy(c.r)]); });
+  pts.push([GX + COLS * S + 22, cy(cells[cells.length - 1].r)]);
+  route = []; routeLen = 0;
+  for (var i = 1; i < pts.length; i++){ var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1], len = Math.hypot(dx, dy);
+    route.push({ a:pts[i - 1], b:pts[i], len:len, ang:Math.atan2(dy, dx) * 180 / Math.PI, at:routeLen }); routeLen += len; }
+}
+function atDist(d){
+  d = ((d % routeLen) + routeLen) % routeLen;
+  for (var i = 0; i < route.length; i++){ var s = route[i]; if (d <= s.at + s.len || i === route.length - 1){ var k = s.len ? (d - s.at) / s.len : 0; return { x:s.a[0] + (s.b[0] - s.a[0]) * k, y:s.a[1] + (s.b[1] - s.a[1]) * k, ang:s.ang }; } }
+  return { x:0, y:0, ang:0 };
+}
+function stopTrain(){ if (trainRAF) cancelAnimationFrame(trainRAF); trainRAF = 0; trainG.style.display = 'none'; }
+function runTrain(){
+  if (RM || !routeLen) return;
+  trainG.style.display = ''; trainT0 = 0;
+  var speed = routeLen / 2200, gap = 17;
+  (function f(now){
+    if (!trainT0) trainT0 = now;
+    var head = (now - trainT0) * speed;
+    trainParts.forEach(function(g, i){ var p = atDist(head - i * gap); g.setAttribute('transform','translate(' + p.x + ',' + p.y + ') rotate(' + p.ang + ')'); });
+    trainRAF = requestAnimationFrame(f);
+  })(performance.now());
+}
+
 /* タイル：道は紫。AI は輪、ローコードは積んだ四角。置いた人の色が縁に入る */
 var SIDE = { l:[-1,0], r:[1,0], u:[0,-1], d:[0,1] };
 function drawTile(g, cell){
@@ -222,6 +255,7 @@ function makePath(){
 function sideOf(a, b){ return b[0] > a[0] ? 'r' : b[0] < a[0] ? 'l' : b[1] > a[1] ? 'd' : 'u'; }
 var cells = [];
 function setup(){
+  stopTrain();
   tileL.innerHTML = ''; ends.innerHTML = ''; tileL.classList.remove('gone');
   var path = makePath();
   cells = path.map(function(p, i){
@@ -243,7 +277,7 @@ function setup(){
   var e2 = el(EXIT,'g',{'class':'end'});
   el(e2,'circle',{r:9,fill:'#e9dcf3',stroke:P,'stroke-width':2}); el(e2,'path',{d:'M-4 0 l3 3 l5 -6',fill:'none',stroke:P,'stroke-width':2,'stroke-linecap':'round'});
   ENTRY = e1; EXIT = e2;
-  ghost();
+  buildRoute(); ghost();
 }
 
 /* ── タイルの山（サービス）：四つ。ここから材料のタイルを取って置く ── */
@@ -403,13 +437,14 @@ function done(){
   cells.forEach(function(c, i){ setTimeout(function(){ c.g.classList.add('on'); }, 120 + i * 110); });
   var end = 120 + cells.length * 110;
   setTimeout(function(){
-    EXIT.classList.add('on'); setTimeout(addTally, 300);
+    EXIT.classList.add('on'); setTimeout(addTally, 300); runTrain();
     ROLE.forEach(function(r, j){ setTimeout(function(){ nudge(r, 18, 180); setTimeout(function(){ nudge(r, 18, 180); }, 380); }, j * 90); });
   }, end);
-  later(function(){ peelAll(function(){ setup(); later(step, 500); }); }, end + 3200);
+  later(function(){ peelAll(function(){ setup(); later(step, 500); }); }, end + 4200);
 }
 /* 片づけ：出口側から一枚ずつ、端から剥がすように持ち上げて、タイルの山へ戻す */
 function peelAll(cb){
+  stopTrain();
   var list = cells.filter(function(c){ return c.g; }).reverse();
   if (RM || !list.length){ cb(); return; }
   list.forEach(function(c, n){
