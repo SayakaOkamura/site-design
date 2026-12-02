@@ -45,10 +45,8 @@ b{font-weight:700}
 #tiles{transition:opacity .5s}
 /* 遊ぶ：空いている席から四人目として加わる */
 #play{cursor:pointer}
-#play:hover .bg, #play:focus-visible .bg{fill:#7a5699}
+#play:hover rect, #play:focus-visible rect{fill:#f1eaf6}
 #play:focus{outline:none}
-.seatbtn{cursor:pointer}
-.seatbtn:hover .bg, .seatbtn:focus-visible .bg{fill:#e9dff4}
 body.playing .it[data-k="board"]{pointer-events:none}
 #ghost rect{pointer-events:none}
 #ghost rect.mine{pointer-events:auto; cursor:pointer}
@@ -331,20 +329,11 @@ el(book,'rect',{x:880,y:120,width:11,height:166,fill:'#e4d7ee'});
 tx(book, 950, 168, 'ルールブック', {'font-size':12,fill:'#715189','letter-spacing':'.1em'});
 tx(book, 950, 208, '遊ぶように', {'class':'serif','font-size':18,fill:'#2a0e3e'}); tx(book, 950, 234, '働く', {'class':'serif','font-size':18,fill:'#2a0e3e'});
 
-/* ── あなたの席（四人目）：ひとつの入口から二つに枝分かれ（お問い合わせ／座って一局＝参加） ── */
-var SEAT = L([600, 700], [310, 815]);
-var seatG = el(T,'g',{transform:'translate(' + SEAT + ')'});
-el(seatG,'rect',{x:-126,y:-46,width:252,height:80,rx:12,fill:'rgba(40,20,8,.16)'});
-el(seatG,'rect',{x:-128,y:-49,width:252,height:80,rx:12,fill:'#fffdf8',stroke:P,'stroke-width':2,'stroke-dasharray':'7 4'});
-tx(seatG, 0, -30, 'あなたの席（四人目）', {'font-size':11,fill:'#715189','letter-spacing':'.08em'});
-/* 枝① お問い合わせ（名札の中身を開く。メニューの「お問い合わせ」もこれ） */
-var seatMail = el(seatG,'g',{'class':'it seatbtn',tabindex:0,role:'button','aria-label':'お問い合わせ','data-k':'seat'});
-el(seatMail,'rect',{'class':'bg',x:-118,y:-7,width:108,height:33,rx:16.5,fill:'#f4eff8',stroke:P,'stroke-width':1.4});
-tx(seatMail, -64, 15, 'お問い合わせ', {'font-size':12,fill:P,'font-weight':700});
-/* 枝② 座って一局＝参加する */
-var playBtn = el(seatG,'g',{id:'play',tabindex:0,role:'button','aria-label':'座って一局（参加する）'});
-el(playBtn,'rect',{'class':'bg',x:10,y:-7,width:108,height:33,rx:16.5,fill:P,stroke:P,'stroke-width':1.4});
-var playTx = tx(playBtn, 64, 15, '座って一局', {'font-size':12,fill:'#fff','font-weight':700});
+/* ── 空いている席（お問い合わせ）：誰も座っていない名札 ── */
+var seat = item(it('seat','空いている席（お問い合わせ）', L('translate(600,678)', 'translate(310,805)')));
+el(seat,'rect',{x:-84,y:-26,width:168,height:52,rx:4,fill:'#fffdf8',stroke:P,'stroke-width':2.4,'stroke-dasharray':'6 4'});
+el(seat,'path',{d:'M-14 -8 h28 v20 h-28 z M-14 -8 l14 11 l14 -11',fill:'none',stroke:P,'stroke-width':2.2,'stroke-linejoin':'round',transform:'translate(-50,-2) scale(.9)'});
+tx(seat, 14, 6, 'お問い合わせ', {'font-size':15,fill:'#2a0e3e','font-weight':700});
 
 /* ── まわりの散らかり：使いかけのタイル、マグカップ、ペン、メモ、丸めた紙。遊んでいる最中の卓 ── */
 var MESS = el(T,'g',{});
@@ -523,7 +512,7 @@ function tryPlace(c, rect){
 function join(on){
   playing = on; document.body.classList.toggle('playing', on);
   document.getElementById('me').style.display = on ? '' : 'none';
-  playTx.textContent = on ? 'やめる' : '座って一局';
+  playTx.textContent = on ? 'やめる' : '参加する';
   if (on){
     var free = cells.filter(function(c){ return !c.g && c.t === 0 && c.i > 0 && c.i < cells.length - 1; });
     free.slice(-2).forEach(function(c){ c.t = 3; });
@@ -533,6 +522,9 @@ function join(on){
   }
   ghost();
 }
+var playBtn = el(UI,'g',{id:'play',tabindex:0,role:'button','aria-label':'参加する',transform:L('translate(600,724)', 'translate(310,862)')});
+el(playBtn,'rect',{x:-54,y:-15,width:108,height:30,rx:15,fill:'#fffdf8',stroke:P,'stroke-width':2,filter:'url(#sm)'});
+var playTx = tx(playBtn, 0, 5, '参加する', {'font-size':13,fill:P,'font-weight':700});
 playBtn.addEventListener('click', function(e){ e.stopPropagation(); join(!playing); });
 playBtn.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); join(!playing); } });
 
