@@ -139,6 +139,18 @@ footer .pol{display:flex; gap:2em}
 footer .pol a{text-decoration:underline}
 footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:28px clamp(16px,4vw,56px); font-size:11px; letter-spacing:.08em; color:var(--sub); border-top:1px solid var(--line)}
 
+/* AI ポリシー：フッターの見出しを押すと中身がポップアップで出る。地の色が移っても影響しないよう、色は直に書く */
+#aipol{cursor:pointer}
+.modal{position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:24px; background:rgba(27,16,34,.45); opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s}
+.modal.on{opacity:1; visibility:visible; transition:opacity .25s}
+.modal .card{position:relative; width:min(620px,100%); max-height:82vh; overflow:auto; background:#f2eee6; color:#1b1022; border-radius:4px; padding:clamp(32px,5vw,52px); box-shadow:0 24px 70px rgba(27,16,34,.35); transform:translateY(14px); transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.modal.on .card{transform:none}
+.modal .eye{font-family:"Archivo",sans-serif; font-weight:600; font-size:11px; letter-spacing:.3em; color:#654087; margin-bottom:12px}
+.modal .mttl{font-weight:900; font-size:26px; line-height:1.4; letter-spacing:.02em; margin-bottom:20px}
+.modal .mbody{font-size:15px; line-height:2; letter-spacing:.02em}
+.modal .x{position:absolute; top:12px; right:14px; width:38px; height:38px; display:grid; place-items:center; border:0; background:none; color:#1b1022; font-size:22px; line-height:1; cursor:pointer; border-radius:50%; transition:background .15s}
+.modal .x:hover,.modal .x:focus-visible{background:rgba(27,16,34,.08); outline:none}
+
 /* スマホ幅：ロゴの右に MENU。押すと四つが画面いっぱいに並ぶ */
 .mbtn{display:none; font-family:"Archivo",sans-serif; font-weight:600; font-size:12px; letter-spacing:.3em; color:var(--ink); background:none; border:0; padding:8px 0 8px 8px; cursor:pointer; position:relative; z-index:2}
 @media (max-width:760px){
@@ -216,6 +228,15 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
   <small data-c="copyright"></small>
 </footer>
 
+<div class="modal" id="aimodal" role="dialog" aria-modal="true" aria-labelledby="aimttl" aria-hidden="true">
+  <div class="card">
+    <button class="x" id="aiclose" type="button" aria-label="閉じる">×</button>
+    <p class="eye">AI POLICY</p>
+    <p class="mttl" id="aimttl"></p>
+    <div class="mbody" id="aibody"></div>
+  </div>
+</div>
+
 <script src="../content.js"></script>
 <script>
 /* 中身は ../content.js から（どの案も同じ文を使う）。下の動きより先に流し込む */
@@ -230,7 +251,21 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
   document.getElementById('co').insertAdjacentHTML('beforeend', A.company.map(function(r){ return '<dl><dt>' + r[0] + '</dt><dd>' + r[1] + (r[0] === '所在地' ? '<p class="acc">【アクセス】<br>' + A.access.join('<br>') + '</p>' : '') + '</dd></dl>'; }).join(''));
   var ml = document.getElementById('mail'); ml.href = A.contact.href; ml.textContent = A.contact.button;
   var pv = document.getElementById('privacy'); pv.href = A.privacy.href; pv.textContent = A.privacy.label;
-  document.getElementById('aipol').textContent = A.aiPolicy.title;   /* 文が来たら行き先をつける */
+  document.getElementById('aipol').textContent = A.aiPolicy.title;
+  /* AI ポリシー：フッターの見出しを押すと、中身がポップアップで出る（文が来たら content.js の aiPolicy.body を差し替え） */
+  (function(){
+    var aip = document.getElementById('aipol'), modal = document.getElementById('aimodal');
+    aip.setAttribute('role', 'button'); aip.tabIndex = 0;
+    document.getElementById('aimttl').textContent = A.aiPolicy.title;
+    document.getElementById('aibody').innerHTML = A.aiPolicy.body;
+    function open(){ modal.classList.add('on'); modal.setAttribute('aria-hidden', 'false'); document.getElementById('aiclose').focus(); }
+    function close(){ modal.classList.remove('on'); modal.setAttribute('aria-hidden', 'true'); aip.focus(); }
+    aip.addEventListener('click', open);
+    aip.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+    document.getElementById('aiclose').addEventListener('click', close);
+    modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+    addEventListener('keydown', function(e){ if (e.key === 'Escape' && modal.classList.contains('on')) close(); });
+  })();
 })();
 </script>
 
@@ -382,7 +417,7 @@ var PAL = [
   { bg:[242,238,230], ink:[27,16,34],   sub:[111,102,118] },   /* ALTER */
   { bg:[228,218,238], ink:[27,16,34],   sub:[95,83,112] },     /* PHILOSOPHY */
   { bg:[58,31,85],    ink:[244,238,250], sub:[199,182,220] },  /* SERVICE */
-  { bg:[73,53,92],    ink:[242,238,230], sub:[178,170,186] },  /* COMPANY：黒を明るく緩めるが、紫の色相は保つ（グレーにすると色相がズレる）。暗い見せ場は SERVICE 一つに */
+  { bg:[84,52,116],   ink:[242,238,230], sub:[182,170,200] },  /* COMPANY：黒を緩めつつ、くすませず澄んだ紫に（緑を下げて青紫を立てる）。暗い見せ場は SERVICE 一つに */
   { bg:[230,228,232], ink:[27,16,34],   sub:[96,90,102] }  /* CONTACT：黒から一気に明るくならない中間の明るさ。色はほとんど入れない灰色（落ち着いた、ニュートラルな場所） */
 ];
 function mix(a, b, t){ return 'rgb(' + a.map(function(v, i){ return Math.round(v + (b[i] - v) * t); }).join(',') + ')'; }
