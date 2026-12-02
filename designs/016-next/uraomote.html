@@ -197,9 +197,9 @@ var ENTRY = null, EXIT = null;
 
 /* ── 通った道を走る小さな電車：組み上がった道（入口→出口）を、できあがったあとにことこと走る ── */
 var trainG = el(board,'g',{id:'train'}); trainG.style.display = 'none';
-(function(){ var COL = ['#c8503a','#e08a52','#e08a52']; for (var i = 0; i < 3; i++){ var g = el(trainG,'g',{}), w = i ? 12 : 15;
-  el(g,'rect',{x:-w / 2,y:-4.5,width:w,height:9,rx:3,fill:COL[i],stroke:'#fff','stroke-width':1});
-  if (i === 0){ el(g,'rect',{x:1,y:-9,width:4,height:5,rx:1,fill:COL[0]}); el(g,'circle',{cx:5,cy:0,r:1.5,fill:'#ffe27a'}); } } })();
+(function(){ var COL = ['#c8503a','#e08a52','#e08a52']; for (var i = 0; i < 3; i++){ var g = el(trainG,'g',{}), w = i ? 19 : 23, h = 14;
+  el(g,'rect',{x:-w / 2,y:-h / 2,width:w,height:h,rx:4,fill:COL[i],stroke:'#fff','stroke-width':1.5});
+  if (i === 0){ el(g,'rect',{x:2,y:-h / 2 - 6,width:6,height:7,rx:1.5,fill:COL[0]}); el(g,'circle',{cx:8,cy:0,r:2.4,fill:'#ffe27a'}); } } })();
 var trainParts = [].slice.call(trainG.childNodes);
 var route = [], routeLen = 0, trainRAF = 0, trainT0 = 0;
 function buildRoute(){
@@ -211,20 +211,21 @@ function buildRoute(){
     route.push({ a:pts[i - 1], b:pts[i], len:len, ang:Math.atan2(dy, dx) * 180 / Math.PI, at:routeLen }); routeLen += len; }
 }
 function atDist(d){
-  d = ((d % routeLen) + routeLen) % routeLen;
-  for (var i = 0; i < route.length; i++){ var s = route[i]; if (d <= s.at + s.len || i === route.length - 1){ var k = s.len ? (d - s.at) / s.len : 0; return { x:s.a[0] + (s.b[0] - s.a[0]) * k, y:s.a[1] + (s.b[1] - s.a[1]) * k, ang:s.ang }; } }
-  return { x:0, y:0, ang:0 };
+  if (d <= 0){ var s0 = route[0]; return { x:s0.a[0], y:s0.a[1], ang:s0.ang }; }
+  for (var i = 0; i < route.length; i++){ var s = route[i]; if (d <= s.at + s.len){ var k = s.len ? (d - s.at) / s.len : 0; return { x:s.a[0] + (s.b[0] - s.a[0]) * k, y:s.a[1] + (s.b[1] - s.a[1]) * k, ang:s.ang }; } }
+  var last = route[route.length - 1]; return { x:last.b[0], y:last.b[1], ang:last.ang };
 }
 function stopTrain(){ if (trainRAF) cancelAnimationFrame(trainRAF); trainRAF = 0; trainG.style.display = 'none'; }
+/* 正解の道を引けたとき走るやつ：入口から出口まで一回だけ走り切って消える（周回しない） */
 function runTrain(){
   if (RM || !routeLen) return;
-  trainG.style.display = ''; trainT0 = 0;
-  var speed = routeLen / 2200, gap = 17;
+  trainG.style.display = ''; trainParts.forEach(function(g){ g.style.display = ''; }); trainT0 = 0;
+  var speed = routeLen / 2400, gap = 27, endD = routeLen + gap * (trainParts.length - 1) + 4;
   (function f(now){
     if (!trainT0) trainT0 = now;
     var head = (now - trainT0) * speed;
-    trainParts.forEach(function(g, i){ var p = atDist(head - i * gap); g.setAttribute('transform','translate(' + p.x + ',' + p.y + ') rotate(' + p.ang + ')'); });
-    trainRAF = requestAnimationFrame(f);
+    trainParts.forEach(function(g, i){ var d = head - i * gap; if (d >= routeLen){ g.style.display = 'none'; return; } var p = atDist(d); g.setAttribute('transform','translate(' + p.x + ',' + p.y + ') rotate(' + p.ang + ')'); });
+    if (head < endD) trainRAF = requestAnimationFrame(f); else stopTrain();
   })(performance.now());
 }
 
