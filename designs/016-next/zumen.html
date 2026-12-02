@@ -3,155 +3,214 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>株式会社アルターデザインコンサルティング（Alter Design Consulting）｜上流工程から伴走するAI ×ローコード開発支援</title>
-<!-- 別案2（2026-12-02、軽く）：折り畳まれた設計図がひらく。三つ折りのポスターが、押すと左右の翼を開いて展開する。
-     見た目は印刷物・設計図（生成りの紙、細い罫、計測の目盛、折り目の陰、差し色は紫一色）。珍しい作り＝紙を開く。文は ../content.js のまま。まだ荒い試し -->
+<!-- 別案3（2026-12-02、軽く／zumen を上書き）：生きた図。サイト＝動く図（節点と線）。
+     線を流れがずっと走り、節点に触ると反応が返り、押すと中身が開く。節点はつまんで動かせる。
+     見た目は細い線＋等幅の小さな字＋紫の差し色。見える化そのもの。文は ../content.js のまま。まだ荒い試し -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <style>
-:root{ --paper:#f1ece0; --panel:#f7f3ea; --ink:#241f1a; --sub:#7d756a; --ac:#654087; --line:#d9d1c1; --crease:rgba(40,28,10,.16); }
+:root{ --bg:#f2efe8; --ink:#241f1a; --sub:#837b70; --ac:#654087; --li:#9b6fd0; --line:#cfc8ba; }
 *{box-sizing:border-box; margin:0; padding:0}
 html,body{height:100%}
 body{background:
-    radial-gradient(60% 60% at 50% 44%, #f4efe4, var(--paper)),
-    repeating-linear-gradient(0deg, transparent 0 23px, rgba(101,64,135,.05) 23px 24px),
-    repeating-linear-gradient(90deg, transparent 0 23px, rgba(101,64,135,.05) 23px 24px);
-  color:var(--ink); font-family:"Zen Kaku Gothic New",sans-serif; line-height:1.9; overflow:hidden;
-  display:flex; flex-direction:column; min-height:100svh}
-.en{font-family:"Archivo",sans-serif}
+    radial-gradient(70% 70% at 50% 42%, #f6f3ec, var(--bg)),
+    radial-gradient(circle, rgba(101,64,135,.11) 1px, transparent 1.4px) 0 0/26px 26px;
+  color:var(--ink); font-family:"Zen Kaku Gothic New",sans-serif; overflow:hidden; display:flex; flex-direction:column; min-height:100svh}
+.en{font-family:"Archivo",sans-serif; letter-spacing:.04em}
 
-header{flex:none; display:flex; align-items:center; justify-content:space-between; padding:16px clamp(16px,4vw,40px); font-size:11px; letter-spacing:.14em; color:var(--sub)}
-.logo{display:flex; align-items:center; gap:9px; color:var(--ink)}
-.logo i{width:20px; height:20px; border-radius:50%; border:4px solid var(--ac); box-shadow:inset 0 0 0 1.5px #bb7eea}
-.logo b{font-weight:700; font-size:13px; letter-spacing:.02em}
-.sheetno{font-family:"Archivo",sans-serif}
+header{flex:none; display:flex; align-items:center; justify-content:space-between; padding:15px clamp(16px,4vw,40px); font-size:11px; letter-spacing:.14em; color:var(--sub); z-index:5}
+.logo{display:flex; align-items:center; gap:9px; color:var(--ink); text-decoration:none}
+.logo i{width:20px; height:20px; border-radius:50%; border:4px solid var(--ac); box-shadow:inset 0 0 0 1.5px var(--li)}
+.logo b{font-weight:700; font-size:13px}
+.hint{font-family:"Archivo",sans-serif; font-weight:500}
 
-.stage{flex:1; min-height:0; display:grid; place-items:center; padding:12px; perspective:2200px}
-.poster{display:flex; align-items:stretch; transform-style:preserve-3d;
-  filter:drop-shadow(0 18px 34px rgba(40,24,10,.22)); transition:filter .9s}
-.panel{position:relative; width:min(33vw,300px); min-height:min(64vh,500px);
-  background:var(--panel); border:1px solid var(--line); padding:clamp(16px,2.4vw,30px); overflow:hidden; backface-visibility:hidden}
-/* 計測の目盛・製図のかど */
-.panel::before{content:""; position:absolute; inset:9px; border:1px solid rgba(101,64,135,.22); pointer-events:none}
-.tick{position:absolute; left:9px; right:9px; top:16px; height:6px; pointer-events:none;
-  background:repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 13px)}
-.corner{position:absolute; width:12px; height:12px; border:2px solid var(--ac); pointer-events:none}
-.corner.tl{left:4px; top:4px; border-right:0; border-bottom:0}
-.corner.br{right:4px; bottom:4px; border-left:0; border-top:0}
+#net{flex:1; min-height:0; width:100%; display:block; touch-action:none}
+.edge{stroke:rgba(36,31,26,.26); stroke-width:1.2; transition:stroke .2s, stroke-width .2s}
+.edge.hl{stroke:var(--ac); stroke-width:2}
+.pulse{fill:var(--li); filter:drop-shadow(0 0 4px rgba(155,111,208,.7)); pointer-events:none}
+.node{cursor:pointer}
+.node .ring{fill:#fbf9f4; stroke:var(--ink); stroke-width:2; transition:stroke .2s, fill .2s, r .2s}
+.node .core{fill:var(--ink); transition:fill .2s, r .2s}
+.node.hub .ring{stroke:var(--ac)}
+.node.hub .core{fill:var(--ac)}
+.node .lab{font-family:"Zen Kaku Gothic New",sans-serif; font-weight:700; font-size:13px; fill:var(--ink); pointer-events:none}
+.node .en{font-size:9px; fill:var(--sub); font-weight:600}
+.node .labbg{fill:rgba(246,243,236,.86); stroke:var(--line); stroke-width:1; rx:4}
+.node:hover .ring,.node.hl .ring{stroke:var(--ac); fill:#fff}
+.node:hover .core,.node.hl .core{fill:var(--ac)}
+.node:hover .labbg,.node.hl .labbg{stroke:var(--ac)}
+.node.open .ring{fill:var(--ac); stroke:var(--ac)}
+.node.open .core{fill:#fff}
 
-/* 翼：折り目から開く */
-.wing{transition:transform .95s cubic-bezier(.3,.85,.25,1)}
-.wing.l{transform-origin:right center; transform:rotateY(-108deg)}
-.wing.r{transform-origin:left center; transform:rotateY(108deg)}
-.poster.open .wing{transform:rotateY(0)}
-/* 折り目の陰：中央パネルの両端 */
-.center{z-index:2}
-.center::after{content:""; position:absolute; top:0; bottom:0; left:0; right:0; pointer-events:none;
-  background:linear-gradient(90deg, var(--crease), transparent 7%, transparent 93%, var(--crease)); opacity:1; transition:opacity .9s}
-.poster.open .center::after{opacity:.28}
-/* 翼にも閉じているときの陰 */
-.wing::after{content:""; position:absolute; inset:0; pointer-events:none; background:rgba(40,24,10,.22); transition:opacity .8s}
-.poster.open .wing::after{opacity:0}
+/* 中身パネル：右から */
+#panel{position:fixed; top:0; right:0; height:100%; width:min(430px,92vw); background:#fbf9f4; border-left:1px solid var(--line);
+  box-shadow:-20px 0 50px rgba(40,24,10,.14); transform:translateX(100%); transition:transform .5s cubic-bezier(.3,.9,.25,1); z-index:6; display:flex; flex-direction:column}
+#panel.on{transform:none}
+#panel .top{display:flex; align-items:center; justify-content:space-between; padding:20px clamp(18px,3vw,30px) 0}
+#panel .kind{font-family:"Archivo",sans-serif; font-weight:700; font-size:11px; letter-spacing:.24em; color:var(--ac)}
+#panel .bd{overflow:auto; padding:10px clamp(18px,3vw,30px) 40px; flex:1}
+#panel h2{font-size:clamp(18px,2vw,24px); font-weight:900; line-height:1.5; margin:.3em 0 .8em}
+#panel h3{font-size:15px; font-weight:700; line-height:1.6; margin:1.3em 0 .3em; color:var(--ink)}
+#panel p,#panel dd{font-size:13.5px; line-height:1.95; color:#3a332b}
+#panel p + p{margin-top:.7em}
+#panel dl{display:grid; grid-template-columns:6.5em 1fr; gap:3px 12px; font-size:13px; padding:8px 0; border-top:1px solid var(--line)}
+#panel dt{color:var(--sub); font-weight:700}
+#panel .acc{font-size:12.5px; color:var(--sub)}
+#panel a.btn{display:inline-flex; margin-top:1.2em; padding:11px 26px; background:var(--ac); color:#fff; text-decoration:none; font-size:13px; letter-spacing:.1em; border-radius:3px}
+#x{width:34px; height:34px; border:0; border-radius:50%; background:none; font-size:20px; color:var(--sub); cursor:pointer}
+#x:hover{background:#f1eaf6}
 
-/* 中身 */
-.kick{font-family:"Archivo",sans-serif; font-weight:700; font-size:11px; letter-spacing:.28em; color:var(--ac); display:flex; gap:10px; align-items:baseline}
-.kick b{font-size:22px; line-height:1}
-.jp{font-size:12px; letter-spacing:.1em; color:var(--sub); margin-top:3px}
-hr{border:0; border-top:1px solid var(--line); margin:16px 0}
-.dash{border:0; border-top:1px dashed var(--ac); opacity:.5; margin:14px 0}
-
-/* 中央＝表紙／展開時は真ん中 */
-.center .mark{width:46px; height:46px; border-radius:50%; border:7px solid var(--ac); box-shadow:inset 0 0 0 3px #bb7eea; margin:6px 0 20px}
-.center .name{font-family:"Archivo",sans-serif; font-weight:700; letter-spacing:.02em; font-size:15px}
-.center .name small{display:block; font-size:10px; letter-spacing:.24em; color:var(--sub)}
-.center h1{font-size:clamp(19px,2.2vw,26px); font-weight:900; line-height:1.5; letter-spacing:.01em; margin:22px 0 14px}
-.center .lead{font-size:13px; color:var(--sub); max-width:24em}
-.open-cue{margin-top:26px; display:inline-flex; align-items:center; gap:8px; font-family:"Archivo",sans-serif; font-weight:700; font-size:12px; letter-spacing:.14em; color:var(--ac); transition:opacity .4s}
-.open-cue span{animation:pp 1.8s ease-in-out infinite}
-@keyframes pp{50%{transform:translateX(5px)}}
-.poster.open .open-cue{opacity:0}
-
-/* 左翼＝企業理念 */
-.l h2{font-size:clamp(16px,1.8vw,21px); font-weight:900; line-height:1.55; margin:18px 0 12px}
-.l p{font-size:12.5px; color:#3a332b}
-
-/* 右翼＝サービス＋お問い合わせ */
-.svc{list-style:none; margin-top:14px}
-.svc li{display:grid; grid-template-columns:2.2em 1fr; gap:4px; padding:10px 0; border-top:1px solid var(--line); font-size:13px; line-height:1.55}
-.svc li:last-of-type{border-bottom:1px solid var(--line)}
-.svc .n{font-family:"Archivo",sans-serif; font-weight:700; color:var(--ac); font-size:12px}
-.contact{margin-top:18px}
-.contact .btn{display:inline-flex; margin-top:10px; padding:9px 22px; border:1.5px solid var(--ac); border-radius:2px; color:var(--ac); text-decoration:none; font-size:12px; letter-spacing:.12em; font-weight:700}
-.contact .btn:hover{background:var(--ac); color:#fff}
-
-footer{flex:none; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px clamp(16px,4vw,40px); font-size:11px; color:var(--sub)}
+footer{flex:none; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:9px clamp(16px,4vw,40px); font-size:11px; color:var(--sub); z-index:5}
 footer a{color:inherit}
-
-@media (max-width:760px){
-  body{overflow:auto}
-  .poster{flex-direction:column; perspective:none}
-  .panel{width:min(90vw,420px); min-height:auto}
-  .wing.l,.wing.r{transform-origin:center top; transform:rotateX(-100deg); height:0; overflow:hidden}
-  .poster.open .wing{transform:none; height:auto}
-}
-@media (prefers-reduced-motion:reduce){ .wing,.center::after,.wing::after,.poster{transition:none} .open-cue span{animation:none} }
+@media (prefers-reduced-motion:reduce){ .edge,.node .ring,.node .core{transition:none} }
 </style>
 
 <header>
-  <a class="logo" href="#" onclick="return false"><i></i><b>Alter Design<small style="display:block;font-size:9px;letter-spacing:.2em;font-weight:400">consulting</small></b></a>
-  <span class="sheetno">DWG&nbsp;No.&nbsp;ADC-01 &nbsp;/&nbsp; SCALE 1:1</span>
+  <a class="logo" href="#" onclick="return false"><i></i><b>Alter&nbsp;Design</b></a>
+  <span class="hint">触れると流れが走り、押すと開く。節点はつまんで動かせる</span>
 </header>
 
-<div class="stage">
-  <div class="poster" id="poster" role="button" tabindex="0" aria-label="設計図をひらく">
-    <div class="panel wing l">
-      <i class="tick"></i><i class="corner tl"></i><i class="corner br"></i>
-      <p class="kick"><b>01</b>PHILOSOPHY<span class="jp"></span></p>
-      <h2 id="ph-head"></h2>
-      <p id="ph-body"></p>
-    </div>
-    <div class="panel center">
-      <i class="corner tl"></i><i class="corner br"></i>
-      <div class="mark"></div>
-      <p class="name">Alter Design<small>CONSULTING</small></p>
-      <h1 id="catch"></h1>
-      <p class="lead" id="lead"></p>
-      <p class="open-cue">ひらく<span>▸▸</span></p>
-    </div>
-    <div class="panel wing r">
-      <i class="tick"></i><i class="corner tl"></i><i class="corner br"></i>
-      <p class="kick"><b>02</b>SERVICE</p>
-      <ul class="svc" id="svc"></ul>
-      <div class="contact">
-        <p class="kick"><b>03</b>CONTACT</p>
-        <a class="btn" id="mail"></a>
-      </div>
-    </div>
-  </div>
-</div>
+<svg id="net" aria-label="アルターデザインの仕組みの図"></svg>
 
 <footer>
   <a id="privacy" target="_blank" rel="noopener"></a>
   <small id="copy"></small>
 </footer>
 
+<aside id="panel" aria-live="polite">
+  <div class="top"><span class="kind" id="p-kind"></span><button id="x" type="button" aria-label="閉じる">×</button></div>
+  <div class="bd"><h2 id="p-h"></h2><div id="p-body"></div></div>
+</aside>
+
 <script src="../content.js"></script>
 <script>
 (function(){
-  var A = window.ADC;
-  document.getElementById('catch').innerHTML = A.catch;
-  document.getElementById('lead').textContent = A.lead;
-  document.querySelector('.l .jp').textContent = '企業理念';
-  document.getElementById('ph-head').textContent = A.philosophy.head;
-  document.getElementById('ph-body').innerHTML = A.philosophy.body.split('<br>').slice(0,2).join('<br>');
-  document.getElementById('svc').innerHTML = A.services.map(function(s, i){
-    return '<li><span class="n">0' + (i+1) + '</span>' + s.title + '</li>'; }).join('');
-  var mail = document.getElementById('mail'); mail.href = A.contact.href; mail.textContent = A.contact.button;
-  var pv = document.getElementById('privacy'); pv.href = A.privacy.href; pv.textContent = A.privacy.label;
+  var NS = 'http://www.w3.org/2000/svg', A = window.ADC, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(p, t, a){ var e = document.createElementNS(NS, t); for (var k in a) if (a[k] != null) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  var svg = document.getElementById('net');
+  document.getElementById('privacy').href = A.privacy.href; document.getElementById('privacy').textContent = A.privacy.label;
   document.getElementById('copy').textContent = A.copyright;
 
-  var poster = document.getElementById('poster');
-  function toggle(){ poster.classList.toggle('open'); poster.setAttribute('aria-label', poster.classList.contains('open') ? '設計図をとじる' : '設計図をひらく'); }
-  poster.addEventListener('click', toggle);
-  poster.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
+  /* ── 中身（../content.js から） ── */
+  var biz = (A.company.filter(function(r){ return r[0] === '事業内容'; })[0] || [,''])[1];
+  var C = {
+    core: { kind:'CORE', n:'Alter Design Consulting', h:'<h3>' + A.catch.replace(/<br>/g,'') + '</h3><p>' + A.lead + '</p>' + (biz ? '<p>' + biz + '</p>' : '') },
+    book: { kind:'PHILOSOPHY', n:A.philosophy.title, h:'<h3>' + A.philosophy.head + '</h3><p>' + A.philosophy.body + '</p>' },
+    company: { kind:'COMPANY', n:'会社概要', h:'<dl>' + A.company.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + r[1] + (r[0] === '所在地' ? '<p class="acc">【アクセス】<br>' + A.access.join('<br>') + '</p>' : '') + '</dd>'; }).join('') + '</dl>' },
+    contact: { kind:'CONTACT', n:'お問い合わせ', h:'<p>' + A.contact.body + '</p><a class="btn" href="' + A.contact.href + '">' + A.contact.button + '</a>' },
+    svc: { kind:'SERVICE', n:A.servicesTitle, h:A.services.map(function(s){ return '<h3>' + s.title + '</h3><p>' + s.body + '</p>'; }).join('') }
+  };
+  A.services.forEach(function(s, i){ C['s' + i] = { kind:'SERVICE 0' + (i+1), n:s.title, h:'<p>' + s.body + '</p>' }; });
+
+  /* ── 節点と線（位置は 1200×760 の図の座標。画面に合わせて伸縮） ── */
+  var W = 1200, H = 760;
+  var N = [
+    { id:'core', x:570, y:400, en:'ALTER', jp:'Alter Design', hub:1 },
+    { id:'book', x:300, y:210, en:'PHILOSOPHY', jp:'企業理念' },
+    { id:'company', x:300, y:600, en:'COMPANY', jp:'会社概要' },
+    { id:'contact', x:600, y:660, en:'CONTACT', jp:'お問い合わせ' },
+    { id:'svc', x:850, y:250, en:'SERVICE', jp:'サービス', hub:1 },
+    { id:'s0', x:1055, y:135, en:'01', jp:'人間中心の開発' },
+    { id:'s1', x:1120, y:330, en:'02', jp:'意思決定支援' },
+    { id:'s2', x:1030, y:500, en:'03', jp:'組織設計支援' },
+    { id:'s3', x:845, y:560, en:'04', jp:'地域デジタル' }
+  ];
+  var byId = {}; N.forEach(function(n){ byId[n.id] = n; n.vx = 0; n.vy = 0; n.ph = N.indexOf(n) * 1.7; });
+  var E = [
+    ['core','book'],['core','company'],['core','contact'],['core','svc'],
+    ['svc','s0'],['svc','s1'],['svc','s2'],['svc','s3'],
+    ['contact','company'],['s3','contact'],['book','core']
+  ].map(function(p){ return { a:byId[p[0]], b:byId[p[1]] }; });
+
+  /* マップ：各節点がつながっている相手と線 */
+  N.forEach(function(n){ n.edges = []; n.adj = []; });
+  E.forEach(function(e){ e.a.edges.push(e); e.b.edges.push(e); e.a.adj.push(e.b); e.b.adj.push(e.a); });
+
+  /* ── 描画 ── */
+  var gEdge = el(svg,'g',{}), gPulse = el(svg,'g',{}), gNode = el(svg,'g',{});
+  E.forEach(function(e){ e.line = el(gEdge,'line',{'class':'edge'}); });
+  N.forEach(function(n){
+    var g = el(gNode,'g',{'class':'node' + (n.hub ? ' hub' : ''),tabindex:0,role:'button','aria-label':n.jp}); n.g = g;
+    n.lab = el(g,'g',{});
+    n.labbg = el(n.lab,'rect',{'class':'labbg',rx:4});
+    n.tEn = el(n.lab,'text',{'class':'en','text-anchor':'middle'}); n.tEn.textContent = n.en;
+    n.tJp = el(n.lab,'text',{'class':'lab','text-anchor':'middle'}); n.tJp.textContent = n.jp;
+    n.ring = el(g,'circle',{'class':'ring',r:n.hub ? 13 : 9});
+    n.core = el(g,'circle',{'class':'core',r:n.hub ? 4.5 : 3});
+    g.addEventListener('pointerenter', function(){ hl(n, true); });
+    g.addEventListener('pointerleave', function(){ if (!drag) hl(n, false); });
+    g.addEventListener('pointerdown', function(e){ down(n, e); });
+    g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openN(n); } });
+  });
+  /* ラベルの位置：節点ごとに外側へ逃がす */
+  N.forEach(function(n){
+    var bb = n.tJp.getBBox(), w = Math.max(bb.width, n.tEn.getBBox().width) + 18;
+    var below = n.y < H * .5 || n.id === 'contact';
+    n.loff = below ? 30 : -46;   /* ラベルを下か上に */
+    n.labbg.setAttribute('width', w); n.labbg.setAttribute('height', 32); n.labbg.setAttribute('x', -w / 2);
+    n.tEn.setAttribute('y', 11); n.tJp.setAttribute('y', 24);
+    n.labbg.setAttribute('y', 0);
+  });
+
+  function hl(n, on){
+    n.g.classList.toggle('hl', on);
+    n.edges.forEach(function(e){ e.line.classList.toggle('hl', on); if (on) burst(e, e.a === n); });
+    n.adj.forEach(function(m){ m.g.classList.toggle('hl', on); });
+  }
+
+  /* ── 流れ（パルス）：線の上を走る点。ずっと流れ続ける＋触ると増える ── */
+  var pulses = [];
+  function spawn(e, dir){ pulses.push({ e:e, t:dir ? 0 : 1, d:dir ? 1 : -1, sp:(.5 + Math.random() * .5), c:el(gPulse,'circle',{'class':'pulse',r:3}) }); }
+  function burst(e, dir){ if (RM) return; spawn(e, dir); }
+  var emit = 0;
+  function pos(n){ return [n.x + (n.dx || 0), n.y + (n.dy || 0)]; }
+
+  var t0 = performance.now();
+  function frame(now){
+    var dt = Math.min(40, now - (frame.last || now)); frame.last = now; var el2 = (now - t0) / 1000;
+    /* 節点のゆらぎ（つまんでいる間は追従） */
+    N.forEach(function(n){
+      if (n === drag){ n.dx = dragPt[0] - n.x; n.dy = dragPt[1] - n.y; return; }
+      if (!RM){ n.dx = Math.sin(el2 * .6 + n.ph) * 5; n.dy = Math.cos(el2 * .5 + n.ph * 1.3) * 5; }
+      else { n.dx = n.dy = 0; }
+    });
+    N.forEach(function(n){ var p = pos(n); n.g.setAttribute('transform', 'translate(' + p[0] + ',' + p[1] + ')');
+      n.lab.setAttribute('transform', 'translate(0,' + n.loff + ')'); });
+    E.forEach(function(e){ var a = pos(e.a), b = pos(e.b); e.line.setAttribute('x1', a[0]); e.line.setAttribute('y1', a[1]); e.line.setAttribute('x2', b[0]); e.line.setAttribute('y2', b[1]); });
+    /* ずっと流れる：ときどきランダムな線に一つ */
+    if (!RM){ emit += dt; if (emit > 520){ emit = 0; spawn(E[Math.random() * E.length | 0], Math.random() < .5); } }
+    for (var i = pulses.length - 1; i >= 0; i--){ var p = pulses[i]; p.t += p.d * p.sp * dt / 1000;
+      if (p.t < 0 || p.t > 1){ p.c.remove(); pulses.splice(i, 1); continue; }
+      var a = pos(p.e.a), b = pos(p.e.b), x = a[0] + (b[0] - a[0]) * p.t, y = a[1] + (b[1] - a[1]) * p.t;
+      p.c.setAttribute('cx', x); p.c.setAttribute('cy', y); }
+    requestAnimationFrame(frame);
+  }
+  if (RM){ N.forEach(function(n){ n.dx = n.dy = 0; var p = pos(n); n.g.setAttribute('transform','translate(' + p[0] + ',' + p[1] + ')'); n.lab.setAttribute('transform','translate(0,' + n.loff + ')'); });
+    E.forEach(function(e){ var a = pos(e.a), b = pos(e.b); e.line.setAttribute('x1',a[0]); e.line.setAttribute('y1',a[1]); e.line.setAttribute('x2',b[0]); e.line.setAttribute('y2',b[1]); }); }
+  else requestAnimationFrame(frame);
+
+  /* ── つまんで動かす ── */
+  var drag = null, dragPt = null, moved = false;
+  function toSvg(ev){ var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var m = svg.getScreenCTM().inverse(); var q = pt.matrixTransform(m); return [q.x, q.y]; }
+  function down(n, ev){ ev.preventDefault(); drag = n; moved = false; dragPt = toSvg(ev); n.g.setAttribute('pointer-events', 'none');
+    n.edges.forEach(function(e){ burst(e, e.a === n); });   /* つまむと流れが走る */ }
+  svg.addEventListener('pointermove', function(ev){ if (!drag) return; var p = toSvg(ev); if (Math.hypot(p[0] - dragPt[0], p[1] - dragPt[1]) > 3) moved = true; dragPt = p; });
+  addEventListener('pointerup', function(ev){ if (!drag) return; var n = drag; n.x += n.dx || 0; n.y += n.dy || 0; n.dx = n.dy = 0; n.g.setAttribute('pointer-events', ''); drag = null;
+    if (!moved) openN(n); else hl(n, false); });
+
+  /* ── 中身を開く ── */
+  var panel = document.getElementById('panel'), opened = null;
+  function openN(n){ var c = C[n.id]; if (!c) return;
+    if (opened) opened.g.classList.remove('open'); opened = n; n.g.classList.add('open');
+    document.getElementById('p-kind').textContent = c.kind; document.getElementById('p-h').textContent = c.n; document.getElementById('p-body').innerHTML = c.h;
+    panel.querySelector('.bd').scrollTop = 0; panel.classList.add('on');
+    n.edges.forEach(function(e){ burst(e, e.a === n); });
+  }
+  function close(){ panel.classList.remove('on'); if (opened){ opened.g.classList.remove('open'); opened = null; } }
+  document.getElementById('x').addEventListener('click', close);
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+
+  function fit(){ svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+  fit();
 })();
 </script>
