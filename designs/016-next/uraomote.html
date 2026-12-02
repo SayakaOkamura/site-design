@@ -354,7 +354,7 @@ if (PT){ mug(65, 800, '#f3efe6'); mug(555, 800, '#d9cfe6'); } else { mug(160, 62
 /* お菓子：クッキーの皿と、開けた袋 */
 var plate = el(MESS,'g',{transform:L('translate(712,150)', 'translate(150,850)'),filter:'url(#sm)'}); el(plate,'circle',{r:26,fill:'#fbfaf6',stroke:'#e4ded2','stroke-width':1.5});
 [[-8,-6,0],[9,-3,1],[-1,10,2]].forEach(function(c){ el(plate,'circle',{cx:c[0],cy:c[1],r:9,fill:'#d9a464'}); el(plate,'circle',{cx:c[0] - 2,cy:c[1] - 2,r:1.6,fill:'#6b3e1e'}); el(plate,'circle',{cx:c[0] + 3,cy:c[1] + 2,r:1.4,fill:'#6b3e1e'}); });
-var BG = [-300,-300];   /* お菓子の袋とこぼれは外した（ごちゃごちゃ対策） */
+var BG = L([236,676], [-300,-300]);   /* お菓子の袋（横長のみ。縦長は卓の外） */
 var bag = el(MESS,'g',{transform:'translate(' + BG + ') rotate(-18)',filter:'url(#sm)'});
 el(bag,'path',{d:'M-34 -22 L30 -24 L34 20 L-30 24 Z',fill:'#d99a2b'}); el(bag,'path',{d:'M-34 -22 L30 -24 L31 -16 L-33 -14 Z',fill:'#b87f1f'}); el(bag,'circle',{cx:0,cy:2,r:11,fill:'#fffdf8'});
 [[40,8],[46,-6],[38,22]].forEach(function(c){ el(MESS,'ellipse',{cx:BG[0] + c[0],cy:BG[1] + c[1],rx:6,ry:4.5,fill:'#f0c46a',transform:'rotate(' + c[0] + ' ' + (BG[0] + c[0]) + ' ' + (BG[1] + c[1]) + ')'}); });
