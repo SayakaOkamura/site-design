@@ -27,6 +27,7 @@
 - **着替えるやつ** tabs.html、**裏返すやつ** reversible.html も外す。本人「着替えるやつ、裏返すやつも消して」
 - **ボドゲ（卓）**：一覧で「卓」と名のつく案を順に数え、2つ目・3つ目だけ残す。本人「ボドゲは2と3だけ残して」「順に並んでる中で2つ目と3つ目の卓と名がついたやつ」。1つ目 bodoge.html（元の卓）を外し、2つ目 bodoge2d.html（質感版）・3つ目 uraomote.html（組み上げる卓）を残す
 - **紐** wa.html（ほどけて輪になる紐）も外す。本人「紐もいらないや」。元ネタ＝015 opening.html の保留案
+- **すごろく** sugoroku2.html（最後に残っていたサイコロで進む版）も外す。本人「すごろくもいらないな」。ボドゲを詰める方へ。これで卓系は bodoge2d と uraomote の二つに
 - 残す側：kumikae・window・hodoku・bodoge2d・sugoroku2・uraomote
 - hodoku2.html（「なんか変」＋センスのいい下地の試し）も同日に削除し、hodoku に一本化
 
