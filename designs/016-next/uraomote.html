@@ -559,6 +559,7 @@ function spot(){
 }
 function current(k){ menu.forEach(function(b){ var bk = b.getAttribute('data-k'); b.setAttribute('aria-current', bk === k || (k && 'abcd'.indexOf(k) >= 0 && bk === 'svc') ? 'true' : 'false'); }); }
 function open(k, from){
+  if (document.body.classList.contains('open') && card.dataset.k === k){ close(); return; }   /* 同じ物／メニューをもう一回押すと閉じる */
   var c = C[k]; opener = from || null; spot(); card.dataset.k = k;
   card.querySelector('.band').style.background = c.c;
   card.querySelector('.kind').textContent = c.kind;
@@ -596,7 +597,7 @@ menu.forEach(function(b){
   var k = b.getAttribute('data-k');
   function lit(on){ groups(k).forEach(function(g){ g.classList.toggle('lit', on); }); }
   b.addEventListener('mouseenter', function(){ lit(true); }); b.addEventListener('mouseleave', function(){ lit(false); });
-  b.addEventListener('focus', function(){ lit(true); }); b.addEventListener('blur', function(){ lit(false); });
+  b.addEventListener('focus', function(){ if (b.matches(':focus-visible')) lit(true); }); b.addEventListener('blur', function(){ lit(false); });
   b.addEventListener('click', function(){ lit(false); open(k, b); });
 });
 document.getElementById('x').addEventListener('click', close);
