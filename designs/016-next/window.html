@@ -105,8 +105,15 @@ body[data-t="night"]{--wall:#140720; --sky:#2a0e3e; --orb:#ece2f6; --cloud:#6540
 .bird path{animation:flap .5s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:50% 100%}
 @keyframes flap{to{transform:scaleY(.4)}}
 /* ずっと続く小さな動き（居る数十秒でも「動いている」が見えるように） */
-.lw.twk{animation:twk 6s ease-in-out infinite; animation-delay:var(--d,0s)}
+.lw.twk{animation:twk 4s ease-in-out infinite; animation-delay:var(--d,0s)}
 @keyframes twk{0%,100%{opacity:calc(var(--lit) * .85)} 50%{opacity:calc(var(--lit) * .18)}}
+/* ゆるい拍（グルーヴ）：灯りと鉢が同じ遅い拍でそっと脈打つ。部屋全体が静かにノッている */
+.plantbob{transform-box:fill-box; animation:bob 2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)} 50%{transform:translateY(-1.6px)}}
+.glow{animation:beatGlow 2s ease-in-out infinite}
+@keyframes beatGlow{0%,100%{opacity:var(--glow)} 50%{opacity:calc(var(--glow) * 1.55)}}
+.sunp{animation:beatSun 4s ease-in-out infinite}
+@keyframes beatSun{0%,100%{opacity:var(--sunA)} 50%{opacity:calc(var(--sunA) * 1.5)}}
 /* ノート PC の画面：薄い行とカーソル。カーソルは常に点滅し、ときどき一行タイプされる（働いている気配） */
 .sln{fill:#2a0e3e; opacity:.5}
 .caret{fill:#2a0e3e; animation:blink 1.1s steps(1,end) infinite}
@@ -247,7 +254,7 @@ body.open footer,body.open .keys{opacity:0; pointer-events:none}
   <rect class="deskf" x="470" y="640" width="1130" height="1400"/>
   <polygon class="sunp" points="830,595 1250,595 1120,640 660,640"/>
   <!-- 鉢 -->
-  <g>
+  <g class="plantbob">
   <g class="leaves">
     <polygon class="leaf" points="815,513 826,540 815,567 804,540" transform="rotate(-25 815 540)"/><polygon class="leaf" points="847,509 858,536 847,563 836,536" transform="rotate(22 847 536)"/>
     <polygon class="leaf" points="831,488 842,522 831,556 820,522" transform="rotate(0 831 522)"/><polygon class="leaf" points="803,536 813,557 803,578 793,557" transform="rotate(-58 803 557)"/><polygon class="leaf" points="860,533 870,554 860,575 850,554" transform="rotate(55 860 554)"/>
