@@ -603,7 +603,7 @@ document.getElementById('x').addEventListener('click', close);
 svg.addEventListener('click', function(e){ if (document.body.classList.contains('open') && !e.target.closest('.it')) close(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
 
-function base(){ svg.setAttribute('viewBox', PT ? '0 0 620 930' : innerHeight < 700 && innerWidth > innerHeight ? '70 64 1060 676' : '0 0 1200 800'); }
+function base(){ svg.setAttribute('viewBox', PT ? '0 0 620 930' : '0 0 1200 800'); }
 base(); addEventListener('resize', function(){ if ((innerWidth < innerHeight) !== PT){ location.reload(); return; } base(); if (document.body.classList.contains('open')) spot(); });
 })();
 </script>
