@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>株式会社アルターデザインコンサルティング（Alter Design Consulting）｜上流工程から伴走するAI ×ローコード開発支援</title>
+<!-- 別案2（2026-12-02、軽く）：折り畳まれた設計図がひらく。三つ折りのポスターが、押すと左右の翼を開いて展開する。
+     見た目は印刷物・設計図（生成りの紙、細い罫、計測の目盛、折り目の陰、差し色は紫一色）。珍しい作り＝紙を開く。文は ../content.js のまま。まだ荒い試し -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{ --paper:#f1ece0; --panel:#f7f3ea; --ink:#241f1a; --sub:#7d756a; --ac:#654087; --line:#d9d1c1; --crease:rgba(40,28,10,.16); }
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{height:100%}
+body{background:
+    radial-gradient(60% 60% at 50% 44%, #f4efe4, var(--paper)),
+    repeating-linear-gradient(0deg, transparent 0 23px, rgba(101,64,135,.05) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, rgba(101,64,135,.05) 23px 24px);
+  color:var(--ink); font-family:"Zen Kaku Gothic New",sans-serif; line-height:1.9; overflow:hidden;
+  display:flex; flex-direction:column; min-height:100svh}
+.en{font-family:"Archivo",sans-serif}
+
+header{flex:none; display:flex; align-items:center; justify-content:space-between; padding:16px clamp(16px,4vw,40px); font-size:11px; letter-spacing:.14em; color:var(--sub)}
+.logo{display:flex; align-items:center; gap:9px; color:var(--ink)}
+.logo i{width:20px; height:20px; border-radius:50%; border:4px solid var(--ac); box-shadow:inset 0 0 0 1.5px #bb7eea}
+.logo b{font-weight:700; font-size:13px; letter-spacing:.02em}
+.sheetno{font-family:"Archivo",sans-serif}
+
+.stage{flex:1; min-height:0; display:grid; place-items:center; padding:12px; perspective:2200px}
+.poster{display:flex; align-items:stretch; transform-style:preserve-3d;
+  filter:drop-shadow(0 18px 34px rgba(40,24,10,.22)); transition:filter .9s}
+.panel{position:relative; width:min(33vw,300px); min-height:min(64vh,500px);
+  background:var(--panel); border:1px solid var(--line); padding:clamp(16px,2.4vw,30px); overflow:hidden; backface-visibility:hidden}
+/* 計測の目盛・製図のかど */
+.panel::before{content:""; position:absolute; inset:9px; border:1px solid rgba(101,64,135,.22); pointer-events:none}
+.tick{position:absolute; left:9px; right:9px; top:16px; height:6px; pointer-events:none;
+  background:repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 13px)}
+.corner{position:absolute; width:12px; height:12px; border:2px solid var(--ac); pointer-events:none}
+.corner.tl{left:4px; top:4px; border-right:0; border-bottom:0}
+.corner.br{right:4px; bottom:4px; border-left:0; border-top:0}
+
+/* 翼：折り目から開く */
+.wing{transition:transform .95s cubic-bezier(.3,.85,.25,1)}
+.wing.l{transform-origin:right center; transform:rotateY(-108deg)}
+.wing.r{transform-origin:left center; transform:rotateY(108deg)}
+.poster.open .wing{transform:rotateY(0)}
+/* 折り目の陰：中央パネルの両端 */
+.center{z-index:2}
+.center::after{content:""; position:absolute; top:0; bottom:0; left:0; right:0; pointer-events:none;
+  background:linear-gradient(90deg, var(--crease), transparent 7%, transparent 93%, var(--crease)); opacity:1; transition:opacity .9s}
+.poster.open .center::after{opacity:.28}
+/* 翼にも閉じているときの陰 */
+.wing::after{content:""; position:absolute; inset:0; pointer-events:none; background:rgba(40,24,10,.22); transition:opacity .8s}
+.poster.open .wing::after{opacity:0}
+
+/* 中身 */
+.kick{font-family:"Archivo",sans-serif; font-weight:700; font-size:11px; letter-spacing:.28em; color:var(--ac); display:flex; gap:10px; align-items:baseline}
+.kick b{font-size:22px; line-height:1}
+.jp{font-size:12px; letter-spacing:.1em; color:var(--sub); margin-top:3px}
+hr{border:0; border-top:1px solid var(--line); margin:16px 0}
+.dash{border:0; border-top:1px dashed var(--ac); opacity:.5; margin:14px 0}
+
+/* 中央＝表紙／展開時は真ん中 */
+.center .mark{width:46px; height:46px; border-radius:50%; border:7px solid var(--ac); box-shadow:inset 0 0 0 3px #bb7eea; margin:6px 0 20px}
+.center .name{font-family:"Archivo",sans-serif; font-weight:700; letter-spacing:.02em; font-size:15px}
+.center .name small{display:block; font-size:10px; letter-spacing:.24em; color:var(--sub)}
+.center h1{font-size:clamp(19px,2.2vw,26px); font-weight:900; line-height:1.5; letter-spacing:.01em; margin:22px 0 14px}
+.center .lead{font-size:13px; color:var(--sub); max-width:24em}
+.open-cue{margin-top:26px; display:inline-flex; align-items:center; gap:8px; font-family:"Archivo",sans-serif; font-weight:700; font-size:12px; letter-spacing:.14em; color:var(--ac); transition:opacity .4s}
+.open-cue span{animation:pp 1.8s ease-in-out infinite}
+@keyframes pp{50%{transform:translateX(5px)}}
+.poster.open .open-cue{opacity:0}
+
+/* 左翼＝企業理念 */
+.l h2{font-size:clamp(16px,1.8vw,21px); font-weight:900; line-height:1.55; margin:18px 0 12px}
+.l p{font-size:12.5px; color:#3a332b}
+
+/* 右翼＝サービス＋お問い合わせ */
+.svc{list-style:none; margin-top:14px}
+.svc li{display:grid; grid-template-columns:2.2em 1fr; gap:4px; padding:10px 0; border-top:1px solid var(--line); font-size:13px; line-height:1.55}
+.svc li:last-of-type{border-bottom:1px solid var(--line)}
+.svc .n{font-family:"Archivo",sans-serif; font-weight:700; color:var(--ac); font-size:12px}
+.contact{margin-top:18px}
+.contact .btn{display:inline-flex; margin-top:10px; padding:9px 22px; border:1.5px solid var(--ac); border-radius:2px; color:var(--ac); text-decoration:none; font-size:12px; letter-spacing:.12em; font-weight:700}
+.contact .btn:hover{background:var(--ac); color:#fff}
+
+footer{flex:none; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px clamp(16px,4vw,40px); font-size:11px; color:var(--sub)}
+footer a{color:inherit}
+
+@media (max-width:760px){
+  body{overflow:auto}
+  .poster{flex-direction:column; perspective:none}
+  .panel{width:min(90vw,420px); min-height:auto}
+  .wing.l,.wing.r{transform-origin:center top; transform:rotateX(-100deg); height:0; overflow:hidden}
+  .poster.open .wing{transform:none; height:auto}
+}
+@media (prefers-reduced-motion:reduce){ .wing,.center::after,.wing::after,.poster{transition:none} .open-cue span{animation:none} }
+</style>
+
+<header>
+  <a class="logo" href="#" onclick="return false"><i></i><b>Alter Design<small style="display:block;font-size:9px;letter-spacing:.2em;font-weight:400">consulting</small></b></a>
+  <span class="sheetno">DWG&nbsp;No.&nbsp;ADC-01 &nbsp;/&nbsp; SCALE 1:1</span>
+</header>
+
+<div class="stage">
+  <div class="poster" id="poster" role="button" tabindex="0" aria-label="設計図をひらく">
+    <div class="panel wing l">
+      <i class="tick"></i><i class="corner tl"></i><i class="corner br"></i>
+      <p class="kick"><b>01</b>PHILOSOPHY<span class="jp"></span></p>
+      <h2 id="ph-head"></h2>
+      <p id="ph-body"></p>
+    </div>
+    <div class="panel center">
+      <i class="corner tl"></i><i class="corner br"></i>
+      <div class="mark"></div>
+      <p class="name">Alter Design<small>CONSULTING</small></p>
+      <h1 id="catch"></h1>
+      <p class="lead" id="lead"></p>
+      <p class="open-cue">ひらく<span>▸▸</span></p>
+    </div>
+    <div class="panel wing r">
+      <i class="tick"></i><i class="corner tl"></i><i class="corner br"></i>
+      <p class="kick"><b>02</b>SERVICE</p>
+      <ul class="svc" id="svc"></ul>
+      <div class="contact">
+        <p class="kick"><b>03</b>CONTACT</p>
+        <a class="btn" id="mail"></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <a id="privacy" target="_blank" rel="noopener"></a>
+  <small id="copy"></small>
+</footer>
+
+<script src="../content.js"></script>
+<script>
+(function(){
+  var A = window.ADC;
+  document.getElementById('catch').innerHTML = A.catch;
+  document.getElementById('lead').textContent = A.lead;
+  document.querySelector('.l .jp').textContent = '企業理念';
+  document.getElementById('ph-head').textContent = A.philosophy.head;
+  document.getElementById('ph-body').innerHTML = A.philosophy.body.split('<br>').slice(0,2).join('<br>');
+  document.getElementById('svc').innerHTML = A.services.map(function(s, i){
+    return '<li><span class="n">0' + (i+1) + '</span>' + s.title + '</li>'; }).join('');
+  var mail = document.getElementById('mail'); mail.href = A.contact.href; mail.textContent = A.contact.button;
+  var pv = document.getElementById('privacy'); pv.href = A.privacy.href; pv.textContent = A.privacy.label;
+  document.getElementById('copy').textContent = A.copyright;
+
+  var poster = document.getElementById('poster');
+  function toggle(){ poster.classList.toggle('open'); poster.setAttribute('aria-label', poster.classList.contains('open') ? '設計図をとじる' : '設計図をひらく'); }
+  poster.addEventListener('click', toggle);
+  poster.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
+})();
+</script>
