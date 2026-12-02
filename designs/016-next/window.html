@@ -114,6 +114,18 @@ body[data-t="night"]{--wall:#140720; --sky:#2a0e3e; --orb:#ece2f6; --cloud:#6540
 .tline{fill:#2a0e3e; opacity:.5; transform-box:fill-box; transform-origin:0 50%; transform:scaleX(0)}
 .tline.go{animation:typ 1.9s cubic-bezier(.3,.1,.3,1)}
 @keyframes typ{0%{transform:scaleX(0); opacity:.5} 55%{transform:scaleX(1); opacity:.5} 100%{transform:scaleX(1); opacity:0}}
+/* うさぎ：窓辺をぴょこぴょこ跳ねて横切る */
+.rabbit{fill:var(--pale); opacity:0}
+.rabbit.go{animation:hoprun 5.2s linear}
+@keyframes hoprun{
+  0%{opacity:0; transform:translate(1150px,548px)}
+  5%{opacity:1}
+  14%{transform:translate(1100px,531px)} 25%{transform:translate(1044px,548px)}
+  34%{transform:translate(994px,531px)}  45%{transform:translate(938px,548px)}
+  54%{transform:translate(888px,531px)}  65%{transform:translate(832px,548px)}
+  74%{transform:translate(782px,531px)}  85%{transform:translate(740px,548px)}
+  95%{opacity:1} 100%{opacity:0; transform:translate(706px,548px)}
+}
 /* 押せる小物：PC だけ */
 #bg .hit{pointer-events:auto; cursor:pointer}
 @media (prefers-reduced-motion:reduce){ #bg *{animation:none !important} }
@@ -278,6 +290,14 @@ body.open footer,body.open .keys{opacity:0; pointer-events:none}
   <polygon class="lap" points="1190,619 1400,619 1385,607 1205,607"/>
   <g class="notif" id="notif"><rect x="1296" y="511" width="68" height="20" rx="4" fill="#fbf8ff"/><circle cx="1307" cy="521" r="4" fill="#d7ff3a"/><rect x="1316" y="518" width="38" height="3" rx="1.5" fill="#c9bdd6"/><rect x="1316" y="524" width="24" height="3" rx="1.5" fill="#c9bdd6"/></g>
   </g>
+  <!-- chill × うさぎ：ときどき小さなうさぎが窓辺をはねて横切る（鳥と同じ通りすがりの生き物） -->
+  <g class="rabbit" id="rabbit" aria-hidden="true">
+    <ellipse cx="0" cy="-6" rx="10" ry="7"/>
+    <circle cx="-8" cy="-12" r="4.5"/>
+    <ellipse cx="-6" cy="-20" rx="1.8" ry="5.5"/>
+    <ellipse cx="-10" cy="-20" rx="1.8" ry="5.5"/>
+    <circle cx="9" cy="-5" r="2.6"/>
+  </g>
 </svg></div>
 <div class="op" id="op" aria-hidden="true"><div class="in">
   <svg viewBox="0 0 88 88"><circle class="c1" cx="44" cy="44" r="38" transform="rotate(-90 44 44)"/><circle class="c2" cx="44" cy="44" r="30" transform="rotate(-90 44 44)"/></svg>
@@ -436,7 +456,8 @@ document.getElementById('logo').addEventListener('click', function(){
     gust:  function(){ ['curtL', 'curtR'].forEach(function(id, k){ var c = document.getElementById(id); setTimeout(function(){ play(c, 'gust', 2650); }, k * 180); }); },
     bird:  function(){ play(document.getElementById('bird'), 'go', 5050); },
     light: function(){ var w = lws[Math.floor(Math.random() * lws.length)]; w.classList.toggle('off'); },
-    type:  function(){ play(document.getElementById('tline'), 'go', 1900); }
+    type:  function(){ play(document.getElementById('tline'), 'go', 1900); },
+    rabbit: function(){ play(document.getElementById('rabbit'), 'go', 5200); }
   };
   /* PC を押すと通知が来る（遊び。押さなくても数秒おきに起きる） */
   document.querySelectorAll('#bg .hit').forEach(function(el){ el.addEventListener('click', function(){ EV[el.dataset.ev](); }); });
@@ -444,11 +465,11 @@ document.getElementById('logo').addEventListener('click', function(){
   function next(){
     setTimeout(function(){
       if (!document.hidden){
-        var keys = ['flip', 'notif', 'type', 'gust', document.body.dataset.t === 'night' ? 'light' : 'bird'].filter(function(k){ return k !== last; });
+        var keys = ['flip', 'notif', 'type', 'gust', 'rabbit', document.body.dataset.t === 'night' ? 'light' : 'bird'].filter(function(k){ return k !== last; });
         last = keys[Math.floor(Math.random() * keys.length)]; EV[last]();
       }
       next();
-    }, 2600 + Math.random() * 1800);
+    }, 1600 + Math.random() * 1400);
   }
   next();
 })();
