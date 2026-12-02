@@ -26,7 +26,8 @@
 - **3D**：bodoge3d.html（3D版）と damashie.html（だまし絵）を両方外す。本人「3Dは両方消していい」。assets/bodoge3d.glb・.py も道連れ（他に参照なし）
 - **着替えるやつ** tabs.html、**裏返すやつ** reversible.html も外す。本人「着替えるやつ、裏返すやつも消して」
 - **ボドゲ（卓）**：一覧で「卓」と名のつく案を順に数え、2つ目・3つ目だけ残す。本人「ボドゲは2と3だけ残して」「順に並んでる中で2つ目と3つ目の卓と名がついたやつ」。1つ目 bodoge.html（元の卓）を外し、2つ目 bodoge2d.html（質感版）・3つ目 uraomote.html（組み上げる卓）を残す
-- 残す側：kumikae・window・hodoku・wa・bodoge2d・sugoroku2・uraomote
+- **紐** wa.html（ほどけて輪になる紐）も外す。本人「紐もいらないや」。元ネタ＝015 opening.html の保留案
+- 残す側：kumikae・window・hodoku・bodoge2d・sugoroku2・uraomote
 - hodoku2.html（「なんか変」＋センスのいい下地の試し）も同日に削除し、hodoku に一本化
 
 ## 候補の分け方（2026-11-26）
