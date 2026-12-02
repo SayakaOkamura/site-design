@@ -121,13 +121,13 @@ b{font-weight:700}
 .svc p{font-size:16px; color:var(--ink)}
 /* 03 会社概要：右の半分に、細い罫線の表 */
 #company h2,#company dl{grid-column:6 / -1}
-/* 会社概要の後ろ：スクロールにつれて、左の方から薄い色の円が波紋のように広がる（止めると止まる） */
 #company{position:relative}
-.ripwrap{position:absolute; inset:0 calc(-1 * var(--pad)); z-index:0; pointer-events:none; overflow:clip; -webkit-mask:linear-gradient(transparent, #000 18%, #000 88%, transparent); mask:linear-gradient(transparent, #000 18%, #000 88%, transparent)}
-.ripbox{position:absolute; inset:0}   /* 画面に留めない。本文と一緒に流れる */
-.ripbox i{position:absolute; left:22%; top:0; width:0; height:0; border-radius:50%; border:4px solid color-mix(in srgb, var(--li) 40%, var(--bg)); transform:translate(-50%,-50%);   /* 始まった場所を中心に、四方へ広がる */ will-change:width,height,opacity}
-dl{display:grid; grid-template-columns:9em 1fr; border-top:1px solid var(--line); padding:clamp(28px,6vh,56px) 0; font-size:16px; line-height:2}   /* 行の間を広く、ゆっくり流れる */
-dl:last-child{border-bottom:1px solid var(--line)}
+/* 会社概要：表の各行の細い罫が、入ってくるときに左→右へ引かれる（前は波紋。鬱陶しいので静かな線に替えた） */
+dl{position:relative; display:grid; grid-template-columns:9em 1fr; padding:clamp(28px,6vh,56px) 0; font-size:16px; line-height:2}   /* 行の間を広く、ゆっくり流れる */
+dl::before{content:""; position:absolute; left:0; right:0; top:0; height:1px; background:var(--line); transform:scaleX(0); transform-origin:left center; transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+dl.on::before{transform:scaleX(1)}
+dl:last-child::after{content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--line); transform:scaleX(0); transform-origin:left center; transition:transform .8s cubic-bezier(.2,.8,.2,1) .12s}
+dl:last-child.on::after{transform:scaleX(1)}
 dt{font-weight:700; font-size:13.5px; letter-spacing:.2em; color:var(--sub); padding-top:.2em}
 .acc{font-size:14.5px; color:var(--sub); margin-top:.6em}
 /* 04 お問い合わせ：左に寄せ、ボタンは下線の文字 */
@@ -160,7 +160,7 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
   dl{grid-template-columns:1fr; gap:2px}
   section.r .side{justify-content:flex-start}
 }
-@media (prefers-reduced-motion:reduce){ .ch{transition:none} html{scroll-behavior:auto} }
+@media (prefers-reduced-motion:reduce){ .ch{transition:none} html{scroll-behavior:auto} dl::before,dl:last-child::after{transform:none} }
 </style>
 
 <header>
@@ -457,28 +457,8 @@ function follow(){
   conn.style.setProperty('--from', (Math.min(lr.left + Math.min(lr.width, 560), lr.right) - br.left) + 'px');
   conn.classList.remove('go'); void conn.offsetWidth; if (!RM) conn.classList.add('go'); else conn.style.transform = 'scaleX(1)';
 }
-/* 会社概要の波紋 */
-var ripSec = document.getElementById('company'), rips = [];
-(function(){
-  if (!ripSec) return;
-  var w = document.createElement('div'), b = document.createElement('div'); w.className = 'ripwrap'; b.className = 'ripbox'; w.setAttribute('aria-hidden', 'true');
-  var c = document.createElement('i'); b.appendChild(c); rips.push(c);   /* 円は一つ */
-  w.appendChild(b); ripSec.insertBefore(w, ripSec.firstChild);
-})();
-/* 波紋：「会社概要」の見出しの横を中心に、見出しが画面の 8 割の高さに来たら始まる。広がるのはスクロールに合わせて
-   直径はスクロールした量の 2 倍（半径がスクロールと同じ速さ）。円の下の端は画面の同じ高さ（下から 2 割）に留まったまま、円だけが大きくなる
-   薄れるのはゆっくり。節の下の端が画面の下を過ぎてから消えていく */
-function ripple(){
-  if (!rips.length) return;
-  var c = rips[0], r = ripSec.getBoundingClientRect(), h = ripSec.querySelector('h2');
-  var cy = h ? h.getBoundingClientRect().top + h.offsetHeight / 2 : r.top;
-  c.style.top = (cy - r.top) + 'px';
-  var sd = Math.max(0, innerHeight * .8 - cy), d = RM ? innerHeight : sd * 2, max = Math.hypot(innerWidth, innerHeight) * 4;
-  var o = .85 * clamp(sd / (innerHeight * .25)) * (1 - .5 * clamp(d / max)) * clamp(r.bottom / innerHeight);   /* 出始めは薄いところから */
-  c.style.width = c.style.height = d + 'px'; c.style.opacity = o;
-}
 var queued = false;
-function frame(){ queued = false; gaps.forEach(draw); tint(); follow(); ripple(); active(); }
+function frame(){ queued = false; gaps.forEach(draw); tint(); follow(); active(); }
 function onScroll(){ if (!queued){ queued = true; requestAnimationFrame(frame); } }
 
 /* メニューで飛んだときは、組み上がった英字のところに着く */
