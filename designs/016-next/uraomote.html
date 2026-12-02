@@ -87,6 +87,16 @@ body.myturn #ghost rect.mine{animation:mine 1.4s ease-in-out infinite}
 
 #foot{flex:none; display:flex; justify-content:flex-end; gap:1.6em; align-items:baseline; padding:4px clamp(14px,3vw,32px) 8px; font-size:11px; color:rgba(42,14,62,.6)}
 #foot a{color:inherit; text-decoration:underline}
+
+/* ゲームナイトの灯り：盤の真上から暖かい光が落ち、まわりの散らかりは影に沈む（第一印象を締める） */
+#vig,#pool{position:fixed; inset:0; z-index:4; pointer-events:none}
+#vig{background:radial-gradient(ellipse 80% 84% at 50% 46%, rgba(22,11,4,0) 48%, rgba(22,11,4,.46) 100%)}
+#pool{background:radial-gradient(ellipse 42% 40% at 50% 44%, rgba(255,239,198,.34), rgba(255,239,198,0) 72%); mix-blend-mode:soft-light}
+@media (max-width:760px){
+  #vig{background:radial-gradient(ellipse 98% 70% at 50% 50%, rgba(22,11,4,0) 52%, rgba(22,11,4,.42) 100%)}
+  #pool{background:radial-gradient(ellipse 64% 44% at 50% 48%, rgba(255,239,198,.3), rgba(255,239,198,0) 72%)}
+}
+
 @media (prefers-reduced-motion:reduce){ .it,.lf,.hand,#tiles,.tile .rd,.end,#dim{transition:none} }
 </style>
 
@@ -119,6 +129,8 @@ body.myturn #ghost rect.mine{animation:mine 1.4s ease-in-out infinite}
   <g id="air"></g>
 </svg>
 <footer id="foot"><a id="privacy" target="_blank" rel="noopener"></a><a id="aipol"></a><small id="copy"></small></footer>
+<div id="vig" aria-hidden="true"></div>
+<div id="pool" aria-hidden="true"></div>
 <div id="card" role="dialog" aria-modal="false" aria-labelledby="card-h"><div class="flip"><div class="front"><div class="band"></div><button id="x" type="button" aria-label="閉じる">×</button><div class="in"><p class="kind"></p><h2 id="card-h" class="serif"></h2><div class="body"></div></div></div><div class="back"></div></div></div>
 
 <script src="../content.js"></script>
