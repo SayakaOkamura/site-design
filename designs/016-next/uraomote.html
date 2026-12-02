@@ -197,7 +197,7 @@ var ENTRY = null, EXIT = null;
 
 /* ── 通った道を走る小さな電車：組み上がった道（入口→出口）を、できあがったあとにことこと走る ── */
 var trainG = el(board,'g',{id:'train'}); trainG.style.display = 'none';
-(function(){ var COL = ['#654087','#8f63b4','#8f63b4']; for (var i = 0; i < 3; i++){ var g = el(trainG,'g',{}), w = i ? 12 : 15;
+(function(){ var COL = ['#c8503a','#e08a52','#e08a52']; for (var i = 0; i < 3; i++){ var g = el(trainG,'g',{}), w = i ? 12 : 15;
   el(g,'rect',{x:-w / 2,y:-4.5,width:w,height:9,rx:3,fill:COL[i],stroke:'#fff','stroke-width':1});
   if (i === 0){ el(g,'rect',{x:1,y:-9,width:4,height:5,rx:1,fill:COL[0]}); el(g,'circle',{cx:5,cy:0,r:1.5,fill:'#ffe27a'}); } } })();
 var trainParts = [].slice.call(trainG.childNodes);
