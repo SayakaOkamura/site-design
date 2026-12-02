@@ -26,7 +26,7 @@ b{font-weight:700}
 .logo span{font-size:16px; font-weight:400}
 .logo small{display:block; font-size:10px; margin-left:4.4em}
 #menu ul{display:flex; flex-direction:column; align-items:flex-start; gap:clamp(10px,2.4vh,20px); margin-top:clamp(16px,7vh,70px)}
-#menu button{border:0; background:none; padding:6px 8px 6px 0; font:inherit; font-size:clamp(15px,1.25vw,18px); font-weight:400; color:var(--ink); cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent}
+#menu button{border:0; background:none; padding:6px 8px 6px 0; font-family:"Zen Antique","Yu Mincho","Hiragino Mincho ProN",serif; font-size:clamp(16px,1.3vw,19px); font-weight:400; letter-spacing:.09em; color:var(--ink); cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent}
 #menu button:hover, #menu button:focus-visible, #menu button[aria-current="true"]{color:var(--btn); border-bottom-color:var(--btn); outline:none}
 
 #scene{display:block; width:100%; flex:1; min-height:0}
@@ -603,7 +603,7 @@ document.getElementById('x').addEventListener('click', close);
 svg.addEventListener('click', function(e){ if (document.body.classList.contains('open') && !e.target.closest('.it')) close(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
 
-function base(){ svg.setAttribute('viewBox', PT ? '0 0 620 930' : '0 0 1200 800'); }
+function base(){ svg.setAttribute('viewBox', PT ? '0 0 620 930' : '-66 -44 1332 888'); }
 base(); addEventListener('resize', function(){ if ((innerWidth < innerHeight) !== PT){ location.reload(); return; } base(); if (document.body.classList.contains('open')) spot(); });
 })();
 </script>
