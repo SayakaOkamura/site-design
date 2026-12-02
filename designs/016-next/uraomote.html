@@ -14,24 +14,24 @@
 :root{ --ink:#2a0e3e; --sub:#715189; --btn:#654087 }
 *{box-sizing:border-box}
 html,body{height:100%; margin:0}
-body{background:#ece3d3; color:var(--ink); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-weight:300; line-height:1.8; overflow:hidden; display:flex; flex-direction:column}
+body{background:#ece3d3; color:var(--ink); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; font-weight:300; line-height:1.8; overflow:hidden; display:flex; flex-direction:row}
 h2,h3,p,dl,dd,ul{margin:0}
 ul{padding:0; list-style:none}
 b{font-weight:700}
 .serif{font-family:"Zen Antique","Yu Mincho","Hiragino Mincho ProN",serif; font-weight:400}
 
-#menu{flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px clamp(14px,3vw,32px); background:transparent; box-shadow:none; z-index:7; position:relative}
+#menu{flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:clamp(14px,3vh,30px); width:clamp(150px,16vw,220px); padding:clamp(18px,3.5vh,36px) clamp(14px,1.6vw,26px); background:transparent; box-shadow:none; z-index:7; position:relative}
 .logo{display:flex; align-items:center; gap:10px; line-height:1.1; white-space:nowrap}
 .logo i{flex:none; width:28px; height:28px; border-radius:50%; border:5px solid var(--btn); box-shadow:inset 0 0 0 2px #bb7eea}
 .logo span{font-size:16px; font-weight:400}
 .logo small{display:block; font-size:10px; margin-left:4.4em}
-#menu ul{display:flex; gap:clamp(4px,1.6vw,22px); overflow-x:auto}
-#menu button{border:0; background:none; padding:6px 8px; font:inherit; font-size:14px; font-weight:400; color:var(--ink); cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent}
+#menu ul{display:flex; flex-direction:column; align-items:flex-start; gap:clamp(10px,2.4vh,20px); margin-top:clamp(16px,7vh,70px)}
+#menu button{border:0; background:none; padding:6px 8px 6px 0; font:inherit; font-size:clamp(15px,1.25vw,18px); font-weight:400; color:var(--ink); cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent}
 #menu button:hover, #menu button:focus-visible, #menu button[aria-current="true"]{color:var(--btn); border-bottom-color:var(--btn); outline:none}
 
 #scene{display:block; width:100%; flex:1; min-height:0}
 /* 縦長の画面：卓を縦に組み直して、一画面に収める（スクロールしない） */
-@media (max-width:760px){ .logo small{display:none} .logo span{font-size:14px} #menu button{font-size:13px; padding:6px 4px} #menu{gap:8px} }
+@media (max-width:760px){ body{flex-direction:column} #menu{flex-direction:row; width:auto; align-items:center; justify-content:space-between; gap:8px; padding:8px clamp(14px,3vw,32px)} #menu ul{flex-direction:row; margin-top:0; gap:clamp(4px,1.6vw,22px); overflow-x:auto} #foot{position:static} .logo small{display:none} .logo span{font-size:14px} #menu button{font-size:13px; padding:6px 4px} }
 @media (max-width:540px){ #menu{flex-wrap:wrap; row-gap:4px; padding-bottom:4px} #menu ul{width:100%; justify-content:space-between; scrollbar-width:none} #menu button{padding:6px 2px} #foot{flex-wrap:wrap; justify-content:center; row-gap:2px} }
 .it{cursor:pointer; transition:filter .2s ease}
 .it.lit{filter:drop-shadow(0 0 6px #fff7c2) drop-shadow(0 0 14px #ffe98a) brightness(1.08)}
@@ -85,7 +85,7 @@ body.myturn #ghost rect.mine{animation:mine 1.4s ease-in-out infinite}
 #x{position:absolute; top:20px; right:14px; width:32px; height:32px; border:0; border-radius:50%; background:none; font-size:20px; line-height:1; color:var(--sub); cursor:pointer}
 #x:hover{background:#f1eaf6}
 
-#foot{flex:none; display:flex; justify-content:flex-end; gap:1.6em; align-items:baseline; padding:4px clamp(14px,3vw,32px) 8px; font-size:11px; color:rgba(42,14,62,.6)}
+#foot{position:fixed; right:0; bottom:0; left:auto; display:flex; justify-content:flex-end; gap:1.6em; align-items:baseline; padding:4px clamp(14px,3vw,32px) 8px; font-size:11px; color:rgba(42,14,62,.6); z-index:4}
 #foot a{color:inherit; text-decoration:underline}
 
 /* ゲームナイトの灯り：盤の真上から暖かい光が落ち、まわりの散らかりは影に沈む（第一印象を締める） */
