@@ -555,7 +555,8 @@ Object.keys(E).forEach(function(k){ var b = BOX[k]; E[k].pl = '<i class="sh" sty
 function DASA(){ return Object.keys(E).filter(function(k){ return !E[k].good; }); }
 var WAYS = [
   ['全部消す', function(){ return Object.keys(E); }],
-  ['いい所だけ残す', function(){ return DASA(); }],
+  ['色は残す', function(){ return Object.keys(E).filter(function(k){ return ['purple', 'rainbow', 'colors'].indexOf(k) < 0; }); }],
+  ['遊びは残す', function(){ return Object.keys(E).filter(function(k){ return ['clipart', 'balloon', 'burst', 'bounce', 'spinlogo'].indexOf(k) < 0; }); }],
   ['全部戻す', function(){ return []; }]
 ];
 var tog = $('tog'), timers = [], view = null, wayBtns = [];
