@@ -586,6 +586,7 @@ function close(){
   var k = card.dataset.k; document.body.classList.remove('open'); current(null);
   deal(k, false, function(){ anims.forEach(function(a){ a.cancel(); }); anims = []; if (!document.body.classList.contains('open')) card.classList.remove('on'); });
   if (opener) opener.focus({ preventScroll:true });
+  [].forEach.call(document.querySelectorAll('.it.lit'), function(g){ g.classList.remove('lit'); });   /* 閉じたあと光を残さない */
 }
 function groups(k){ return [].slice.call(document.querySelectorAll(k === 'svc' ? '.it[data-k="a"],.it[data-k="b"],.it[data-k="c"],.it[data-k="d"]' : '.it[data-k="' + k + '"]')); }
 [].forEach.call(document.querySelectorAll('.it'), function(g){
