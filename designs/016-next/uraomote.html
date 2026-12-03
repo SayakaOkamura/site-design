@@ -64,7 +64,7 @@ body.myturn #ghost rect.mine{animation:mine 1.4s ease-in-out infinite}
 .end.on path{stroke:#fff}
 
 /* 中身の札：押した物の所から伏せたまま出てきて、卓の真ん中でめくれる。閉じると伏せて戻る */
-#card{position:fixed; z-index:5; perspective:1600px; visibility:hidden; pointer-events:none}
+#card{--cq:8px; position:fixed; z-index:5; perspective:1600px; visibility:hidden; pointer-events:none}
 #card.on{visibility:visible; pointer-events:auto}
 #card .flip{position:relative; transform-style:preserve-3d}
 #card .front{position:relative; overflow:auto; container-type:inline-size; background:#fffdf8; border-radius:14px; box-shadow:0 30px 70px rgba(0,0,0,.5); backface-visibility:hidden}
@@ -73,15 +73,15 @@ body.myturn #ghost rect.mine{animation:mine 1.4s ease-in-out infinite}
 #card .back::after{content:""; position:absolute; left:50%; top:50%; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%; border:10px solid #fff; box-shadow:inset 0 0 0 4px #654087, inset 0 0 0 7px #bb7eea; box-sizing:border-box}
 #card .band{height:12px; border-radius:14px 14px 0 0}
 /* 札はどれも机を覆う大きさ。大きい画面では字を一回り大きくし、読む列は幅を決めて真ん中に置く（まわりは余白） */
-#card .in{max-width:calc(420px + 38cqi); margin:0 auto; padding:clamp(12px,5cqi,64px) clamp(16px,5cqi,56px) clamp(14px,4cqi,40px)}
-#card .kind{font-size:clamp(12px,calc(9px + .35cqi),15px); color:var(--sub); letter-spacing:.1em}
-#card h2{font-size:clamp(17px,calc(14px + 1.65cqi),42px); text-wrap:balance; word-break:auto-phrase; line-height:1.5; margin:.15em 2em .7em 0}
-#card h3{font-size:clamp(14px,calc(9px + .9cqi),24px); font-weight:400; line-height:1.6; margin:0 0 .5em}
-#card p{font-size:clamp(12.5px,calc(8.5px + .75cqi),21px); text-wrap:pretty; word-break:auto-phrase}
+#card .in{max-width:calc(420px + 38 * var(--cq)); margin:0 auto; padding:clamp(12px,5cqi,64px) clamp(16px,5cqi,56px) clamp(14px,4cqi,40px)}
+#card .kind{font-size:clamp(12px,calc(9px + .35 * var(--cq)),15px); color:var(--sub); letter-spacing:.1em}
+#card h2{font-size:clamp(17px,calc(14px + 1.65 * var(--cq)),42px); text-wrap:balance; word-break:auto-phrase; line-height:1.5; margin:.15em 2em .7em 0}
+#card h3{font-size:clamp(14px,calc(9px + .9 * var(--cq)),24px); font-weight:400; line-height:1.6; margin:0 0 .5em}
+#card p{font-size:clamp(12.5px,calc(8.5px + .75 * var(--cq)),21px); text-wrap:pretty; word-break:auto-phrase}
 #card p + p{margin-top:.8em}
-#card dl{display:grid; grid-template-columns:6em 1fr; gap:4px 12px; font-size:clamp(12.5px,calc(8px + .75cqi),20px)}
+#card dl{display:grid; grid-template-columns:6em 1fr; gap:4px 12px; font-size:clamp(12.5px,calc(8px + .75 * var(--cq)),20px)}
 #card dt{color:var(--sub)}
-#card .acc{font-size:clamp(12.5px,calc(8px + .6cqi),17px); color:var(--sub); margin-top:.4em}
+#card .acc{font-size:clamp(12.5px,calc(8px + .6 * var(--cq)),17px); color:var(--sub); margin-top:.4em}
 #card a.mail{display:inline-flex; margin-top:1.2em; padding:10px 26px; background:var(--btn); color:#fff; text-decoration:none; font-weight:400}
 #x{position:absolute; top:20px; right:14px; width:32px; height:32px; border:0; border-radius:50%; background:none; font-size:20px; line-height:1; color:var(--sub); cursor:pointer}
 #x:hover{background:#f1eaf6}
@@ -554,18 +554,30 @@ var card = document.getElementById('card'), flipEl = card.querySelector('.flip')
 function spot(){
   var m = svg.getScreenCTM();
   function pt(x, y){ var q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }
-  if (PT){ var w = Math.min(innerWidth - 24, 520); card.style.left = (innerWidth - w) / 2 + 'px'; var top = document.getElementById('menu').getBoundingClientRect().bottom + 10; card.style.top = top + 'px'; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; front.style.height = ''; return; }
-  var a = pt(100, 110), b = pt(1100, 700);
-  card.style.left = a.x + 'px'; card.style.top = a.y + 'px'; card.style.width = (b.x - a.x) + 'px'; front.style.maxHeight = front.style.height = (b.y - a.y) + 'px';
+  if (PT){ var w = Math.min(innerWidth - 24, 520); card.style.setProperty('--cq', w / 100 + 'px'); card.style.left = (innerWidth - w) / 2 + 'px'; var top = document.getElementById('menu').getBoundingClientRect().bottom + 10; card.style.top = top + 'px'; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; front.style.height = ''; return; }
+  /* 札ごとに中身を測って、横:縦がだいたい 3:2 になる大きさを選ぶ。いちばん大きくて机を覆うくらい、いちばん小さくてその半分の幅。机の真ん中に置く */
+  var a = pt(100, 110), b = pt(1100, 700), MW = b.x - a.x, MH = b.y - a.y, R = .66, best = null;
+  card.style.setProperty('--cq', MW / 100 + 'px');   /* 字の大きさは札の幅ではなく机の大きさで決める（小さく開いた札も字は同じ） */
+  front.style.maxHeight = 'none'; front.style.height = 'auto';
+  for (var f = 1; f >= .499; f -= .05){
+    var w = MW * f; card.style.width = w + 'px';
+    var h = front.scrollHeight; if (h > MH) continue;
+    var sc = Math.abs(h / w - R);
+    if (!best || sc < best.sc) best = { w:w, h:Math.max(h, w * .5), sc:sc };
+  }
+  if (!best) best = { w:MW, h:MH };
+  card.style.width = best.w + 'px'; card.style.left = a.x + (MW - best.w) / 2 + 'px'; card.style.top = a.y + (MH - best.h) / 2 + 'px';
+  front.style.maxHeight = front.style.height = best.h + 'px';
 }
 function current(k){ menu.forEach(function(b){ var bk = b.getAttribute('data-k'); b.setAttribute('aria-current', bk === k || (k && 'abcd'.indexOf(k) >= 0 && bk === 'svc') ? 'true' : 'false'); }); }
 function open(k, from){
   if (document.body.classList.contains('open') && card.dataset.k === k){ close(); return; }   /* 同じ物／メニューをもう一回押すと閉じる */
-  var c = C[k]; opener = from || null; spot(); card.dataset.k = k;
+  var c = C[k]; opener = from || null; card.dataset.k = k;
   card.querySelector('.band').style.background = c.c;
   card.querySelector('.kind').textContent = c.kind;
   card.querySelector('h2').textContent = c.n;
   card.querySelector('.body').innerHTML = c.h;
+  spot();   /* 大きさは中身を入れてから決める */
   front.scrollTop = 0; card.classList.add('on'); document.body.classList.add('open'); current(k);
   deal(k, true);
 }
