@@ -107,7 +107,7 @@ body.myturn #ghost rect.mine{animation:mine 1.4s ease-in-out infinite}
 .mbtn,#mp{display:none}
 @media (max-width:760px){
   html.mm #menu .mbtn{display:block; border:0; background:none; padding:8px 0 8px 8px; font:600 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.3em; color:#333; cursor:pointer}
-  html.mm #mp{display:flex; flex-direction:column; position:fixed; inset:0; z-index:6; padding:76px 20px 24px; background:rgba(243,237,226,.97); opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s}
+  html.mm #mp{display:flex; flex-direction:column; position:fixed; inset:0; z-index:6; padding:76px 20px 24px; background:rgba(243,237,226,.82); opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s}
   html.mm body.mopen #mp{opacity:1; visibility:visible; transition:opacity .25s}
   html.mm #mp ul{display:flex; flex-direction:column; align-items:stretch; gap:0; margin:0; width:100%; overflow:visible; counter-reset:m; border-bottom:1px solid rgba(0,0,0,.14)}
   html.mm #mp li{counter-increment:m; border-top:1px solid rgba(0,0,0,.14); opacity:0; transform:translateY(8px); transition:opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1)}
@@ -646,7 +646,9 @@ var card = document.getElementById('card'), flipEl = card.querySelector('.flip')
 function spot(){
   var m = svg.getScreenCTM();
   function pt(x, y){ var q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }
-  if (PT){ var w = Math.min(innerWidth - 24, 520); card.style.setProperty('--cq', w / 100 + 'px'); card.style.left = (innerWidth - w) / 2 + 'px'; var top = document.getElementById('menu').getBoundingClientRect().bottom + 10; card.style.top = top + 'px'; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; front.style.height = ''; return; }
+  if (PT){ var w = Math.min(innerWidth - 24, 520); card.style.setProperty('--cq', w / 100 + 'px'); card.style.left = (innerWidth - w) / 2 + 'px'; var top = document.getElementById('menu').getBoundingClientRect().bottom + 10; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; front.style.height = '';
+    /* 見出しの下に残った高さの真ん中へ（上に貼りつくと、見出しに押しつけられて見えた） */
+    var ch = Math.min(front.scrollHeight, innerHeight - top - 14); card.style.top = Math.max(top, Math.round((top - 10 + innerHeight) / 2 - ch / 2)) + 'px'; return; }
   /* 札ごとに中身を測って、横:縦がだいたい 3:2 になる大きさを選ぶ。いちばん大きくて机を覆うくらい、いちばん小さくてその 7 割の幅。机の真ん中に置く */
   var a = pt(100, 110), b = pt(1100, 700), MW = b.x - a.x, MH = b.y - a.y, R = .66, best = null;
   card.style.setProperty('--cq', MW / 100 + 'px');   /* 字の大きさは札の幅ではなく机の大きさで決める（小さく開いた札も字は同じ） */
@@ -700,7 +702,7 @@ function groups(k){ return [].slice.call(document.querySelectorAll(k === 'svc' ?
   g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
 });
 /* 縦長の MENU：項目とプライバシーポリシーなどを、開く面へ移す。項目を押したら閉じて札を開く */
-if (/[?&]m=menu/.test(location.search)) document.documentElement.classList.add('mm');
+document.documentElement.classList.add('mm');
 if (document.documentElement.classList.contains('mm') && innerWidth <= 760){
   var mp = document.getElementById('mp'), mbtn = document.getElementById('mbtn'), mul = document.querySelector('#menu ul');
   mp.appendChild(mul); mp.appendChild(document.getElementById('foot'));
