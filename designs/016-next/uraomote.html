@@ -196,7 +196,7 @@ var board = item(it('board','盤（事業内容）', PT ? 'translate(' + OX + ',
 el(board,'rect',{x:362,y:198,width:484,height:304,rx:10,fill:'#cbbfa9'});
 el(board,'rect',{x:358,y:194,width:484,height:304,rx:10,fill:'#fbf6ec'});
 el(board,'rect',{x:366,y:202,width:468,height:288,rx:6,fill:'none',stroke:'#e6dbc8','stroke-width':1.5});
-A.catch.split('<br>').forEach(function(ln, q){ tx(board, 600, 225 + q * 21, ln, {'class':'serif','font-size':15,fill:'#2a0e3e'}); });
+tx(board, 600, 234, A.catch.replace(/<br>/g, ''), {'class':'serif','font-size':25,'letter-spacing':'.12em',fill:'#2a0e3e'});   /* 盤の題：一行で大きく */
 for (var r0 = 0; r0 < ROWS; r0++) for (var c0 = 0; c0 < COLS; c0++) el(board,'circle',{cx:cx(c0),cy:cy(r0),r:2.2,fill:'#dccfb8'});
 var ends = el(board,'g',{}), tileL = el(board,'g',{id:'tiles'});
 var ENTRY = null, EXIT = null;
