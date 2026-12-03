@@ -4,7 +4,7 @@ window.ADC = {
   name: '株式会社アルターデザインコンサルティング',
   nameEn: 'Alter Design Consulting',
   tagline: '上流工程から伴走するAI ×ローコード開発支援',
-  catch: 'AI × ローコードで、<br>「上流工程中心のシステム開発」に革新を',
+  catch: 'システム開発に革新を',
   lead: 'コンサルティングによる業務設計からエンジニアリングまでを行います',
 
   news: [
