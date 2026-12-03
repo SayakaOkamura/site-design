@@ -554,7 +554,7 @@ function spot(){
   var m = svg.getScreenCTM();
   function pt(x, y){ var q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }
   if (PT){ var w = Math.min(innerWidth - 24, 520); card.style.left = (innerWidth - w) / 2 + 'px'; var top = document.getElementById('menu').getBoundingClientRect().bottom + 10; card.style.top = top + 'px'; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; return; }
-  var a = pt(180, 170), b = pt(1020, 650);
+  var a = pt(100, 110), b = pt(1100, 700);
   card.style.left = a.x + 'px'; card.style.top = a.y + 'px'; card.style.width = (b.x - a.x) + 'px'; front.style.maxHeight = (b.y - a.y) + 'px';
 }
 function current(k){ menu.forEach(function(b){ var bk = b.getAttribute('data-k'); b.setAttribute('aria-current', bk === k || (k && 'abcd'.indexOf(k) >= 0 && bk === 'svc') ? 'true' : 'false'); }); }
