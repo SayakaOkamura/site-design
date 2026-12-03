@@ -197,7 +197,7 @@ body.quick.closing .pl:not(.away){opacity:1!important}
 body.quick .pl.gone>:not(.sh),body.quick.split .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
-/* ダサいページを 2 秒見ていると、左下のきらきらのボタンの周りに黄色い後光が差し、そこから輪が外へ広がり続けて「なにかあるよ」と知らせる（押したらもう光らない） */
+/* ダサいページを 3 秒見ていると、左下のきらきらのボタンの周りに黄色い後光が差し、そこから輪が外へ広がり続けて「なにかあるよ」と知らせる（押したらもう光らない） */
 #fix::before,#fix .ring{content:""; position:absolute; inset:0; border-radius:50%; border:3px solid #f5c400; opacity:0; pointer-events:none}
 #fix svg{position:relative}
 #fix.nudge{animation:halo 2s ease-in-out infinite}
@@ -208,9 +208,9 @@ body.quick .pl.gone>:not(.sh),body.quick.split .pl.gone>:not(.sh){visibility:vis
 @keyframes ripple{0%{transform:scale(1); opacity:.9} 100%{transform:scale(2); opacity:0}}
 /* 光り始めと同時に、「読みやすくする」の札がボタンの横からにゅるっと伸びて出て、光っているあいだ出たまま */
 /* 出たままの札は、白い吹き出し（しっぽ付き・字を大きく）。ボタンとのあいだを広めに取る */
-#fix.nudge::after{opacity:1; left:calc(100% + 24px); padding:8px 16px; border-radius:10px; background:#fff; color:var(--ink); font:700 15px "Zen Kaku Gothic New",sans-serif; letter-spacing:.04em; box-shadow:0 4px 14px rgba(31,27,36,.2);
+#fix.nudge::after{opacity:1; left:calc(100% + 16px); padding:8px 16px; border-radius:10px; background:#fff; color:var(--ink); font:700 15px "Zen Kaku Gothic New",sans-serif; letter-spacing:.04em; box-shadow:0 4px 14px rgba(31,27,36,.2);
   transform-origin:0 50%; animation:nyuru .9s ease-out both}
-#fix .tail{position:absolute; left:calc(100% + 17px); top:50%; margin-top:-7px; border:7px solid transparent; border-left:0; border-right-color:#fff; opacity:0; pointer-events:none}
+#fix .tail{position:absolute; left:calc(100% + 9px); top:50%; margin-top:-7px; border:7px solid transparent; border-left:0; border-right-color:#fff; opacity:0; pointer-events:none}
 #fix.nudge .tail{animation:tailin .9s ease-out both}
 @keyframes tailin{0%,30%{opacity:0} 50%,100%{opacity:1}}
 @keyframes nyuru{0%{opacity:0; transform:translate(-16px,-50%) scale(0,.6)} 15%{opacity:1} 45%{transform:translate(0,-50%) scale(1.2,.8)} 65%{transform:translate(0,-50%) scale(.92,1.1)} 82%{transform:translate(0,-50%) scale(1.03,.97)} 100%{opacity:1; transform:translate(0,-50%) scale(1,1)}}
@@ -918,7 +918,7 @@ setInterval(function(){
   var fx = $('fix');
   if (tapped || view || busy || RM || DASA().every(function(k){ return OFF[k]; })){ fx.classList.remove('nudge'); return; }
   if (!document.hidden) seen++;
-  if (seen >= 2) fx.classList.add('nudge');
+  if (seen >= 3) fx.classList.add('nudge');
 }, 1000);
 $('fix').addEventListener('click', function(){
   if (busy || view) return;
