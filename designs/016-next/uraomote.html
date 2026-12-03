@@ -103,6 +103,20 @@ body.myturn #ghost rect.mine{animation:mine 1.4s ease-in-out infinite}
   #pool{background:radial-gradient(ellipse 66% 48% at 50% 48%, rgba(255,236,186,.3), rgba(255,236,186,0) 74%)}
 }
 
+/* 縦長（スマホ）：ロゴの右に MENU。押すと四つの項目と、その下にプライバシーポリシーなど（英字のやつと同じ形）。卓は画面いっぱいのまま */
+.mbtn,#mp{display:none}
+@media (max-width:760px){
+  html.mm #menu .mbtn{display:block; border:0; background:none; padding:8px 0 8px 8px; font:600 12px "Zen Kaku Gothic New",sans-serif; letter-spacing:.3em; color:#333; cursor:pointer}
+  html.mm #mp{display:flex; flex-direction:column; position:fixed; inset:0; z-index:6; padding:76px 20px 24px; background:rgba(243,237,226,.97); opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s}
+  html.mm body.mopen #mp{opacity:1; visibility:visible; transition:opacity .25s}
+  html.mm #mp ul{display:flex; flex-direction:column; align-items:stretch; gap:0; margin:0; width:100%; overflow:visible; counter-reset:m; border-bottom:1px solid rgba(0,0,0,.14)}
+  html.mm #mp li{counter-increment:m; border-top:1px solid rgba(0,0,0,.14); opacity:0; transform:translateY(8px); transition:opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1)}
+  html.mm body.mopen #mp li{opacity:1; transform:none; transition-delay:calc(var(--i,0) * 55ms + 60ms)}
+  html.mm #mp button{display:grid; grid-template-columns:3em 1fr auto; align-items:baseline; width:100%; padding:18px 0; border:0; background:none; font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif; font-weight:700; font-size:17px; letter-spacing:.12em; color:#333; text-align:left; cursor:pointer}
+  html.mm #mp button::before{content:counter(m, decimal-leading-zero); font:600 11px "Zen Kaku Gothic New",sans-serif; letter-spacing:.24em; color:#8a8a8a}
+  html.mm #mp button small{display:inline; margin:0; font-family:"Zen Kaku Gothic New",sans-serif; font-weight:500; font-size:10px; letter-spacing:.3em; color:#8a8a8a}
+  html.mm #mp #foot{position:static; display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:28px 0 0; font-size:12px; color:rgba(42,14,62,.65)}
+}
 @media (prefers-reduced-motion:reduce){ .it,.lf,.hand,#tiles,.tile .rd,.end,#dim{transition:none} }
 </style>
 
@@ -114,7 +128,9 @@ body.myturn #ghost rect.mine{animation:mine 1.4s ease-in-out infinite}
     <li><button type="button" data-k="box">会社概要<small>COMPANY</small></button></li>
     <li><button type="button" data-k="seat">お問い合わせ<small>CONTACT</small></button></li>
   </ul>
+  <button class="mbtn" id="mbtn" type="button" aria-expanded="false" aria-controls="mp">MENU</button>
 </nav>
+<div id="mp"></div>
 <svg id="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="三人でタイルを置いて一つの仕組みを組み上げている卓">
   <defs>
     <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="6" dy="9" stdDeviation="10" flood-color="#5a3c1e" flood-opacity=".28"/></filter>
@@ -626,7 +642,7 @@ C.r0 = { c:ROLE[0].c, kind:'手元の盤', n:'業務設計', h:'<p>' + A.lead + 
 C.r1 = { c:ROLE[1].c, kind:'手元の盤', n:'AI', h:'<h3>' + A.services[1].title + '</h3><p>' + A.services[1].body + '</p>' };
 C.r2 = { c:ROLE[2].c, kind:'手元の盤', n:'ローコード', h:'<h3>' + A.services[0].title + '</h3><p>' + A.services[0].body + '</p>' + (bizL[1] ? '<p>' + bizL[1] + '</p>' : '') };
 
-var card = document.getElementById('card'), flipEl = card.querySelector('.flip'), front = card.querySelector('.front'), anims = [], menu = [].slice.call(document.querySelectorAll('#menu button')), opener = null;
+var card = document.getElementById('card'), flipEl = card.querySelector('.flip'), front = card.querySelector('.front'), anims = [], menu = [].slice.call(document.querySelectorAll('#menu li button')), opener = null;
 function spot(){
   var m = svg.getScreenCTM();
   function pt(x, y){ var q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }
@@ -683,6 +699,17 @@ function groups(k){ return [].slice.call(document.querySelectorAll(k === 'svc' ?
   g.addEventListener('click', go);
   g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
 });
+/* 縦長の MENU：項目とプライバシーポリシーなどを、開く面へ移す。項目を押したら閉じて札を開く */
+if (/[?&]m=menu/.test(location.search)) document.documentElement.classList.add('mm');
+if (document.documentElement.classList.contains('mm') && innerWidth <= 760){
+  var mp = document.getElementById('mp'), mbtn = document.getElementById('mbtn'), mul = document.querySelector('#menu ul');
+  mp.appendChild(mul); mp.appendChild(document.getElementById('foot'));
+  [].forEach.call(mul.children, function(li, i){ li.style.setProperty('--i', i); });
+  var mset = function(on){ document.body.classList.toggle('mopen', on); mbtn.textContent = on ? 'CLOSE' : 'MENU'; mbtn.setAttribute('aria-expanded', on); };
+  mbtn.addEventListener('click', function(){ mset(!document.body.classList.contains('mopen')); });
+  menu.forEach(function(b){ b.addEventListener('click', function(){ mset(false); }); });
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') mset(false); });
+}
 menu.forEach(function(b){
   var k = b.getAttribute('data-k');
   function lit(on){ groups(k).forEach(function(g){ g.classList.toggle('lit', on); }); }
