@@ -207,7 +207,12 @@ body.quick .pl.gone>:not(.sh),body.quick.split .pl.gone>:not(.sh){visibility:vis
   50%{box-shadow:0 0 0 1px rgba(31,27,36,.1), 0 0 18px 8px rgba(255,214,60,.9), 0 0 40px 18px rgba(255,214,60,.45)}}
 @keyframes ripple{0%{transform:scale(1); opacity:.9} 100%{transform:scale(2); opacity:0}}
 /* 光り始めと同時に、「読みやすくする」の札がボタンの横からにゅるっと伸びて出て、光っているあいだ出たまま */
-#fix.nudge::after{opacity:1; transform-origin:0 50%; animation:nyuru .9s ease-out both}
+/* 出たままの札は、白い吹き出し（しっぽ付き・字を大きく）。ボタンとのあいだを広めに取る */
+#fix.nudge::after{opacity:1; left:calc(100% + 24px); padding:8px 16px; border-radius:10px; background:#fff; color:var(--ink); font:700 15px "Zen Kaku Gothic New",sans-serif; letter-spacing:.04em; box-shadow:0 4px 14px rgba(31,27,36,.2);
+  transform-origin:0 50%; animation:nyuru .9s ease-out both}
+#fix .tail{position:absolute; left:calc(100% + 17px); top:50%; margin-top:-7px; border:7px solid transparent; border-left:0; border-right-color:#fff; opacity:0; pointer-events:none}
+#fix.nudge .tail{animation:tailin .9s ease-out both}
+@keyframes tailin{0%,30%{opacity:0} 50%,100%{opacity:1}}
 @keyframes nyuru{0%{opacity:0; transform:translate(-16px,-50%) scale(0,.6)} 15%{opacity:1} 45%{transform:translate(0,-50%) scale(1.2,.8)} 65%{transform:translate(0,-50%) scale(.92,1.1)} 82%{transform:translate(0,-50%) scale(1.03,.97)} 100%{opacity:1; transform:translate(0,-50%) scale(1,1)}}
 body.split .pl.gone{opacity:.12}
 body.split .pl.gone>:not(.sh){visibility:hidden}
@@ -454,7 +459,7 @@ body.both.cardview.shown .mini-t{opacity:1}
   <small>© 2025 Alter Design Consulting Co., Ltd.</small>
 </footer>
 
-<button id="fix" type="button" aria-label="読みやすくする"><span class="ring" aria-hidden="true"></span><svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="translate(-.25 2.5)"><path d="M10 3c.5 4.2 2.8 6.5 7 7-4.2.5-6.5 2.8-7 7-.5-4.2-2.8-6.5-7-7 4.2-.5 6.5-2.8 7-7z"/><path d="M18.5 2c.25 1.9 1.1 2.75 3 3-1.9.25-2.75 1.1-3 3-.25-1.9-1.1-2.75-3-3 1.9-.25 2.75-1.1 3-3z"/></g></svg><svg class="undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -1)"><path d="M4 10h11a5 5 0 0 1 0 10h-3"/><path d="M8 6 4 10l4 4"/></g></svg></button>
+<button id="fix" type="button" aria-label="読みやすくする"><span class="ring" aria-hidden="true"></span><span class="tail" aria-hidden="true"></span><svg class="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g transform="translate(-.25 2.5)"><path d="M10 3c.5 4.2 2.8 6.5 7 7-4.2.5-6.5 2.8-7 7-.5-4.2-2.8-6.5-7-7 4.2-.5 6.5-2.8 7-7z"/><path d="M18.5 2c.25 1.9 1.1 2.75 3 3-1.9.25-2.75 1.1-3 3-.25-1.9-1.1-2.75-3-3 1.9-.25 2.75-1.1 3-3z"/></g></svg><svg class="undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -1)"><path d="M4 10h11a5 5 0 0 1 0 10h-3"/><path d="M8 6 4 10l4 4"/></g></svg></button>
 <button id="tog" type="button" aria-pressed="false">整理する</button>
 
 <script>
