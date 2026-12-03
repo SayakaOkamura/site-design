@@ -669,7 +669,9 @@ function open(k, from){
   var c = C[k]; opener = from || null; card.dataset.k = k;
   card.querySelector('.band').style.background = c.c;
   card.querySelector('.kind').textContent = c.kind;
-  card.querySelector('h2').textContent = c.n;
+  /* 企業理念の見出しは、社名の途中で折らない。折るなら「の」のあと */
+  var h2 = card.querySelector('h2'); h2.textContent = c.n; h2.style.wordBreak = '';
+  if (c.n === A.philosophy.title){ h2.innerHTML = c.n.replace('の', 'の<wbr>'); h2.style.wordBreak = 'keep-all'; }
   card.querySelector('.body').innerHTML = c.h;
   spot();   /* 大きさは中身を入れてから決める */
   front.scrollTop = 0; card.classList.add('on'); document.body.classList.add('open'); current(k);
