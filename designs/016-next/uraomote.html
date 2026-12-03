@@ -555,11 +555,11 @@ function spot(){
   var m = svg.getScreenCTM();
   function pt(x, y){ var q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }
   if (PT){ var w = Math.min(innerWidth - 24, 520); card.style.setProperty('--cq', w / 100 + 'px'); card.style.left = (innerWidth - w) / 2 + 'px'; var top = document.getElementById('menu').getBoundingClientRect().bottom + 10; card.style.top = top + 'px'; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; front.style.height = ''; return; }
-  /* 札ごとに中身を測って、横:縦がだいたい 3:2 になる大きさを選ぶ。いちばん大きくて机を覆うくらい、いちばん小さくてその半分の幅。机の真ん中に置く */
+  /* 札ごとに中身を測って、横:縦がだいたい 3:2 になる大きさを選ぶ。いちばん大きくて机を覆うくらい、いちばん小さくてその 7 割の幅。机の真ん中に置く */
   var a = pt(100, 110), b = pt(1100, 700), MW = b.x - a.x, MH = b.y - a.y, R = .66, best = null;
   card.style.setProperty('--cq', MW / 100 + 'px');   /* 字の大きさは札の幅ではなく机の大きさで決める（小さく開いた札も字は同じ） */
   front.style.maxHeight = 'none'; front.style.height = 'auto';
-  for (var f = 1; f >= .499; f -= .05){
+  for (var f = 1; f >= .699; f -= .05){
     var w = MW * f; card.style.width = w + 'px';
     var h = front.scrollHeight; if (h > MH) continue;
     var sc = Math.abs(h / w - R);
