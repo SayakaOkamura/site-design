@@ -197,7 +197,7 @@ body.quick.closing .pl:not(.away){opacity:1!important}
 body.quick .pl.gone>:not(.sh),body.quick.split .pl.gone>:not(.sh){visibility:visible}
 #fix svg{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
 #fix.done svg{transform:rotate(-360deg)}
-/* ダサいページを 3 秒見ていると、左下のきらきらのボタンの周りに黄色い後光が差し、そこから輪が外へ広がり続けて「なにかあるよ」と知らせる（押したらもう光らない） */
+/* ダサいページを 4 秒見ていると（お問い合わせのボタンが動き終わって少しあと）、左下のきらきらのボタンの周りに黄色い後光が差し、そこから輪が外へ広がり続けて「なにかあるよ」と知らせる（押したらもう光らない） */
 #fix::before,#fix .ring{content:""; position:absolute; inset:0; border-radius:50%; border:3px solid #f5c400; opacity:0; pointer-events:none}
 #fix svg{position:relative}
 #fix.nudge{animation:halo 2s ease-in-out infinite}
@@ -918,7 +918,7 @@ setInterval(function(){
   var fx = $('fix');
   if (tapped || view || busy || RM || DASA().every(function(k){ return OFF[k]; })){ fx.classList.remove('nudge'); return; }
   if (!document.hidden) seen++;
-  if (seen >= 3) fx.classList.add('nudge');
+  if (seen >= 4) fx.classList.add('nudge');
 }, 1000);
 $('fix').addEventListener('click', function(){
   if (busy || view) return;
