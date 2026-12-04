@@ -396,9 +396,9 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.mlist #stack .tocards,body.mlist #stack .why{display:none}
   body.mlist #stack .legend{padding-bottom:0}
   body.mlist:not(.layers) #stack .scene{box-shadow:none}
-  /* 広がりは止まりきる前に詰めへ渡す（広がり終わりで一度止まって見えた）：終わりの減速を短く、少し速さを残して止める */
-  body.mlist.opening #stack .scene,body.mlist.opening #stack .stage{transition:transform .8s cubic-bezier(.3,.6,.5,.95)}
-  body.mlist.opening.split #stack .pl{transition:transform .8s cubic-bezier(.6,0,.5,.95), opacity .4s}   /* 層ごとのずらしは無し（一番上の層が遅れて着くと、詰めに移るとき跳ねた） */
+  /* 広がりきったら即座に折り返す：広がりは速さを落とさずに終わり、詰めはその速さのまま動き出す */
+  body.mlist.opening #stack .scene,body.mlist.opening #stack .stage{transition:transform .8s cubic-bezier(.5,0,.7,.75)}
+  body.mlist.opening.split #stack .pl{transition:transform .8s cubic-bezier(.5,0,.7,.75), opacity .4s}   /* 層ごとのずらしは無し（一番上の層が遅れて着くと、詰めに移るとき跳ねた） */
   body.mlist.gathering #stack .scene,body.mlist.gathering #stack .stage,body.mlist.gathering #stack .pl{transition:none}   /* 詰めるあいだは一コマずつ動かす（gather） */
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
   body.mlist.layers #stack .legend{transform:none}
@@ -941,7 +941,7 @@ function gather(){
   B.classList.add('layers', 'gathering'); B.classList.remove('opening');
   var m = MLS; if (!m || RM){ B.classList.remove('gathering'); size(); return; }
   var t0 = performance.now(), D = 500;   /* 詰めは広がりと同じ速さ（下の端が一秒に約 430px） */
-  function ease(x){ var v = .4; return v * x - 2 * v * x * x + v * x * x * x - 2 * x * x * x + 3 * x * x; }   /* 出だしは広がりの終わりと同じくらいの速さで動き出し、なめらかに止まる */
+  function ease(x){ var v = 2; return v * x - 2 * v * x * x + v * x * x * x - 2 * x * x * x + 3 * x * x; }   /* 出だしは速く（広がりの終わりの速さのまま）、なめらかに止まる */
   (function f(){
     if (!B.classList.contains('gathering')) return;
     var p = Math.min(1, (performance.now() - t0) / D), e = ease(p), g = m.g1 + (m.g0 - m.g1) * e, d = m.dy * (1 - e), y = p < 1 ? m.fit(g, d) : m.sy0;
