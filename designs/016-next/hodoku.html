@@ -709,8 +709,8 @@ function size(){
        開くときは、いつも通り画面の真ん中に縮んで倒れる → 画面の真ん中のまま層の間を上下へ広げる → 詰めながら、詰めたあとの位置（枠の上）へ寄せる（板の大きさは変えない） */
     sc.style.height = '';
     if (ML()){
-      var sy0 = centerY(w, h, gap), ink = inkY(w, h, gap, sy0), Hn = Math.round(20 + (ink[1] - ink[0]) + 16);
-      var C = Hn / 2 + 24, S = 20 - C - ink[0];   /* 束の座標の原点は、枠の真ん中より 24px 下（上の 48px は余白） */
+      var sy0 = centerY(w, h, gap), ink = inkY(w, h, gap, sy0), Hn = Math.round(36 + (ink[1] - ink[0]) + 16);
+      var C = Hn / 2 + 24, S = 36 - C - ink[0];   /* 束の座標の原点は、枠の真ん中より 24px 下（上の 48px は余白） */
       sc.style.height = Hn + 'px'; sc.style.transform = ''; stage.style.setProperty('--sy', (sy0 + S) + 'px');   /* ずらしは束の中で（枠ごと動かすと、枠の下に隙間ができた） */
       var lo = gap;
       if (!B.classList.contains('layers')){
@@ -971,7 +971,7 @@ function open(){
    広がりは、紫の板（一番下）と一番上の中身のあいだの真ん中を止めて、板も上の層も同じだけ離れる。一コマずつ動かす（CSS の補間だと揺れた） */
 function openML(F){
   var m = MLS; if (!m || RM){ B.classList.add('layers'); B.classList.remove('gathering', 'opening'); size(); return; }
-  var T = 2000, t0 = performance.now(), w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
+  var T = 1800, t0 = performance.now(), w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
   var fm = (F || '').match(/translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)\s*scale\(([-\d.e]+)\)/), fx = fm ? +fm[1] : 0, fy = fm ? +fm[2] : 0, fk = fm ? +fm[3] : 1;
   /* 一番上の中身の角は、はじめに一度だけ拾っておく（毎コマ部品を読むと、端末によってはコマが落ちてカクついた） */
   var pts = [];
