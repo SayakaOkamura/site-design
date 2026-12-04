@@ -1007,9 +1007,9 @@ function openML(F){
     if (!B.classList.contains('gathering') || view !== 'layers') return;
     var p = Math.min(1, (performance.now() - t0) / T);
     /* 「開いて閉じる」と「引いて（縮んで倒れて）上へ詰める」は、同じ時に始めて同じ時に終わる。層の間はいつも等間隔 */
-    var q = p * p * (3 - 2 * p), z = q, tl = q;
+    var q = p * p * (3 - 2 * p), z = sm(p / .5), tl = z;   /* 縮んで倒れるのは前半（倒れていないと、開いても上下に広がって見えない。縮みきらないと画面からはみ出す） */
     var b = Math.pow(Math.sin(Math.PI * p), 2);   /* 開いて閉じる：真ん中の時がいちばん開く */
-    var g = .4 + (m.g0 - .4) * q + (m.g1 - m.g0) * .5 * b;
+    var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * .5 * b;
     var A = A0 + (A1 - A0) * q;
     var zf = 1;
     var k = Math.pow(fk, 1 - z) * zf, ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - midL(g, tl);
