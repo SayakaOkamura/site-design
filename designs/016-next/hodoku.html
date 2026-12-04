@@ -399,7 +399,7 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.mlist.gathering #stack .scene,body.mlist.gathering #stack .stage,body.mlist.gathering #stack .pl{transition:none}   /* 詰めるあいだは一コマずつ動かす（gather） */
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
   body.mlist.layers #stack .legend{transform:none}
-  body.mlist #stack .rows{gap:8px}
+  body.mlist #stack .rows{grid-template-columns:1fr; gap:8px}   /* 細いカードは一行に一枚 */
   body.mlist #stack .rows h4{margin:10px 0 0}
   body.mlist #stack .row{display:grid; grid-template-columns:56px 1fr; gap:10px; align-items:center; padding:6px 10px 6px 6px; border:1px solid var(--t-line); border-radius:10px; background:var(--t-sf); box-shadow:inset 0 3px 0 var(--g); font-size:13px; font-weight:700; line-height:1.4}
   body.mlist #stack .row>i{display:none}
@@ -408,10 +408,6 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.mlist #stack .row.hl{background:var(--t-sf)}
   body.mlist #stack .row.gone{background:#e8e6ea; box-shadow:none; text-decoration:none; color:var(--t-sub)}
   body.mlist #stack .row.gone .rd{opacity:.35}
-  /* 「まとめて選ぶ」も細いカードと同じ白い札の二列に。選んでいるものは紫の縁 */
-  body.mlist #stack .ways{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0; border-radius:0; background:none}
-  body.mlist #stack .ways button{padding:11px 10px; border:1px solid var(--t-line); border-radius:10px; background:var(--t-sf); color:var(--t-ink); font-size:13px; font-weight:700; box-shadow:none}
-  body.mlist #stack .ways button.on{border-color:var(--t-ac); box-shadow:0 0 0 1px var(--t-ac); color:var(--t-ac)}
   /* 右下の「もどす」の後ろに地の色の帯。一覧は帯の下へ薄くなって潜り、ボタンがカードに乗らない */
   body.mlist::after{content:""; position:fixed; left:0; right:0; bottom:0; z-index:55; height:96px; background:linear-gradient(to bottom, rgba(247,246,243,0), #f7f6f3 45%); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .3s, visibility 0s .3s}
   body.mlist.layers::after{opacity:1; visibility:visible; transition:opacity .6s ease .3s}
