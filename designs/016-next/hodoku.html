@@ -396,8 +396,8 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.mlist #stack .tocards,body.mlist #stack .why{display:none}
   body.mlist #stack .legend{padding-bottom:0}
   body.mlist:not(.layers) #stack .scene{box-shadow:none}
-  body.mlist.layers #stack .scene{transition:transform .55s cubic-bezier(.6,0,.2,1)}
-  body.mlist #stack .legend{transform:translateY(40px); transition:opacity .35s .2s, transform .5s cubic-bezier(.2,.8,.2,1) .2s}
+  body.mlist.layers #stack .scene{transition:transform .85s cubic-bezier(.45,.05,.25,1)}   /* 広がり終わりに重ねて、なめらかに始まってなめらかに止まる */
+  body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
   body.mlist.layers #stack .legend{transform:none}
   body.mlist #stack .rows{gap:8px}
   body.mlist #stack .rows h4{margin:10px 0 0}
@@ -904,7 +904,7 @@ function open(){
     fade(0, 420, 60);
   }); });
   later(function(){ B.classList.remove('instant'); }, 700);   /* 写しは消さずに透明で残す（もどすときに使う） */
-  later(function(){ if (ML()){ B.classList.add('layers'); B.classList.remove('opening'); size(); } else toCards(); }, 1300);
+  later(function(){ if (ML()){ B.classList.add('layers'); B.classList.remove('opening'); size(); } else toCards(); }, 850);
 }
 function toCards(){
   clear(); view = 'cards';
