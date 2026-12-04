@@ -406,6 +406,9 @@ body.both.cardview.shown .mini-t{opacity:1}
   /* 整理する画面も、開いて動いているあいだは軽くする：裏のページは描かず動きも止め、層の中の飾りの動きも止める（読みやすくすると同じ） */
   body.mlist.gathering>:not(#stack){visibility:hidden}
   body.mlist.gathering>:not(#stack) *,body.mlist.gathering #stack .pl *{animation-play-state:paused!important}
+  /* もどすあいだは、整理する画面の下で本物のページを描いて動かしておく（替わるコマを軽くする） */
+  body.mlist.gathering.cbg>:not(#stack){visibility:visible}
+  body.mlist.gathering.cbg>:not(#stack) *{animation-play-state:running!important}
   body.mlist.gathering #stack .pl{will-change:transform}   /* 開くあいだは全部一コマずつ動かす（openML） */
   body.mlist.split #stack .stage{transform:translateY(var(--sy, 0px)) rotateX(calc(var(--tl, 1) * 56deg)) rotateZ(calc(var(--tl, 1) * -32deg)) translateZ(calc(var(--gap) * -14))}
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
@@ -1141,7 +1144,7 @@ function closeML(near, whole, end){
   /* 写しは動き出す瞬間に撮り直して、飾りの位置を止まっている本物に合わせ、そこから本物と写しを一緒に動かす */
   /* 隠していた本物のページは、動き出す前のコマで出しておく（整理する画面の下に隠れたまま描かれる）。
      最後のコマでまとめて出すと、スマホでは替わる瞬間に一瞬引っかかった */
-  B.classList.add('closing', 'split'); shot(0); B.classList.remove('gathering'); snap.style.transition = 'none'; snap.style.opacity = 0;
+  B.classList.add('closing', 'gathering', 'split', 'cbg'); shot(0); snap.style.transition = 'none'; snap.style.opacity = 0;
   /* 写しの飾りは、毎コマ本物と同じところに合わせる（撮り直した写しは動き出しが一コマ遅れ、そのまま進むと 0.1 秒ずれた） */
   var pairs = [], src = Array.prototype.filter.call(B.children, function(el){ return !(el === stack || el === board || el === tog || el.tagName === 'SCRIPT' || el.tagName === 'STYLE'); });
   src.forEach(function(el, n){
@@ -1176,7 +1179,7 @@ function closeML(near, whole, end){
       /* 層の片づけは、整理する画面が消えた次のコマで（替わるコマを軽くする） */
       requestAnimationFrame(function(){
         stage.querySelectorAll('.pl').forEach(function(p){ p.style.visibility = ''; });
-        B.classList.remove('split'); stage.style.removeProperty('--tl');
+        B.classList.remove('gathering', 'split', 'cbg'); stage.style.removeProperty('--tl');
       });
     }
   });
