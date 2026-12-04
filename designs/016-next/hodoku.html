@@ -989,19 +989,23 @@ function openML(F){
   }
   function mid(g, tl){ if (tl == null) tl = 1; var base = baseY(w, h, g, tl); return ((base[0] + base[1]) / 2 + inkTop(g, tl)) / 2; }   /* 倒れている途中は、その傾きで測る */
   function sm(x){ x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
-  /* 板と一番上の中身のあいだの真ん中（目印）が、画面いっぱいの位置から枠の上の位置まで、一方向に、なめらかな一定の速さで上がるように、束の位置を毎コマ決める。
-     層の間は、その目印を中心に上下へ少し広がって詰まる（大きく広げると、板が一度下がって、ばねのように見えた） */
+  function herm(a, va, b, vb, s, L){ s = Math.max(0, Math.min(1, s)); var s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * L * va + (-2 * s3 + 3 * s2) * b + (s3 - s2) * L * vb; }
+  /* 板と一番上の中身のあいだの真ん中（目印）を、広がるあいだは画面の真ん中に、詰まりながら枠の上へ、束の位置を毎コマ決める。
+     層の間は、その目印を中心に上下へ広がって詰まる */
   var sc0 = scene.offsetTop, H = scene.offsetHeight;
   function scr(g, y, z){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + mid(g) + y); }
   function scr2(g, y, z, tl){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + mid(g, tl) + y); }
   var A0 = scr2(.4, 0, 0, 0), A1 = scr(m.g0, centerY(w, h, m.g0) + m.S, 1);
+  var Cs = innerHeight / 2 - (scene.offsetParent ? scene.offsetParent.getBoundingClientRect().top : 0);   /* 画面の真ん中 */
   (function f(){
     if (!B.classList.contains('gathering') || view !== 'layers') return;
     var p = Math.min(1, (performance.now() - t0) / T);
     var z = sm(p / .6), tl = sm(p / .5);   /* 縮む・倒れる */
     var u = Math.max(0, Math.min(1, (p - .15) / .85)), b = Math.pow(Math.sin(Math.PI * u), 2);   /* 広がって詰まる（行きも帰りもなめらか） */
-    var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * .3 * b;
-    var q = p * p * (3 - 2 * p), A = A0 + (A1 - A0) * (.5 * q + .5 * p);   /* 目印の高さ：ほぼ一定の速さ、出だしと終わりだけ少しなめらかに */
+    var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * .5 * b;
+    var q = p * p * (3 - 2 * p), PK = .15 + .85 / 2;   /* PK：いちばん広がる時 */
+    /* 目印の高さ：いちばん広がる時にちょうど画面の真ん中を通り、そこで止まらず枠の上へ（動き出しと止まりはなめらかに） */
+    var V = (A1 - A0), A = p < PK ? herm(A0, 0, Cs, V, p / PK, PK) : herm(Cs, V, A1, 0, (p - PK) / (1 - PK), 1 - PK);
     var k = Math.pow(fk, 1 - z), ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - mid(g, tl);
     if (p >= 1) y = centerY(w, h, m.g0) + m.S;
     var e = q;
