@@ -1140,11 +1140,27 @@ function closeML(near, whole, end){
     return [[-sw / 2, -sh / 2], [sw / 2, -sh / 2], [sw / 2, sh / 2], [-sw / 2, sh / 2]].map(function(c){ var q = M.transformPoint(new DOMPoint(c[0], c[1], 16)); return [q.x * P / (P - q.z), q.y * P / (P - q.z)]; }); }
   function bw(tl){ var q = cs(tl), xs = q.map(function(c){ return c[0]; }); return Math.max.apply(0, xs) - Math.min.apply(0, xs); }
   function bt(tl){ var c = cz(tl), cy = c.y * P / (P - c.z); return Math.min.apply(0, cs(tl).map(function(c){ return c[1]; })) - cy; }
-  var Wd0 = bw(1), Wd1 = Wh[2] * bw(0), Tp0 = yAt(1, sy0, 1, 0) + bt(1), Tp1 = Cs + Wh[2] * bt(0), T = 1000, R = 340;
   /* 写しは動き出す瞬間に撮り直して、飾りの位置を止まっている本物に合わせ、そこから本物と写しを一緒に動かす */
   /* 隠していた本物のページは、動き出す前のコマで出しておく（整理する画面の下に隠れたまま描かれる）。
      最後のコマでまとめて出すと、スマホでは替わる瞬間に一瞬引っかかった */
   B.classList.add('closing', 'gathering', 'split', 'cbg'); shot(0); snap.style.transition = 'none'; snap.style.opacity = 0;
+  /* 最後の位置に一度置いて、画面の上で実際に測り、本物のページ（画面の左上から幅・高さいっぱい）とのずれを寄る先で打ち消す。
+     スマホは画面の高さ・幅の数え方が窓と違い、くっつく時に斜めにずれた */
+  (function(){
+    var s0 = scene.style.transform, v0 = ['--tl', '--gap', '--sy'].map(function(k){ return stage.style.getPropertyValue(k); }), n0 = snap.style.transform;
+    function put(){
+      scene.style.transform = 'translate(' + Wh[0] + 'px,' + Wh[1] + 'px) scale(' + Wh[2] + ')';
+      stage.style.setProperty('--tl', 0); stage.style.setProperty('--gap', '.4px'); stage.style.setProperty('--sy', '0px');
+      snap.style.transform = 'translateZ(' + (14 * .4 + 16) + 'px) scale(' + (w / VW() * (P - 16) / P) + ')';
+      return snap.getBoundingClientRect();
+    }
+    var r = put();
+    if (r.width > 0){ Wh[2] *= VW() / r.width; r = put(); Wh[0] -= r.left; Wh[1] -= r.top; }
+    scene.style.transform = s0; snap.style.transform = n0;
+    ['--tl', '--gap', '--sy'].forEach(function(k, i){ if (v0[i]) stage.style.setProperty(k, v0[i]); else stage.style.removeProperty(k); });
+  })();
+  /* 終わりの幅と上の端は、測って合わせた最後の置き方から（ずらし 0 のとき） */
+  var Wd0 = bw(1), Wd1 = Wh[2] * bw(0), Tp0 = yAt(1, sy0, 1, 0) + bt(1), Tp1 = yAt(0, 0, Wh[2], Wh[1]) + Wh[2] * bt(0), T = 1000, R = 340;
   /* 写しの飾りは、毎コマ本物と同じところに合わせる（撮り直した写しは動き出しが一コマ遅れ、そのまま進むと 0.1 秒ずれた） */
   var pairs = [], src = Array.prototype.filter.call(B.children, function(el){ return !(el === stack || el === board || el === tog || el.tagName === 'SCRIPT' || el.tagName === 'STYLE'); });
   src.forEach(function(el, n){
