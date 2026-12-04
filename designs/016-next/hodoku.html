@@ -1010,7 +1010,7 @@ function openML(F){
     var q = p * p * (3 - 2 * p), z = sm(p / .5), tl = z;   /* 縮んで倒れるのは前半（倒れていないと、開いても上下に広がって見えない。縮みきらないと画面からはみ出す） */
     var b = Math.pow(Math.sin(Math.PI * p), 2);   /* 開いて閉じる：真ん中の時がいちばん開く */
     var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * .5 * b;
-    var A = A0 + (A1 - A0) * q;
+    var A = A0 + (A1 - A0) * Math.pow(q, 3);   /* 上へ寄るのも 0〜1.5 秒。ただし開いているあいだはほとんどその場で、詰めながら上へ */
     var zf = 1;
     var k = Math.pow(fk, 1 - z) * zf, ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - midL(g, tl);
     if (p >= 1) y = centerY(w, h, m.g0) + m.S;
