@@ -1155,7 +1155,9 @@ function closeML(near, whole, end){
       return snap.getBoundingClientRect();
     }
     var r = put();
-    if (r.width > 0){ Wh[2] *= VW() / r.width; r = put(); Wh[0] -= r.left; Wh[1] -= r.top; }
+    /* 測った値が明らかにおかしい時（大きさが 1 割以上違う・150px 以上外れる）は使わず、計算のまま（Safari は傾けた物の測り方が違うことがある） */
+    var W0 = Wh.slice(), ks = r.width > 0 ? VW() / r.width : 0;
+    if (ks > .9 && ks < 1.1){ Wh[2] *= ks; r = put(); if (Math.abs(r.left) < 150 && Math.abs(r.top) < 150){ Wh[0] -= r.left; Wh[1] -= r.top; } else Wh = W0; }
     scene.style.transform = s0; snap.style.transform = n0;
     ['--tl', '--gap', '--sy'].forEach(function(k, i){ if (v0[i]) stage.style.setProperty(k, v0[i]); else stage.style.removeProperty(k); });
   })();
@@ -1174,9 +1176,12 @@ function closeML(near, whole, end){
   });
   function sync(){ pairs.forEach(function(q){ var r = q[0], c = q[1], dr = r.effect.getTiming().delay, dc = c.effect.getTiming().delay; if (r.currentTime != null) c.currentTime = r.currentTime - dr + dc; }); }
   /* 時計は、撮り直した写しが描かれた最初のコマから数える（撮り直しで一コマ長くなり、そこで動きが跳んだ） */
-  var t0 = null, nf = 0, hid = false;
+  var t0 = null, nf = 0, f0 = 0, fl = 0, hid = false;
   requestAnimationFrame(function f(){
-    if (++nf === 2) t0 = performance.now() - 16.7;   /* 一コマ目は動かさずに描き、重い一コマが過ぎてから動き出す */
+    /* 時計は、撮り直しなどの重いコマが過ぎて、コマが滑らかに出始めてから動かす（長くても 0.3 秒待つ）。
+       iPhone では重いコマの間にねじれが戻りきり、画面がそのまま向かってくるだけに見えた */
+    var now = performance.now(); nf++;
+    if (t0 === null){ if (nf === 1) f0 = now; else if ((nf >= 3 && now - fl < 25) || now - f0 >= 300) t0 = now - 16.7; fl = now; }
     var t = t0 === null ? 0 : Math.min(T, performance.now() - t0);
     var e = sm(t / T), tl = 1 - sm(t / R), g = g0 + (.4 - g0) * sm(t / 300);
     var k = (Wd0 + (Wd1 - Wd0) * e) / bw(tl), tx = Wh[0] * e, ty = Wh[1] * e;
