@@ -399,12 +399,9 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.mlist #stack .legend{padding-bottom:0}
   body.mlist:not(.layers) #stack .scene,body.mlist.gathering #stack .scene{box-shadow:none}   /* 枠の下の線は、束が詰まって枠に収まってから */
   /* 縮んで倒れるのは、いつもより少し短く、のろのろ止まらずに終える。そのあと真ん中で上下へ広がって、詰まる（gather） */
-  /* 縮むのは 0.8 秒でなめらかに止まる。倒れるのは先に 0.55 秒で終えて、縮み終わる前から上下へ広がり始める（止まってから広がると、カクンと動き出した） */
-  body.mlist.opening #stack .scene{transition:transform .8s cubic-bezier(.3,.6,.3,1)}
-  body.mlist.opening #stack .stage{transition:transform .55s cubic-bezier(.3,.6,.4,1)}
-  body.mlist.opening.split #stack .pl{transition:transform .55s cubic-bezier(.3,.6,.4,1), opacity .4s}   /* 層ごとのずらしは無し */
   body.mlist.open:not(.split) #stack .pl{transition:transform .5s cubic-bezier(.4,0,.2,1), opacity .2s, border-color .2s}   /* もどす：層が重なるのは寄るより先に、でも出だしはなめらかに（急だと最初の一コマで跳ねた） */
-  body.mlist.gathering #stack .stage,body.mlist.gathering #stack .pl{transition:none}   /* 広げる・詰めるあいだは一コマずつ動かす（gather）。縮む動き（.scene）はそのまま続ける */
+  body.mlist.gathering #stack .scene,body.mlist.gathering #stack .stage,body.mlist.gathering #stack .pl{transition:none}   /* 開くあいだは全部一コマずつ動かす（openML） */
+  body.mlist.split #stack .stage{transform:translateY(var(--sy, 0px)) rotateX(calc(var(--tl, 1) * 56deg)) rotateZ(calc(var(--tl, 1) * -32deg)) translateZ(calc(var(--gap) * -14))}
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
   body.mlist.layers #stack .legend{transform:none}
   body.mlist #stack .rows{grid-template-columns:1fr; gap:8px}   /* 細いカードは一行に一枚 */
@@ -753,8 +750,9 @@ function proj(w, h, gap, sy){
   return r;
 }
 /* 一番下の板（紫）の上端と下端（場面の真ん中から） */
-function baseY(w, h, gap){
-  var P = 2200, M = new DOMMatrix('rotateX(56deg) rotateZ(-32deg) translateZ(' + (-14 * gap) + 'px)'), lo = Infinity, hi = -Infinity;
+function baseY(w, h, gap, tl){
+  if (tl == null) tl = 1;
+  var P = 2200, M = new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg) translateZ(' + (-14 * gap) + 'px)'), lo = Infinity, hi = -Infinity;
   [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].forEach(function(c){ var q = M.transformPoint(new DOMPoint(c[0], c[1], 0)), y = q.y * P / (P - q.z); lo = Math.min(lo, y); hi = Math.max(hi, y); });
   return [lo, hi];
 }
@@ -954,28 +952,26 @@ function open(){
   B.classList.remove('closing', 'zoomin'); B.classList.add('open', 'opening'); stack.setAttribute('aria-hidden', 'false'); tog.textContent = 'もどす'; tog.setAttribute('aria-pressed', 'true');
   OFF0 = Object.keys(OFF).sort().join(); makeMini();
   size(); mark();
-  if (!RM){ shot(1); setScene(full(), true); }
+  var F = '';
+  if (!RM){ shot(1); F = full(); setScene(F, true); }
+  var ml = ML();
   /* いまの画面がそのまま、引く・傾く・広がる・左へ寄るを一つの動きで。傾くあいだに写しが溶けて層が見える */
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    if (ml) B.classList.add('gathering');   /* スマホは全部一コマずつ動かす（openML） */
     B.classList.add('split'); B.classList.toggle('both', innerWidth > 820); size();
     fade(0, 420, 60);
+    if (ml) openML(F);
   }); });
   later(function(){ B.classList.remove('instant'); }, 700);   /* 写しは消さずに透明で残す（もどすときに使う） */
-  if (ML()){
-    /* 広がりの動きが終わったその一コマで詰めに移る（時間で決めると、端末によって一瞬止まったり跳ねたりした） */
-    var went = false;
-    function go(e){ if (e && (e.target !== stage || e.propertyName !== 'transform')) return; if (went || view !== 'layers' || !B.classList.contains('opening')) return; went = true; stage.removeEventListener('transitionend', go); gather(); }
-    stage.addEventListener('transitionend', go); later(go, 1100);
-  } else later(toCards, 1100);
+  if (!ml) later(toCards, 1100);
 }
-/* スマホの一つの形：倒れきったら（まだ縮んでいる途中から）、画面の真ん中のまま層の間を上下へ広げ（0.4 秒）、詰めながら、詰めたあとの位置へ寄せる（0.5 秒）。
-   広げるときは、紫の板（一番下）と一番上の中身のあいだの真ん中を止めて、板も上の層も同じだけ離れる（見えている中身の真ん中だと、重い板が動かず上へだけ飛んで見えた）。
-   どこでも止まらない：広がりはなめらかに動き出し（カクンとしない）、広がりきる少し前から枠の上へ寄り始める（広がりきった所で止まって見えない）。
-   一コマずつ動かす（CSS の補間だと揺れた） */
-function gather(){
-  B.classList.add('gathering'); B.classList.remove('opening');
-  var m = MLS; if (!m || RM){ B.classList.add('layers'); B.classList.remove('gathering'); size(); return; }
-  var t0 = performance.now(), U = 400, D = 500, L = 180, w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
+/* スマホの一つの形：画面いっぱいから縮む・倒れる・層の間が上下へ広がって詰まる・枠の上へ寄る、を一本の時間の上で同時に動かす（1.5 秒）。
+   どの動きもなめらかに始まってなめらかに終わり、ほかの動きと重なってつながるので、途中で止まったり、カクンと動き出したり、ばねのように行き来したりしない。
+   広がりは、紫の板（一番下）と一番上の中身のあいだの真ん中を止めて、板も上の層も同じだけ離れる。一コマずつ動かす（CSS の補間だと揺れた） */
+function openML(F){
+  var m = MLS; if (!m || RM){ B.classList.add('layers'); B.classList.remove('gathering', 'opening'); size(); return; }
+  var T = 1500, t0 = performance.now(), w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
+  var fm = (F || '').match(/translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)\s*scale\(([-\d.e]+)\)/), fx = fm ? +fm[1] : 0, fy = fm ? +fm[2] : 0, fk = fm ? +fm[3] : 1;
   /* 一番上の中身の角は、はじめに一度だけ拾っておく（毎コマ部品を読むと、端末によってはコマが落ちてカクついた） */
   var pts = [];
   stage.querySelectorAll('.pl:not(.qg)').forEach(function(p){
@@ -986,23 +982,33 @@ function gather(){
       var x0 = el.offsetLeft - w / 2, y0 = el.offsetTop - h / 2; pts.push([x0, y0, i], [x0 + ew, y0, i], [x0 + ew, y0 + eh, i], [x0, y0 + eh, i]);
     });
   });
-  function inkTop(g){
-    var M = new DOMMatrix('rotateX(56deg) rotateZ(-32deg) translateZ(' + (-14 * g) + 'px)'), lo = Infinity;
+  function inkTop(g, tl){
+    var M = new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg) translateZ(' + (-14 * g) + 'px)'), lo = Infinity;
     for (var n = 0; n < pts.length; n++){ var q = M.transformPoint(new DOMPoint(pts[n][0], pts[n][1], pts[n][2] * g)), y = q.y * 2200 / (2200 - q.z); if (y < lo) lo = y; }
     return lo;
   }
-  function mid(g){ var base = baseY(w, h, g); return ((base[0] + base[1]) / 2 + inkTop(g)) / 2; }
+  function mid(g, tl){ if (tl == null) tl = 1; var base = baseY(w, h, g, tl); return ((base[0] + base[1]) / 2 + inkTop(g, tl)) / 2; }   /* 倒れている途中は、その傾きで測る */
   function sm(x){ x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
-  var y0 = centerY(w, h, m.g0) + m.O, m0 = mid(m.g0);
+  /* 板と一番上の中身のあいだの真ん中（目印）が、画面いっぱいの位置から枠の上の位置まで、一方向に、なめらかな一定の速さで上がるように、束の位置を毎コマ決める。
+     層の間は、その目印を中心に上下へ少し広がって詰まる（大きく広げると、板が一度下がって、ばねのように見えた） */
+  var sc0 = scene.offsetTop, H = scene.offsetHeight;
+  function scr(g, y, z){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + mid(g) + y); }
+  function scr2(g, y, z, tl){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + mid(g, tl) + y); }
+  var A0 = scr2(.4, 0, 0, 0), A1 = scr(m.g0, centerY(w, h, m.g0) + m.S, 1);
   (function f(){
-    if (!B.classList.contains('gathering')) return;
-    var ms = performance.now() - t0;
-    var g = ms < U ? m.g0 + (m.g1 - m.g0) * sm(ms / U) : m.g1 + (m.g0 - m.g1) * sm((ms - U) / D);   /* 広がる → 詰まる */
-    var e = sm((ms - (U - L)) / (D + L));   /* 枠の上へ寄るのは、広がりきる少し前から */
-    var y = (y0 - (mid(g) - m0)) * (1 - e) + (centerY(w, h, g) + m.S) * e;
-    if (!shown && e > .45){ shown = true; B.classList.add('layers'); }   /* 細いカードは、束が枠の近くまで上がってから下から上がる */
-    stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px');
-    if (ms < U + D) requestAnimationFrame(f); else { B.classList.remove('gathering'); B.classList.add('layers'); size(); }
+    if (!B.classList.contains('gathering') || view !== 'layers') return;
+    var p = Math.min(1, (performance.now() - t0) / T);
+    var z = sm(p / .6), tl = sm(p / .5);   /* 縮む・倒れる */
+    var u = Math.max(0, Math.min(1, (p - .15) / .85)), b = Math.pow(Math.sin(Math.PI * u), 2);   /* 広がって詰まる（行きも帰りもなめらか） */
+    var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * .3 * b;
+    var q = p * p * (3 - 2 * p), A = A0 + (A1 - A0) * (.5 * q + .5 * p);   /* 目印の高さ：ほぼ一定の速さ、出だしと終わりだけ少しなめらかに */
+    var k = Math.pow(fk, 1 - z), ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - mid(g, tl);
+    if (p >= 1) y = centerY(w, h, m.g0) + m.S;
+    var e = q;
+    scene.style.transform = p < 1 && fm ? 'translate(' + fx * (1 - z) + 'px,' + fy * (1 - z) + 'px) scale(' + Math.pow(fk, 1 - z) + ')' : '';
+    stage.style.setProperty('--tl', tl); stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px');
+    if (!shown && e > .7){ shown = true; B.classList.add('layers'); }   /* 細いカードは、束が枠の近くまで上がってから下から上がる */
+    if (p < 1) requestAnimationFrame(f); else { B.classList.remove('gathering', 'opening'); B.classList.add('layers'); stage.style.removeProperty('--tl'); size(); }
   })();
 }
 function toCards(){
