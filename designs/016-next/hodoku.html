@@ -1074,8 +1074,9 @@ $('fix').addEventListener('click', function(){
   t += 760;
   /* 止まっているあいだに、ページを替えて写し直す（動いている途中に重い処理を入れない） */
   later(function(){ finish(); requestAnimationFrame(function(){ shot(0); }); }, t);
-  /* 整えるとき：手前のダサい層だけ上へ抜ける。抜けきる少し前から寄り始める */
-  if (!all){ later(function(){ QG.forEach(function(p){ p.classList.add('away'); }); }, t + 140); t += 380; }
+  /* 整えるとき：手前のダサい層だけ上へ抜ける。最後の一枚が抜けきる少し前から寄り始める */
+  /* 一枚ずつパラパラと、上の層から 0.11 秒おきに */
+  if (!all){ var qs = QG.slice().reverse(); later(function peel(){ qs.shift().classList.add('away'); if (qs.length) later(peel, 110); }, t + 140); t += 380 + (QG.length - 1) * 110; }   /* 次の一枚は前の一枚から数える（写し直しの重さで二枚が重なった） */
   /* 正面へ一続きで寄る。寄りきる直前に写しへ替わり、最後に本物のページへ */
   later(function(){
     var whole = full();
