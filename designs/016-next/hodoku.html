@@ -1127,15 +1127,21 @@ function closeML(near, whole, end){
   /* 寄る先は、写しの真ん中が画面の真ん中に来るように縦のずらしを合わせる（場面の真ん中で測ると、束の原点が 24px 下にある分、画面いっぱいの時に約 100px 下へずれた） */
   var Cs = innerHeight / 2 - (scene.offsetParent ? scene.offsetParent.getBoundingClientRect().top : 0);
   N[1] = Cs - sc0 - H / 2 - N[2] * 24 * P / (P - 16); Wh[1] = Cs - sc0 - H / 2 - Wh[2] * 24 * P / (P - 16);
-  /* 開く動きの逆再生：縮み・傾き・位置を、開くときと同じ形で逆にたどる（層の間は先に閉じる）。
-     写しの真ん中は、いまの位置から画面の真ん中へ、縮み・傾きと同じ割合で進む */
-  var Ys = yAt(1, sy0, 1, 0), Ye = Cs, T = 1000;
+  /* ねじれと傾きは小さいうちに先に戻し、そのあとは大きくなる動きだけ（重ねてつなぐ）。
+     映った左右の幅と上の端は、始めから終わりまで一方向に同じ割合で進める（ねじれが戻る分は大きさと高さで打ち消す） */
+  var sw = w * (P - 16) / P, sh = VH() * w / VW() * (P - 16) / P;
+  function cs(tl){ var M = new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg)');
+    return [[-sw / 2, -sh / 2], [sw / 2, -sh / 2], [sw / 2, sh / 2], [-sw / 2, sh / 2]].map(function(c){ var q = M.transformPoint(new DOMPoint(c[0], c[1], 16)); return [q.x * P / (P - q.z), q.y * P / (P - q.z)]; }); }
+  function bw(tl){ var q = cs(tl), xs = q.map(function(c){ return c[0]; }); return Math.max.apply(0, xs) - Math.min.apply(0, xs); }
+  function bt(tl){ var c = cz(tl), cy = c.y * P / (P - c.z); return Math.min.apply(0, cs(tl).map(function(c){ return c[1]; })) - cy; }
+  var Wd0 = bw(1), Wd1 = Wh[2] * bw(0), Tp0 = yAt(1, sy0, 1, 0) + bt(1), Tp1 = Cs + Wh[2] * bt(0), T = 1000, R = 340;
   B.classList.add('closing', 'gathering', 'split'); snap.style.transition = 'none'; snap.style.opacity = 0;
   var t0 = performance.now(), hid = false;
   (function f(){
-    var t = performance.now() - t0, a = 1 - sm(t / T), tl = a, g = g0 + (.4 - g0) * sm(t / 300);
-    var k = Math.pow(Wh[2], 1 - a), tx = Wh[0] * (1 - a), ty = Wh[1] * (1 - a);
-    var sy = t >= T ? 0 : syFor(tl, Ye + (Ys - Ye) * a, k, ty);
+    var t = Math.min(T, performance.now() - t0), e = sm(t / T), tl = 1 - sm(t / R), g = g0 + (.4 - g0) * sm(t / 300);
+    var k = (Wd0 + (Wd1 - Wd0) * e) / bw(tl), tx = Wh[0] * e, ty = Wh[1] * e;
+    var sy = t >= T ? 0 : syFor(tl, Tp0 + (Tp1 - Tp0) * e - k * bt(tl), k, ty);
+    if (t >= T){ k = Wh[2]; tl = 0; }
     scene.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + k + ')';
     stage.style.setProperty('--tl', tl); stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', sy + 'px');
     snap.style.transform = 'translateZ(' + (14 * g + 16) + 'px) scale(' + (w / VW() * (P - 16) / P) + ')';
