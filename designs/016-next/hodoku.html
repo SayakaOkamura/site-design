@@ -698,27 +698,28 @@ function size(){
     var wide = innerWidth > 820, f = wide ? 1.8 : 1;
     /* 板の縦横比は、いま開いている画面と同じ（引いたとき、そのままの画面が縮んだように見える） */
     var ar = VH() / VW();
-    var w = Math.min(sc.offsetWidth * .66, (sc.offsetHeight || 360) * (wide ? .43 : .57) / ar, 780), h = w * ar;   /* 縮める前の大きさで測る（寄っている途中に測ると大きすぎた） */
+    var sh0 = ML() ? Math.min(innerWidth * .8, 380) + 48 : (sc.offsetHeight || 360);   /* スマホは枠の高さを中身に合わせて変えるので、大きさはもとの枠の高さで決める */
+    var w = Math.min(sc.offsetWidth * .66, sh0 * (wide ? .43 : .57) / ar, 780), h = w * ar;   /* 縮める前の大きさで測る（寄っている途中に測ると大きすぎた） */
     stage.style.width = w + 'px'; stage.style.height = h + 'px';
     var gap = Math.max(10, w / 46) * f;
     stage.style.setProperty('--u', w / 100); stage.style.setProperty('--gap', gap + 'px');
     stage.style.setProperty('--sy', centerY(w, h, gap) + 'px');
     sc.style.transform = midY() ? 'translateY(' + midY() + 'px)' : '';
-    /* スマホの一つの形：並びが出るまでは、層の間を広げて画面の下の方まで縦に広げておく。
-       並びが出るとき、一番上の層は動かさずに、下の層が上へ寄って間が詰まる（板の大きさは変えない） */
-    if (ML() && !B.classList.contains('layers')){
-      var sy0 = centerY(w, h, gap), f0 = proj(w, h, gap, sy0), top0 = f0[0], bot0 = f0[1], H = sc.offsetHeight;
-      var full = VH() - 32 - (sc.offsetTop + 48 + (H - 48) / 2);   /* 場面の真ん中から下に使える高さ */
-      var room = bot0 + (full - bot0) * .5;   /* 広げるのは、詰めたあとの下の端と画面の下の、半分まで */
-      /* 広がった束は、いつも通り自分の真ん中で組む（束の位置は場面ごと下げて、一番上の層を詰めたあとの所に合わせる） */
-      function hgt(g){ var r = proj(w, h, g, centerY(w, h, g)); return [r[1] - r[0], r[3] - r[2]]; }
-      var lo = gap, hi = gap * 8;
-      for (var n = 0; n < 18; n++){ var mid = (lo + hi) / 2, q = hgt(mid); if (top0 + q[0] <= room && q[1] <= VW() * 1.02) lo = mid; else hi = mid; }
-      var dy = top0 + hgt(lo)[0] / 2;
-      stage.style.setProperty('--gap', lo + 'px'); stage.style.setProperty('--sy', centerY(w, h, lo) + 'px');
-      sc.style.transform = 'translateY(' + dy + 'px)';
-      /* 詰めるとき：場面のずらしを戻しながら、一番上の層が動かないように束の位置を合わせる */
-      MLS = { g0:gap, g1:lo, sy0:sy0, dy:dy, fit:function(g, d){ var y = sy0; for (var n = 0; n < 3; n++) y += top0 - d - proj(w, h, g, y)[0]; return y; } };
+    /* スマホの一つの形：枠は、見えている中身（透明な板の端ではなく、描かれているもの）に合わせて上を詰める。
+       並びが出るまでは、詰めたあとの束の真ん中を動かさずに、層の間を上下へ広げておく → 真ん中へ向かって詰まる（板の大きさは変えない） */
+    sc.style.height = '';
+    if (ML()){
+      var sy0 = centerY(w, h, gap), ink = inkY(w, h, gap, sy0), Hn = Math.round(20 + (ink[1] - ink[0]) + 16);
+      var C = Hn / 2 + 24, S = 20 - C - ink[0];   /* 束の座標の原点は、枠の真ん中より 24px 下（上の 48px は余白） */
+      sc.style.height = Hn + 'px'; sc.style.transform = ''; stage.style.setProperty('--sy', (sy0 + S) + 'px');   /* ずらしは束の中で（枠ごと動かすと、枠の下に隙間ができた） */
+      var lo = gap;
+      if (!B.classList.contains('layers')){
+        var bot0 = proj(w, h, gap, sy0)[1], full = VH() - 32 - C - S, room = bot0 + (full - bot0) * .25;   /* 広げる量は前と同じ（詰めたあとの下の端と画面の下の半分）を、上下に半分ずつ */
+        var hi = gap * 8;
+        for (var n = 0; n < 18; n++){ var mid = (lo + hi) / 2, r2 = proj(w, h, mid, centerY(w, h, mid)); if (r2[1] <= room && r2[3] - r2[2] <= VW() * 1.02) lo = mid; else hi = mid; }
+        stage.style.setProperty('--gap', lo + 'px'); stage.style.setProperty('--sy', (centerY(w, h, lo) + S) + 'px');
+      }
+      MLS = { g0:gap, g1:lo, S:S };
     }
     return;
   }
@@ -747,6 +748,22 @@ function proj(w, h, gap, sy){
     r[0] = Math.min(r[0], q.y * k); r[1] = Math.max(r[1], q.y * k); r[2] = Math.min(r[2], q.x * k); r[3] = Math.max(r[3], q.x * k);
   }); });
   return r;
+}
+/* 描かれている中身の上端と下端（場面の真ん中から）：透明な板の中で、大きさのある部品の角を同じように映す */
+function inkY(w, h, gap, sy){
+  var P = 2200, M = new DOMMatrix('translateY(' + sy + 'px) rotateX(56deg) rotateZ(-32deg) translateZ(' + (-14 * gap) + 'px)'), lo = Infinity, hi = -Infinity;
+  stage.querySelectorAll('.pl:not(.qg)').forEach(function(p){
+    if (getComputedStyle(p).display === 'none') return;
+    var z = (parseFloat(p.style.getPropertyValue('--i')) || 0) * gap;
+    [].forEach.call(p.children, function(el){
+      var ew = el.offsetWidth, eh = el.offsetHeight; if (ew < 2 || eh < 2 || el.offsetParent !== p) return;
+      var x0 = el.offsetLeft - w / 2, y0 = el.offsetTop - h / 2;
+      [[x0, y0], [x0 + ew, y0], [x0 + ew, y0 + eh], [x0, y0 + eh]].forEach(function(c){
+        var q = M.transformPoint(new DOMPoint(c[0], c[1], z)), y = q.y * P / (P - q.z); lo = Math.min(lo, y); hi = Math.max(hi, y);
+      });
+    });
+  });
+  return lo < hi ? [lo, hi] : proj(w, h, gap, sy).slice(0, 2);
 }
 function centerY(w, h, gap){
   var P = 2200, top = 28 * gap, sy = 0;
@@ -942,18 +959,16 @@ function open(){
     stage.addEventListener('transitionend', go); later(go, 1100);
   } else later(toCards, 1100);
 }
-/* スマホの一つの形：層の間を詰めながら、一番上の層の位置に合わせて束の位置を一コマずつ直す（CSS の補間だと上の端が揺れた） */
+/* スマホの一つの形：束の真ん中を動かさずに、層の間を一コマずつ詰める（CSS の補間だと揺れた） */
 function gather(){
   B.classList.add('layers', 'gathering'); B.classList.remove('opening');
   var m = MLS; if (!m || RM){ B.classList.remove('gathering'); size(); return; }
-  var t0 = performance.now(), D = 500;   /* 詰めは広がりと同じ速さ（下の端が一秒に約 430px） */
+  var t0 = performance.now(), D = 500, w = stage.offsetWidth, h = stage.offsetHeight;   /* 詰めは広がりと同じ速さ */
   function ease(x){ var v = 2; return v * x - 2 * v * x * x + v * x * x * x - 2 * x * x * x + 3 * x * x; }   /* 出だしは速く（広がりの終わりの速さのまま）、なめらかに止まる */
   (function f(){
     if (!B.classList.contains('gathering')) return;
-    var ms = performance.now() - t0, p = Math.min(1, ms / D), e = ease(p), g = m.g1 + (m.g0 - m.g1) * e, d = m.dy * (1 - e),
-        off = .4 * ms * Math.exp(-ms / 80),   /* 一番上の層は降りてきた勢いのまま少し下へ行き過ぎて、なめらかに戻って止まる（ぴたっと止まると不自然だった） */
-        y = p < 1 ? m.fit(g, d - off) : m.sy0;
-    stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px'); scene.style.transform = p < 1 ? 'translateY(' + d + 'px)' : '';
+    var p = Math.min(1, (performance.now() - t0) / D), g = m.g1 + (m.g0 - m.g1) * ease(p);
+    stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', (centerY(w, h, g) + m.S) + 'px');
     if (p < 1) requestAnimationFrame(f); else { B.classList.remove('gathering'); size(); }
   })();
 }
