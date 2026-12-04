@@ -1120,14 +1120,17 @@ function closeML(near, whole, end){
   var P = 2200, w = stage.offsetWidth;
   function parse(t){ var a = (t || '').match(/translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)\s*scale\(([-\d.e]+)\)/); return a ? [+a[1], +a[2], +a[3]] : [0, 0, 1]; }
   function sm(x){ x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
-  var N = parse(near), Wh = parse(whole), sc0 = scene.offsetTop, H = scene.offsetHeight;
+  /* 場面の位置は画面の上での位置で測る（整理する画面を下へ送ってからもどすと、送った分だけ写しが上へずれて終わり、本物に替わる時に跳んだ） */
+  var st0 = scene.style.transform; scene.style.transition = 'none'; scene.style.transform = '';
+  var sr = scene.getBoundingClientRect(); scene.style.transform = st0; void scene.offsetWidth; scene.style.transition = '';
+  var N = parse(near), Wh = parse(whole), sc0 = sr.top, H = sr.height;
   var g0 = parseFloat(stage.style.getPropertyValue('--gap')) || 10, sy0 = parseFloat(stage.style.getPropertyValue('--sy')) || 0;
   /* 写しの真ん中（束の中では、いちばん上の段より 16px 手前）が映る高さと、その高さに置くための束のずらし */
   function cz(tl){ return new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg)').transformPoint(new DOMPoint(0, 0, 16)); }
   function yAt(tl, sy, k, ty){ var c = cz(tl); return sc0 + H / 2 + ty + k * ((24 + sy + c.y) * P / (P - c.z)); }
   function syFor(tl, Y, k, ty){ var c = cz(tl); return ((Y - sc0 - H / 2 - ty) / k) * (P - c.z) / P - 24 - c.y; }
   /* 寄る先は、写しの真ん中が画面の真ん中に来るように縦のずらしを合わせる（場面の真ん中で測ると、束の原点が 24px 下にある分、画面いっぱいの時に約 100px 下へずれた） */
-  var Cs = innerHeight / 2 - (scene.offsetParent ? scene.offsetParent.getBoundingClientRect().top : 0);
+  var Cs = innerHeight / 2;
   N[1] = Cs - sc0 - H / 2 - N[2] * 24 * P / (P - 16); Wh[1] = Cs - sc0 - H / 2 - Wh[2] * 24 * P / (P - 16);
   /* ねじれと傾きは小さいうちに先に戻し、そのあとは大きくなる動きだけ（重ねてつなぐ）。
      映った左右の幅と上の端は、始めから終わりまで一方向に同じ割合で進める（ねじれが戻る分は大きさと高さで打ち消す） */
