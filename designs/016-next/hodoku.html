@@ -940,8 +940,8 @@ function open(){
 function gather(){
   B.classList.add('layers', 'gathering'); B.classList.remove('opening');
   var m = MLS; if (!m || RM){ B.classList.remove('gathering'); size(); return; }
-  var t0 = performance.now(), D = 850;
-  function ease(x){ var v = .6; return v * x - 2 * v * x * x + v * x * x * x - 2 * x * x * x + 3 * x * x; }   /* 出だしは広がりの終わりと同じくらいの速さで動き出し、なめらかに止まる */
+  var t0 = performance.now(), D = 500;   /* 詰めは広がりと同じ速さ（下の端が一秒に約 430px） */
+  function ease(x){ var v = .4; return v * x - 2 * v * x * x + v * x * x * x - 2 * x * x * x + 3 * x * x; }   /* 出だしは広がりの終わりと同じくらいの速さで動き出し、なめらかに止まる */
   (function f(){
     if (!B.classList.contains('gathering')) return;
     var p = Math.min(1, (performance.now() - t0) / D), e = ease(p), g = m.g1 + (m.g0 - m.g1) * e, d = m.dy * (1 - e), y = p < 1 ? m.fit(g, d) : m.sy0;
