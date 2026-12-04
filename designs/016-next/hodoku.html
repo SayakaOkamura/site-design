@@ -390,8 +390,16 @@ body.both.cardview.shown .mini-t{opacity:1}
   #stack .rows{display:grid; grid-template-columns:1fr 1fr; gap:0 8px}
   #stack .rows h4{grid-column:1 / -1}
 }
+/* （試し・?m=list）スマホの整理する画面は一つの形だけ：上に斜めの束、下に名前の一覧。名前を押すと消す・残すが切り替わり、その説明が束のすぐ下に出る */
 @media (max-width:640px){
-  #stack .why{display:none}   /* 指で押すと消す・残すになる。説明はカードの方で読む */
+  body.mlist #stack .tocards{display:none}
+  body.mlist #stack .legend{padding-bottom:0}
+  body.mlist #stack .why{display:none; order:-1; position:sticky; top:min(80vw,380px); z-index:2; min-height:0; margin:0 -16px 12px; padding:10px 16px 12px; border:0; border-radius:0; background:var(--t-bg); box-shadow:0 1px 0 var(--t-line); font-size:12px; line-height:1.7}
+  body.mlist #stack .why.on{display:block}
+  body.mlist #stack .row{padding:8px 8px; font-size:13.5px}
+}
+@media (max-width:640px){
+  body:not(.mlist) #stack .why{display:none}   /* 指で押すと消す・残すになる。説明はカードの方で読む */
   .card.pair{padding:10px 10px 12px; font-size:11.5px}
   .card.pair .demo{height:48px; font-size:12px; white-space:nowrap}
   .card.pair b{font-size:13.5px; margin:10px 0 4px}
@@ -618,6 +626,9 @@ var WAYS = [
   ['全部戻す', function(){ return []; }]
 ];
 var tog = $('tog'), timers = [], view = null, wayBtns = [];
+/* （試し）?m=list：スマホの整理する画面を、斜めの束＋名前の一覧の一つの形にする */
+if (/[?&]m=list/.test(location.search)) B.classList.add('mlist');
+function ML(){ return B.classList.contains('mlist') && innerWidth <= 640; }
 function clear(){ timers.forEach(clearTimeout); timers = []; }
 function later(f, ms){ timers.push(setTimeout(f, RM ? 0 : ms)); }
 function each(f){ GROUPS.forEach(function(g){ g.items.forEach(f); }); }
@@ -653,7 +664,7 @@ GROUPS.forEach(function(g){
     function hl(on){ p.classList.toggle('hl', on); r.classList.toggle('hl', on); if (cards[k]){ cards[k].classList.toggle('hl', on); if (on && B.classList.contains('both')) cards[k].scrollIntoView({ block:'nearest', behavior:'smooth' }); } if (on) why.innerHTML = '<b>' + E[k].n + '</b><br><span>すること</span>' + E[k].d + '<br><span>ねらい</span>' + E[k].w; }
     [sh, r].forEach(function(el){
       el.addEventListener('mouseenter', function(){ hl(true); }); el.addEventListener('mouseleave', function(){ hl(false); });
-      el.addEventListener('click', function(){ toggle(k); });
+      el.addEventListener('click', function(){ toggle(k); if (ML()){ each(function(j){ PL[j].classList.remove('hl'); RW[j].classList.remove('hl'); }); hl(true); why.classList.add('on'); } });
     });
     r.addEventListener('focus', function(){ hl(true); }); r.addEventListener('blur', function(){ hl(false); });
   });
@@ -879,7 +890,7 @@ function open(){
     fade(0, 420, 60);
   }); });
   later(function(){ B.classList.remove('instant'); }, 700);   /* 写しは消さずに透明で残す（もどすときに使う） */
-  later(function(){ toCards(); }, 1000);
+  later(function(){ if (ML()){ B.classList.add('layers'); B.classList.remove('opening'); why.classList.remove('on'); size(); } else toCards(); }, 1000);
 }
 function toCards(){
   clear(); view = 'cards';
