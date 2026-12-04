@@ -1206,8 +1206,8 @@ function frozenShot(){
 }
 
 /* スマホの「読みやすくする」：整理する画面と同じく、一本の流れで動かす（止まらない）。
-   画面の真ん中のまま、縮んで倒れながら上下へ開く → 開ききったら、上の層から一枚ずつ上へ抜ける → 抜けきる前から正面へ寄って、元のページへ。
-   戻すときは、開きながら上から一枚ずつ降りてきて段に収まり、収まりきったら正面へ */
+   画面の真ん中のまま、縮んで倒れながら上下へ開く → 開ききったら、上の層から一枚ずつ上へ抜ける → 抜けきったら一瞬止まって、正面へ寄って元のページへ。
+   戻すときは、倒れきる頃から層が全部一緒に降りてきて段に収まる。どちらも、正面へ寄る前に一瞬止まる */
 function quickML(all, finish){
   var P = 2200, w = stage.offsetWidth, h = stage.offsetHeight, m = MLS, g1 = m ? m.g1 : 20;
   var LY = [stage.querySelector('.pl.base')].concat(QG), IM = 28;
@@ -1226,8 +1226,11 @@ function quickML(all, finish){
      はじめの写し s1 は、いまの印を閉じ込めた写し（ふつうの写しはページの印に従うので、差し替えると写しまで変わった）。終わりの写し s2 は差し替えたページ */
   var s1 = frozenShot(); finish(); shot(0); var s2 = snap; snap = null;
   B.classList.add('split', 'qml'); B.classList.remove('instant', 'opening');
-  var O = Math.max(1000, 300 + (n - 1) * 110 + 500);   /* 開く長さ（戻すときは、全部降りきるまで）。抜けるのは開ききる少し前から（開ききって止まって見えないように） */
-  var peel0 = O - 250, PE = 500, closeAt = all ? O - 150 : peel0 + (n - 1) * 110 + PE * .55, CL = 1000, T = closeAt + CL;
+  var O = 1000;   /* 開く長さ。抜けるのは開ききる少し前から（開ききって止まって見えないように） */
+  /* 戻すとき：層は、束が倒れきる頃から全部一緒に降りてきて段に収まる（前と同じ。平らなうちに降ろすと、手前から縮んでくるように見えた） */
+  var DN0 = 550, DN = 700;
+  var peel0 = O - 250, PE = 500, HOLD = 160;   /* 正面へ寄る前に、一瞬止まる（前と同じ） */
+  var closeAt = (all ? DN0 + DN : peel0 + (n - 1) * 110 + 480) + HOLD, CL = 1000, T = closeAt + CL;
   var t0 = performance.now();
   function lay(el, z, op){ el.style.transform = 'translateZ(' + z.toFixed(2) + 'px)'; el.style.opacity = op; }
   function ein(u){ return Math.pow(u, 2); }
@@ -1236,7 +1239,7 @@ function quickML(all, finish){
   (function f(){
     var t = performance.now() - t0, z, tl, g, k, tx, ty;
     /* 開く量 a：0→1 で開き、寄るときは、寄り始めた時の量から 0 へ（開ききる前に寄り始めても跳ばない） */
-    var a = t < closeAt ? si(t / O) : si(closeAt / O) * (1 - so((t - closeAt) / CL));
+    var a = t < closeAt ? si(t / O) : si(closeAt / O) * (1 - sm((t - closeAt) / CL));   /* 寄るのは、止まった所からなめらかに */
     z = tl = a; g = gap0 + (g1 - gap0) * a;
     k = Math.pow(F[2], 1 - z); tx = F[0] * (1 - z); ty = F[1] * (1 - z);
     var y = (t >= T) ? 0 : yFor(g, tl, k, ty);
@@ -1247,7 +1250,7 @@ function quickML(all, finish){
     LY.forEach(function(el, j){
       var base = (j ? (+el.style.getPropertyValue('--i')) : 0) * g, ex = 0, op = 1;
       if (j){
-        if (all){ var u = Math.max(0, Math.min(1, (t - 300 - (n - j) * 110) / 500)); ex = 700 * ein(1 - u); op = Math.min(1, u * 500 / 300); }   /* 上の層から順に降りてくる */
+        if (all){ var u = sm((t - DN0) / DN); ex = 700 * (1 - u); op = Math.min(1, Math.max(0, (t - DN0) / 300)); }   /* 全部一緒に降りてくる */
         else { var u2 = Math.max(0, Math.min(1, (t - peel0 - (n - j) * 110) / PE)); ex = 700 * ein(u2); op = 1 - Math.max(0, Math.min(1, (u2 * PE - 180) / 300)); }   /* 上の層から順に抜ける */
       }
       lay(el, base + ex, op);
