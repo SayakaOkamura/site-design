@@ -970,7 +970,7 @@ function open(){
    広がりは、紫の板（一番下）と一番上の中身のあいだの真ん中を止めて、板も上の層も同じだけ離れる。一コマずつ動かす（CSS の補間だと揺れた） */
 function openML(F){
   var m = MLS; if (!m || RM){ B.classList.add('layers'); B.classList.remove('gathering', 'opening'); size(); return; }
-  var T = 2800, t0 = performance.now(), w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
+  var T = 1500, t0 = performance.now(), w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
   var fm = (F || '').match(/translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)\s*scale\(([-\d.e]+)\)/), fx = fm ? +fm[1] : 0, fy = fm ? +fm[2] : 0, fk = fm ? +fm[3] : 1;
   /* 一番上の中身の角は、はじめに一度だけ拾っておく（毎コマ部品を読むと、端末によってはコマが落ちてカクついた） */
   var pts = [];
@@ -987,30 +987,34 @@ function openML(F){
     for (var n = 0; n < pts.length; n++){ var q = M.transformPoint(new DOMPoint(pts[n][0], pts[n][1], pts[n][2] * g)), y = q.y * 2200 / (2200 - q.z); if (y < lo) lo = y; }
     return lo;
   }
+  var IM = 0; pts.forEach(function(q){ if (q[2] > IM) IM = q[2]; });
+  /* 束の真ん中：一番下の板の中心と一番上の層の中心のあいだ（見えている束の真ん中） */
+  function midL(g, tl){ if (tl == null) tl = 1; var M = new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg) translateZ(' + (-14 * g) + 'px)'), a = M.transformPoint(new DOMPoint(0, 0, 0)), c = M.transformPoint(new DOMPoint(0, 0, IM * g)); return (a.y * 2200 / (2200 - a.z) + c.y * 2200 / (2200 - c.z)) / 2; }
   function mid(g, tl){ if (tl == null) tl = 1; var base = baseY(w, h, g, tl); return ((base[0] + base[1]) / 2 + inkTop(g, tl)) / 2; }   /* 倒れている途中は、その傾きで測る */
   function sm(x){ x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  function si(x){ x = Math.max(0, Math.min(1, x)); return x < .5 ? 2 * x * x : 1 - Math.pow(2 - 2 * x, 1.6) / 2; }   /* 動き出しはなめらか、終わりはとどまらない */
+  function so(y){ y = Math.max(0, Math.min(1, y)); return y < .5 ? Math.pow(2 * y, 1.6) / 2 : 1 - 2 * (1 - y) * (1 - y); }   /* 動き出しはすぐ、止まりはなめらか */
   function io(y){ y = Math.max(0, Math.min(1, y)); return y < .5 ? Math.pow(2 * y, 1.6) / 2 : 1 - Math.pow(2 - 2 * y, 1.6) / 2; }   /* 動き出しはすぐ */
   function herm(a, va, b, vb, s, L){ s = Math.max(0, Math.min(1, s)); var s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * L * va + (-2 * s3 + 3 * s2) * b + (s3 - s2) * L * vb; }
   /* 板と一番上の中身のあいだの真ん中（目印）を、広がるあいだは画面の真ん中に、詰まりながら枠の上へ、束の位置を毎コマ決める。
      層の間は、その目印を中心に上下へ広がって詰まる */
   var sc0 = scene.offsetTop, H = scene.offsetHeight;
-  function scr(g, y, z){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + mid(g) + y); }
-  function scr2(g, y, z, tl){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + mid(g, tl) + y); }
+  function scr(g, y, z){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + midL(g) + y); }
+  function scr2(g, y, z, tl){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + midL(g, tl) + y); }
   var A0 = scr2(.4, 0, 0, 0), A1 = scr(m.g0, centerY(w, h, m.g0) + m.S, 1);
   var Cs = innerHeight / 2 - (scene.offsetParent ? scene.offsetParent.getBoundingClientRect().top : 0);   /* 画面の真ん中 */
   (function f(){
     if (!B.classList.contains('gathering') || view !== 'layers') return;
     var p = Math.min(1, (performance.now() - t0) / T);
-    var z = sm(p / .35), tl = sm(p / .4);   /* 縮む・倒れる */
-    /* 層の間は、ゆっくり広がって、いちばん広がったらそのまま詰まる（PK：いちばん広がる時） */
-    var PK = .75, xu = Math.max(0, (p - .1) / (PK - .1)), yd = Math.max(0, (p - PK) / (1 - PK));
-    var b = p < PK ? (xu < .3 ? xu * xu / .6 : xu - .15) / .85 : 1 - io(yd);   /* 広がる速さは一定、広がりきったらそのまま詰まる */
-    var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * b;
+    /* 縮む・倒れる・広がる・画面の真ん中へ寄る、は全部 PK でちょうど終わり、そこからすぐ詰まりながら枠の上へ（展開と収束のあいだを置かない） */
+    var PK = .5, xu = p / PK, yd = Math.max(0, (p - PK) / (1 - PK));
+    var z = si(xu), tl = si(Math.min(1, xu / .9)), b = p < PK ? si(xu) : 1 - so(yd);
+    var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * .5 * b;
     var q = p * p * (3 - 2 * p);
-    /* 目印の高さ：縮むあいだに画面の真ん中へ、広がりながら真ん中にいて、いちばん広がる前から枠の上へ寄り始める */
-    var A = A0 + (Cs - A0) * sm(p / .35) + (A1 - Cs) * sm((p - .5) / .5);
-    var zf = 1 - .1 * b;   /* 広がるあいだは少し引いて、画面に収める */
-    var k = Math.pow(fk, 1 - z) * zf, ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - mid(g, tl);
+    /* 束の真ん中は、はじめから終わりまで上へ進み続け、いちばん広がる時にちょうど画面の真ん中を通る */
+    var V = A1 - A0, A = p < PK ? herm(A0, 0, Cs, V, xu, PK) : herm(Cs, V, A1, 0, yd, 1 - PK);
+    var zf = 1 - .1 * b;   /* 広がるあいだは少し引く */
+    var k = Math.pow(fk, 1 - z) * zf, ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - midL(g, tl);
     if (p >= 1) y = centerY(w, h, m.g0) + m.S;
     var e = (p - PK) / (1 - PK);   /* 詰まり始めてから */
     scene.style.transform = p < 1 ? 'translate(' + fx * (1 - z) + 'px,' + fy * (1 - z) + 'px) scale(' + k + ')' : '';
