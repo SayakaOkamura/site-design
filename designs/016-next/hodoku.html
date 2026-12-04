@@ -406,6 +406,8 @@ body.both.cardview.shown .mini-t{opacity:1}
   /* 整理する画面も、開いて動いているあいだは軽くする：裏のページは描かず動きも止め、層の中の飾りの動きも止める（読みやすくすると同じ） */
   body.mlist.gathering>:not(#stack){visibility:hidden}
   body.mlist.gathering>:not(#stack) *,body.mlist.gathering #stack .pl *{animation-play-state:paused!important}
+  /* もどすあいだは、隠したままの裏のページの飾りも写しと一緒に動かす（替わるときに飾りが跳ばない） */
+  body.mlist.gathering.runbg>:not(#stack) *{animation-play-state:running!important}
   body.mlist.gathering #stack .pl{will-change:transform}   /* 開くあいだは全部一コマずつ動かす（openML） */
   body.mlist.split #stack .stage{transform:translateY(var(--sy, 0px)) rotateX(calc(var(--tl, 1) * 56deg)) rotateZ(calc(var(--tl, 1) * -32deg)) translateZ(calc(var(--gap) * -14))}
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
@@ -1135,26 +1137,42 @@ function closeML(near, whole, end){
   function bw(tl){ var q = cs(tl), xs = q.map(function(c){ return c[0]; }); return Math.max.apply(0, xs) - Math.min.apply(0, xs); }
   function bt(tl){ var c = cz(tl), cy = c.y * P / (P - c.z); return Math.min.apply(0, cs(tl).map(function(c){ return c[1]; })) - cy; }
   var Wd0 = bw(1), Wd1 = Wh[2] * bw(0), Tp0 = yAt(1, sy0, 1, 0) + bt(1), Tp1 = Cs + Wh[2] * bt(0), T = 1000, R = 340;
-  B.classList.add('closing', 'gathering', 'split'); snap.style.transition = 'none'; snap.style.opacity = 0;
-  var t0 = performance.now(), hid = false;
-  (function f(){
-    var t = Math.min(T, performance.now() - t0), e = sm(t / T), tl = 1 - sm(t / R), g = g0 + (.4 - g0) * sm(t / 300);
+  /* 写しは動き出す瞬間に撮り直して、飾りの位置を止まっている本物に合わせ、そこから本物と写しを一緒に動かす */
+  B.classList.add('closing', 'gathering', 'split'); shot(0); B.classList.add('runbg'); snap.style.transition = 'none'; snap.style.opacity = 0;
+  /* 写しの飾りは、毎コマ本物と同じところに合わせる（撮り直した写しは動き出しが一コマ遅れ、そのまま進むと 0.1 秒ずれた） */
+  var pairs = [], src = Array.prototype.filter.call(B.children, function(el){ return !(el === stack || el === board || el === tog || el.tagName === 'SCRIPT' || el.tagName === 'STYLE'); });
+  src.forEach(function(el, n){
+    var c = snap.firstChild.children[n]; if (!c) return;
+    var rs = [el].concat(Array.prototype.slice.call(el.querySelectorAll('*'))), cs = [c].concat(Array.prototype.slice.call(c.querySelectorAll('*')));
+    rs.forEach(function(r, i){
+      if (!cs[i] || !r.getAnimations) return;
+      var ra = r.getAnimations().filter(function(x){ return x.animationName; }), ca = cs[i].getAnimations().filter(function(x){ return x.animationName; });
+      ra.forEach(function(x, j){ if (ca[j] && ca[j].animationName === x.animationName) pairs.push([x, ca[j]]); });
+    });
+  });
+  function sync(){ pairs.forEach(function(q){ var r = q[0], c = q[1], dr = r.effect.getTiming().delay, dc = c.effect.getTiming().delay; if (r.currentTime != null) c.currentTime = r.currentTime - dr + dc; }); }
+  /* 時計は、撮り直した写しが描かれた最初のコマから数える（撮り直しで一コマ長くなり、そこで動きが跳んだ） */
+  var t0 = null, nf = 0, hid = false;
+  requestAnimationFrame(function f(){
+    if (++nf === 2) t0 = performance.now() - 16.7;   /* 一コマ目は動かさずに描き、重い一コマが過ぎてから動き出す */
+    var t = t0 === null ? 0 : Math.min(T, performance.now() - t0);
+    var e = sm(t / T), tl = 1 - sm(t / R), g = g0 + (.4 - g0) * sm(t / 300);
     var k = (Wd0 + (Wd1 - Wd0) * e) / bw(tl), tx = Wh[0] * e, ty = Wh[1] * e;
     var sy = t >= T ? 0 : syFor(tl, Tp0 + (Tp1 - Tp0) * e - k * bt(tl), k, ty);
     if (t >= T){ k = Wh[2]; tl = 0; }
     scene.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + k + ')';
     stage.style.setProperty('--tl', tl); stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', sy + 'px');
     snap.style.transform = 'translateZ(' + (14 * g + 16) + 'px) scale(' + (w / VW() * (P - 16) / P) + ')';
-    snap.style.opacity = Math.min(1, t / 200);
+    snap.style.opacity = Math.min(1, t / 200); sync();
     /* 写しが濃くなりきったら、後ろの層は描かない */
     if (!hid && t >= 220){ hid = true; stage.querySelectorAll('.pl').forEach(function(p){ p.style.visibility = 'hidden'; }); }
     if (t < T) requestAnimationFrame(f);
     else {
       stage.querySelectorAll('.pl').forEach(function(p){ p.style.visibility = ''; });
-      B.classList.remove('gathering', 'split'); stage.style.removeProperty('--tl'); snap.style.transition = '';
+      B.classList.remove('gathering', 'split', 'runbg'); stage.style.removeProperty('--tl'); snap.style.transition = '';
       end();
     }
-  })();
+  });
 }
 function back(k){
   close(function(){
