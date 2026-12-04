@@ -1089,10 +1089,13 @@ function close(cb){
        傾きが戻って正面を向きながら、真ん中へ、画面の六割半くらいまで近づく（向き直るのが主）→ 一拍 → 画面いっぱいまで寄る。戻りきったら本物のページに替わる */
     if (!snap || snap.dataset.y != scrollY) shot(0);
     var near = full(.65), whole = full();   /* 寄る先は、動き出す前に一度だけ測る（途中で測り直すと跳ねた） */
+    if (ML()){ closeML(near, whole, end); return; }
     B.classList.add('closing'); fade(1, 200, 0); setScene(near);
     later(function(){
       B.classList.add('zoomin'); setScene(whole);
-      later(function(){
+      later(end, 720);
+    }, 680);
+    function end(){
         var was = OFF0.split(',').filter(Boolean), now = Object.keys(OFF), diff = now.filter(function(k){ return was.indexOf(k) < 0; }).concat(was.filter(function(k){ return now.indexOf(k) < 0; }));
       done(); B.classList.add('instant'); B.classList.remove('open', 'closing', 'zoomin'); stack.setAttribute('aria-hidden', 'true'); view = null;
       if (mini){ mini.remove(); miniT.remove(); mini = miniT = null; }
@@ -1105,10 +1108,52 @@ function close(cb){
         if (snap){ snap.remove(); snap = null; } setScene('', true);
         requestAnimationFrame(function(){ B.classList.remove('instant'); });
         if (cb) cb();
-      }, 720);
-    }, 680);
+    }
   }
   if (view === 'cards') toLayers(false, fin); else fin();
+}
+/* スマホの「もどす」：一本の時間で動かす。枠の上にいる束の、いちばん上に重ねた写しが、
+   正面を向きながら画面の六割半の大きさへ一方向に寄る → 一拍 → 画面いっぱいへ（前は傾き・置き場所・寄りを別々に動かしていて、写しが一度上へずれてから下りてきた） */
+function closeML(near, whole, end){
+  var P = 2200, w = stage.offsetWidth;
+  function parse(t){ var a = (t || '').match(/translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)\s*scale\(([-\d.e]+)\)/); return a ? [+a[1], +a[2], +a[3]] : [0, 0, 1]; }
+  function sm(x){ x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  var N = parse(near), Wh = parse(whole), sc0 = scene.offsetTop, H = scene.offsetHeight;
+  var g0 = parseFloat(stage.style.getPropertyValue('--gap')) || 10, sy0 = parseFloat(stage.style.getPropertyValue('--sy')) || 0;
+  /* 写しの真ん中（束の中では、いちばん上の段より 16px 手前）が映る高さと、その高さに置くための束のずらし */
+  function cz(tl){ return new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg)').transformPoint(new DOMPoint(0, 0, 16)); }
+  function yAt(tl, sy, k, ty){ var c = cz(tl); return sc0 + H / 2 + ty + k * ((24 + sy + c.y) * P / (P - c.z)); }
+  function syFor(tl, Y, k, ty){ var c = cz(tl); return ((Y - sc0 - H / 2 - ty) / k) * (P - c.z) / P - 24 - c.y; }
+  /* 寄る先は、写しの真ん中が画面の真ん中に来るように縦のずらしを合わせる（場面の真ん中で測ると、束の原点が 24px 下にある分、画面いっぱいの時に約 100px 下へずれた） */
+  var Cs = innerHeight / 2 - (scene.offsetParent ? scene.offsetParent.getBoundingClientRect().top : 0);
+  N[1] = Cs - sc0 - H / 2 - N[2] * 24 * P / (P - 16); Wh[1] = Cs - sc0 - H / 2 - Wh[2] * 24 * P / (P - 16);
+  var Y0 = yAt(1, sy0, 1, 0), Y1 = yAt(0, 0, N[2], N[1]);
+  var A = 620, HOLD = 80, Z = 720, T = A + HOLD + Z;
+  B.classList.add('closing', 'gathering', 'split'); snap.style.transition = 'none'; snap.style.opacity = 0;
+  var t0 = performance.now(), hid = false;
+  (function f(){
+    var t = performance.now() - t0, tl, k, tx, ty, sy, g;
+    if (t < A){
+      var u = sm(t / A); tl = 1 - u; g = g0 + (.4 - g0) * sm(t / 300);
+      k = 1 + (N[2] - 1) * u; tx = N[0] * u; ty = N[1] * u;
+      sy = syFor(tl, Y0 + (Y1 - Y0) * u, k, ty);
+    } else {
+      var v = sm((t - A - HOLD) / Z); tl = 0; g = .4; sy = 0;
+      k = N[2] + (Wh[2] - N[2]) * v; tx = N[0] + (Wh[0] - N[0]) * v; ty = N[1] + (Wh[1] - N[1]) * v;
+    }
+    scene.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + k + ')';
+    stage.style.setProperty('--tl', tl); stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', sy + 'px');
+    snap.style.transform = 'translateZ(' + (14 * g + 16) + 'px) scale(' + (w / VW() * (P - 16) / P) + ')';
+    snap.style.opacity = Math.min(1, t / 200);
+    /* 写しが濃くなりきったら、後ろの層は描かない */
+    if (!hid && t >= 220){ hid = true; stage.querySelectorAll('.pl').forEach(function(p){ p.style.visibility = 'hidden'; }); }
+    if (t < T) requestAnimationFrame(f);
+    else {
+      stage.querySelectorAll('.pl').forEach(function(p){ p.style.visibility = ''; });
+      B.classList.remove('gathering', 'split'); stage.style.removeProperty('--tl'); snap.style.transition = '';
+      end();
+    }
+  })();
 }
 function back(k){
   close(function(){
