@@ -397,7 +397,7 @@ body.both.cardview.shown .mini-t{opacity:1}
 @media (max-width:640px){
   body.mlist #stack .tocards,body.mlist #stack .why{display:none}
   body.mlist #stack .legend{padding-bottom:0}
-  body.mlist:not(.layers) #stack .scene{box-shadow:none}
+  body.mlist:not(.layers) #stack .scene,body.mlist.gathering #stack .scene{box-shadow:none}   /* 枠の下の線は、束が詰まって枠に収まってから */
   /* 縮んで倒れるのは、いつもより少し短く、のろのろ止まらずに終える。そのあと真ん中で上下へ広がって、詰まる（gather） */
   body.mlist.opening #stack .scene,body.mlist.opening #stack .stage{transition:transform .75s cubic-bezier(.3,.55,.5,.9)}
   body.mlist.opening.split #stack .pl{transition:transform .75s cubic-bezier(.3,.55,.5,.9), opacity .4s}   /* 層ごとのずらしは無し */
@@ -750,6 +750,12 @@ function proj(w, h, gap, sy){
   }); });
   return r;
 }
+/* 一番下の板（紫）の上端と下端（場面の真ん中から） */
+function baseY(w, h, gap){
+  var P = 2200, M = new DOMMatrix('rotateX(56deg) rotateZ(-32deg) translateZ(' + (-14 * gap) + 'px)'), lo = Infinity, hi = -Infinity;
+  [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].forEach(function(c){ var q = M.transformPoint(new DOMPoint(c[0], c[1], 0)), y = q.y * P / (P - q.z); lo = Math.min(lo, y); hi = Math.max(hi, y); });
+  return [lo, hi];
+}
 /* 描かれている中身の上端と下端（場面の真ん中から）：透明な板の中で、大きさのある部品の角を同じように映す */
 function inkY(w, h, gap, sy){
   var P = 2200, M = new DOMMatrix('translateY(' + sy + 'px) rotateX(56deg) rotateZ(-32deg) translateZ(' + (-14 * gap) + 'px)'), lo = Infinity, hi = -Infinity;
@@ -961,21 +967,25 @@ function open(){
   } else later(toCards, 1100);
 }
 /* スマホの一つの形：倒れきったら、画面の真ん中のまま層の間を上下へ広げ（0.35 秒）、すぐ折り返して詰めながら、詰めたあとの位置へ寄せる（0.5 秒）。
+   広げるときは、紫の板（一番下）と一番上の中身のあいだの真ん中を止めて、板も上の層も同じだけ離れる（見えている中身の真ん中だと、重い板が動かず上へだけ飛んで見えた）。
    一コマずつ動かす（CSS の補間だと揺れた） */
 function gather(){
   B.classList.add('gathering'); B.classList.remove('opening');
   var m = MLS; if (!m || RM){ B.classList.add('layers'); B.classList.remove('gathering'); size(); return; }
-  var t0 = performance.now(), U = 350, D = 500, w = stage.offsetWidth, h = stage.offsetHeight, back = false;
+  var t0 = performance.now(), U = 350, D = 500, w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
+  function mid(g){ var base = baseY(w, h, g); return ((base[0] + base[1]) / 2 + inkY(w, h, g, 0)[0]) / 2; }
+  var y0 = centerY(w, h, m.g0) + m.O, m0 = mid(m.g0);
+  function spreadY(g){ return y0 - (mid(g) - m0); }
   (function f(){
     if (!B.classList.contains('gathering')) return;
     var ms = performance.now() - t0, g, y;
-    if (ms < U){ var x = ms / U; g = m.g0 + (m.g1 - m.g0) * (1 - (1 - x) * (1 - x)); y = centerY(w, h, g) + m.O; }   /* 広がる：画面の真ん中のまま、速く出て、上で止まる */
+    if (ms < U){ var x = ms / U; g = m.g0 + (m.g1 - m.g0) * (1 - (1 - x) * (1 - x)); y = spreadY(g); }   /* 広がる：速く出て、上で止まる */
     else {
-      if (!back){ back = true; B.classList.add('layers'); }   /* 折り返すときに、下から並びが上がってくる */
-      var p = Math.min(1, (ms - U) / D), e = p * p * (3 - 2 * p); g = m.g1 + (m.g0 - m.g1) * e; y = centerY(w, h, g) + m.O + (m.S - m.O) * e;   /* 詰めながら、画面の真ん中から枠の上へ寄せる */
+      var p = Math.min(1, (ms - U) / D), e = p * p * (3 - 2 * p); g = m.g1 + (m.g0 - m.g1) * e; y = spreadY(g) * (1 - e) + (centerY(w, h, g) + m.S) * e;   /* 詰めながら、画面の真ん中から枠の上へ寄せる */
+      if (!shown && e > .45){ shown = true; B.classList.add('layers'); }   /* 細いカードは、束が枠の近くまで上がってから下から上がる */
     }
     stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px');
-    if (ms < U + D) requestAnimationFrame(f); else { B.classList.remove('gathering'); size(); }
+    if (ms < U + D) requestAnimationFrame(f); else { B.classList.remove('gathering'); B.classList.add('layers'); size(); }
   })();
 }
 function toCards(){
