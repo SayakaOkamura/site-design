@@ -1015,7 +1015,7 @@ function openML(F){
   var T0 = topAt(.4, 0, 0, fk, fy), T1 = topAt(m.g0, 1, yF, 1, 0);
   /* 広がりきった時の層の間：一番上の層が T1 にいて、一番下の板が画面の下の近くに来る大きさ */
   var Bpk = innerHeight * .88 - off, gpk = Math.max(m.g0, m.g0 + (Bpk - T1 - sp(m.g0)) * m.g0 / (sp(2 * m.g0) - sp(m.g0)));
-  var PK = .5;
+  var PK = .5, lg = document.querySelector('#stack .legend'), lgD = 0;
   (function f(){
     if (!B.classList.contains('gathering') || view !== 'layers') return;
     var p = Math.min(1, (performance.now() - t0) / T);
@@ -1028,8 +1028,10 @@ function openML(F){
     var e = (p - .5) / .5;
     scene.style.transform = p < 1 ? 'translate(' + fx * (1 - z) + 'px,' + fy * (1 - z) + 'px) scale(' + k + ')' : '';
     stage.style.setProperty('--tl', tl); stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px');
-    if (!shown && e > .5){ shown = true; B.classList.add('layers'); }   /* 細いカードは、束が枠の近くまで上がってから下から上がる */
-    if (p < 1) requestAnimationFrame(f); else { B.classList.remove('gathering', 'opening'); B.classList.add('layers'); stage.style.removeProperty('--tl'); size(); }
+    /* 細いカードは、下の層が上へ詰まり始めるのと同時に、画面の下の外から同じ動きで上がってくる */
+    if (!shown && p >= PK){ shown = true; lg.style.transition = 'none'; lg.style.opacity = 1; B.classList.add('layers'); lgD = Math.max(0, innerHeight - lg.getBoundingClientRect().top + 24); }
+    if (shown) lg.style.transform = 'translateY(' + (lgD * (1 - so((p - PK) / (1 - PK)))).toFixed(1) + 'px)';
+    if (p < 1) requestAnimationFrame(f); else { lg.style.transition = 'none'; lg.style.transform = 'none'; lg.style.opacity = ''; requestAnimationFrame(function(){ lg.style.transition = ''; lg.style.transform = ''; }); B.classList.remove('gathering', 'opening'); B.classList.add('layers'); stage.style.removeProperty('--tl'); size(); }
   })();
 }
 function toCards(){
