@@ -399,6 +399,7 @@ body.both.cardview.shown .mini-t{opacity:1}
   /* 広がりきったら即座に折り返す：広がりは速さを落とさずに終わり、詰めはその速さのまま動き出す */
   body.mlist.opening #stack .scene,body.mlist.opening #stack .stage{transition:transform .8s cubic-bezier(.5,0,.7,.75)}
   body.mlist.opening.split #stack .pl{transition:transform .8s cubic-bezier(.5,0,.7,.75), opacity .4s}   /* 層ごとのずらしは無し（一番上の層が遅れて着くと、詰めに移るとき跳ねた） */
+  body.mlist.open:not(.split) #stack .pl{transition:transform .5s cubic-bezier(.4,0,.2,1), opacity .2s, border-color .2s}   /* もどす：層が重なるのは寄るより先に、でも出だしはなめらかに（急だと最初の一コマで跳ねた） */
   body.mlist.gathering #stack .scene,body.mlist.gathering #stack .stage,body.mlist.gathering #stack .pl{transition:none}   /* 詰めるあいだは一コマずつ動かす（gather） */
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
   body.mlist.layers #stack .legend{transform:none}
@@ -411,9 +412,6 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.mlist #stack .row.hl{background:var(--t-sf)}
   body.mlist #stack .row.gone{background:#e8e6ea; box-shadow:none; text-decoration:none; color:var(--t-sub)}
   body.mlist #stack .row.gone .rd{opacity:.35}
-  /* 右下の「もどす」の後ろに地の色の帯。一覧は帯の下へ薄くなって潜り、ボタンがカードに乗らない */
-  body.mlist::after{content:""; position:fixed; left:0; right:0; bottom:0; z-index:55; height:96px; background:linear-gradient(to bottom, rgba(247,246,243,0), #f7f6f3 45%); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .3s, visibility 0s .3s}
-  body.mlist.layers::after{opacity:1; visibility:visible; transition:opacity .6s ease .3s}
 }
 .row .rd{display:none}
 @media (max-width:640px){
