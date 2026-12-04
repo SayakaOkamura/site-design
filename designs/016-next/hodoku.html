@@ -934,7 +934,12 @@ function open(){
     fade(0, 420, 60);
   }); });
   later(function(){ B.classList.remove('instant'); }, 700);   /* 写しは消さずに透明で残す（もどすときに使う） */
-  if (ML()) later(gather, 900); else later(toCards, 1100);
+  if (ML()){
+    /* 広がりの動きが終わったその一コマで詰めに移る（時間で決めると、端末によって一瞬止まったり跳ねたりした） */
+    var went = false;
+    function go(e){ if (e && (e.target !== stage || e.propertyName !== 'transform')) return; if (went || view !== 'layers' || !B.classList.contains('opening')) return; went = true; stage.removeEventListener('transitionend', go); gather(); }
+    stage.addEventListener('transitionend', go); later(go, 1100);
+  } else later(toCards, 1100);
 }
 /* （試し）スマホの一つの形：層の間を詰めながら、一番上の層の位置に合わせて束の位置を一コマずつ直す（CSS の補間だと上の端が揺れた） */
 function gather(){
@@ -944,7 +949,9 @@ function gather(){
   function ease(x){ var v = 2; return v * x - 2 * v * x * x + v * x * x * x - 2 * x * x * x + 3 * x * x; }   /* 出だしは速く（広がりの終わりの速さのまま）、なめらかに止まる */
   (function f(){
     if (!B.classList.contains('gathering')) return;
-    var p = Math.min(1, (performance.now() - t0) / D), e = ease(p), g = m.g1 + (m.g0 - m.g1) * e, d = m.dy * (1 - e), y = p < 1 ? m.fit(g, d) : m.sy0;
+    var ms = performance.now() - t0, p = Math.min(1, ms / D), e = ease(p), g = m.g1 + (m.g0 - m.g1) * e, d = m.dy * (1 - e),
+        off = .4 * ms * Math.exp(-ms / 80),   /* 一番上の層は降りてきた勢いのまま少し下へ行き過ぎて、なめらかに戻って止まる（ぴたっと止まると不自然だった） */
+        y = p < 1 ? m.fit(g, d - off) : m.sy0;
     stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px'); scene.style.transform = p < 1 ? 'translateY(' + d + 'px)' : '';
     if (p < 1) requestAnimationFrame(f); else { B.classList.remove('gathering'); size(); }
   })();
