@@ -970,7 +970,7 @@ function open(){
    広がりは、紫の板（一番下）と一番上の中身のあいだの真ん中を止めて、板も上の層も同じだけ離れる。一コマずつ動かす（CSS の補間だと揺れた） */
 function openML(F){
   var m = MLS; if (!m || RM){ B.classList.add('layers'); B.classList.remove('gathering', 'opening'); size(); return; }
-  var T = 1500, t0 = performance.now(), w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
+  var T = 2800, t0 = performance.now(), w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
   var fm = (F || '').match(/translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)\s*scale\(([-\d.e]+)\)/), fx = fm ? +fm[1] : 0, fy = fm ? +fm[2] : 0, fk = fm ? +fm[3] : 1;
   /* 一番上の中身の角は、はじめに一度だけ拾っておく（毎コマ部品を読むと、端末によってはコマが落ちてカクついた） */
   var pts = [];
@@ -989,6 +989,7 @@ function openML(F){
   }
   function mid(g, tl){ if (tl == null) tl = 1; var base = baseY(w, h, g, tl); return ((base[0] + base[1]) / 2 + inkTop(g, tl)) / 2; }   /* 倒れている途中は、その傾きで測る */
   function sm(x){ x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  function io(y){ y = Math.max(0, Math.min(1, y)); return y < .5 ? Math.pow(2 * y, 1.6) / 2 : 1 - Math.pow(2 - 2 * y, 1.6) / 2; }   /* 動き出しはすぐ */
   function herm(a, va, b, vb, s, L){ s = Math.max(0, Math.min(1, s)); var s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * L * va + (-2 * s3 + 3 * s2) * b + (s3 - s2) * L * vb; }
   /* 板と一番上の中身のあいだの真ん中（目印）を、広がるあいだは画面の真ん中に、詰まりながら枠の上へ、束の位置を毎コマ決める。
      層の間は、その目印を中心に上下へ広がって詰まる */
@@ -1000,18 +1001,21 @@ function openML(F){
   (function f(){
     if (!B.classList.contains('gathering') || view !== 'layers') return;
     var p = Math.min(1, (performance.now() - t0) / T);
-    var z = sm(p / .6), tl = sm(p / .5);   /* 縮む・倒れる */
-    var u = Math.max(0, Math.min(1, (p - .15) / .85)), b = Math.pow(Math.sin(Math.PI * u), 2);   /* 広がって詰まる（行きも帰りもなめらか） */
-    var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * .5 * b;
-    var q = p * p * (3 - 2 * p), PK = .15 + .85 / 2;   /* PK：いちばん広がる時 */
-    /* 目印の高さ：いちばん広がる時にちょうど画面の真ん中を通り、そこで止まらず枠の上へ（動き出しと止まりはなめらかに） */
-    var V = (A1 - A0), A = p < PK ? herm(A0, 0, Cs, V, p / PK, PK) : herm(Cs, V, A1, 0, (p - PK) / (1 - PK), 1 - PK);
-    var k = Math.pow(fk, 1 - z), ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - mid(g, tl);
+    var z = sm(p / .35), tl = sm(p / .4);   /* 縮む・倒れる */
+    /* 層の間は、ゆっくり広がって、いちばん広がったらそのまま詰まる（PK：いちばん広がる時） */
+    var PK = .75, xu = Math.max(0, (p - .1) / (PK - .1)), yd = Math.max(0, (p - PK) / (1 - PK));
+    var b = p < PK ? (xu < .3 ? xu * xu / .6 : xu - .15) / .85 : 1 - io(yd);   /* 広がる速さは一定、広がりきったらそのまま詰まる */
+    var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * b;
+    var q = p * p * (3 - 2 * p);
+    /* 目印の高さ：縮むあいだに画面の真ん中へ、広がりながら真ん中にいて、いちばん広がる前から枠の上へ寄り始める */
+    var A = A0 + (Cs - A0) * sm(p / .35) + (A1 - Cs) * sm((p - .5) / .5);
+    var zf = 1 - .1 * b;   /* 広がるあいだは少し引いて、画面に収める */
+    var k = Math.pow(fk, 1 - z) * zf, ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - mid(g, tl);
     if (p >= 1) y = centerY(w, h, m.g0) + m.S;
-    var e = q;
-    scene.style.transform = p < 1 && fm ? 'translate(' + fx * (1 - z) + 'px,' + fy * (1 - z) + 'px) scale(' + Math.pow(fk, 1 - z) + ')' : '';
+    var e = (p - PK) / (1 - PK);   /* 詰まり始めてから */
+    scene.style.transform = p < 1 ? 'translate(' + fx * (1 - z) + 'px,' + fy * (1 - z) + 'px) scale(' + k + ')' : '';
     stage.style.setProperty('--tl', tl); stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px');
-    if (!shown && e > .7){ shown = true; B.classList.add('layers'); }   /* 細いカードは、束が枠の近くまで上がってから下から上がる */
+    if (!shown && e > .5){ shown = true; B.classList.add('layers'); }   /* 細いカードは、束が枠の近くまで上がってから下から上がる */
     if (p < 1) requestAnimationFrame(f); else { B.classList.remove('gathering', 'opening'); B.classList.add('layers'); stage.style.removeProperty('--tl'); size(); }
   })();
 }
