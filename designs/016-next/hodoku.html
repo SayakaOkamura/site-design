@@ -400,8 +400,7 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.mlist:not(.layers) #stack .scene,body.mlist.gathering #stack .scene{box-shadow:none}   /* 枠の下の線は、束が詰まって枠に収まってから */
   /* 縮んで倒れるのは、いつもより少し短く、のろのろ止まらずに終える。そのあと真ん中で上下へ広がって、詰まる（gather） */
   body.mlist.open:not(.split) #stack .pl{transition:transform .5s cubic-bezier(.4,0,.2,1), opacity .2s, border-color .2s}   /* もどす：層が重なるのは寄るより先に、でも出だしはなめらかに（急だと最初の一コマで跳ねた） */
-  body.mlist.gathering #stack .scene,body.mlist.gathering #stack .stage,body.mlist.gathering #stack .pl{transition:none}
-  body.mlist.gathering.split #stack .pl{transform:translateZ(calc(var(--i) * var(--gap) + var(--w, 0px)))}   /* 開くあいだ、層ごとに浮く（ウェーブ） */   /* 開くあいだは全部一コマずつ動かす（openML） */
+  body.mlist.gathering #stack .scene,body.mlist.gathering #stack .stage,body.mlist.gathering #stack .pl{transition:none}   /* 開くあいだは全部一コマずつ動かす（openML） */
   body.mlist.split #stack .stage{transform:translateY(var(--sy, 0px)) rotateX(calc(var(--tl, 1) * 56deg)) rotateZ(calc(var(--tl, 1) * -32deg)) translateZ(calc(var(--gap) * -14))}
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
   body.mlist.layers #stack .legend{transform:none}
@@ -989,9 +988,6 @@ function openML(F){
     return lo;
   }
   var IM = 0; pts.forEach(function(q){ if (q[2] > IM) IM = q[2]; });
-  var WL = [], WH = 9;   /* ウェーブ：層の間が開く量 */
-  stage.querySelectorAll('.pl:not(.qg)').forEach(function(p){ var i = parseFloat(p.style.getPropertyValue('--i')) || 0; WL.push({ el: p, s: IM ? i / IM : 0 }); });
-  WL.sort(function(a, b){ return a.s - b.s; });
   /* 束の真ん中：一番下の板の中心と一番上の層の中心のあいだ（見えている束の真ん中） */
   function midL(g, tl){ if (tl == null) tl = 1; var M = new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg) translateZ(' + (-14 * g) + 'px)'), a = M.transformPoint(new DOMPoint(0, 0, 0)), c = M.transformPoint(new DOMPoint(0, 0, IM * g)); return (a.y * 2200 / (2200 - a.z) + c.y * 2200 / (2200 - c.z)) / 2; }
   function mid(g, tl){ if (tl == null) tl = 1; var base = baseY(w, h, g, tl); return ((base[0] + base[1]) / 2 + inkTop(g, tl)) / 2; }   /* 倒れている途中は、その傾きで測る */
@@ -1010,17 +1006,11 @@ function openML(F){
   (function f(){
     if (!B.classList.contains('gathering') || view !== 'layers') return;
     var p = Math.min(1, (performance.now() - t0) / T);
-    /* 縮んで倒れるのは前半。層は下から順に一枚ずつ浮いて沈む（ウェーブ）。束の真ん中は全部の時間をかけて上へ進み続け、枠の上に着く */
-    var z = si(p / .5), tl = si(p / .45);
-    var g = .4 + (m.g0 - .4) * tl;
-    var q = p * p * (3 - 2 * p);
-    var A = A0 + (A1 - A0) * (.5 * q + .5 * p);
-    /* 層の間が、下から上へ順に開いて閉じる。浮く分は下の層から積み上げる（隣の層を追い越さない） */
-    for (var n = 0, acc = 0; n < WL.length; n++){
-      var x = (p - .25 - WL[n].s * .4) / .35, hw = x > 0 && x < 1 ? Math.pow(Math.sin(Math.PI * x), 2) : 0;
-      if (n) acc += WH * hw * (WL[n].s - WL[n - 1].s) * IM;
-      WL[n].el.style.setProperty('--w', acc.toFixed(2) + 'px');
-    }
+    /* 「開いて閉じる」と「引いて（縮んで倒れて）上へ詰める」は、同じ時に始めて同じ時に終わる。層の間はいつも等間隔 */
+    var q = p * p * (3 - 2 * p), z = q, tl = q;
+    var b = Math.pow(Math.sin(Math.PI * p), 2);   /* 開いて閉じる：真ん中の時がいちばん開く */
+    var g = .4 + (m.g0 - .4) * q + (m.g1 - m.g0) * .5 * b;
+    var A = A0 + (A1 - A0) * q;
     var zf = 1;
     var k = Math.pow(fk, 1 - z) * zf, ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - midL(g, tl);
     if (p >= 1) y = centerY(w, h, m.g0) + m.S;
@@ -1028,7 +1018,7 @@ function openML(F){
     scene.style.transform = p < 1 ? 'translate(' + fx * (1 - z) + 'px,' + fy * (1 - z) + 'px) scale(' + k + ')' : '';
     stage.style.setProperty('--tl', tl); stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px');
     if (!shown && e > .5){ shown = true; B.classList.add('layers'); }   /* 細いカードは、束が枠の近くまで上がってから下から上がる */
-    if (p < 1) requestAnimationFrame(f); else { WL.forEach(function(L){ L.el.style.removeProperty('--w'); }); B.classList.remove('gathering', 'opening'); B.classList.add('layers'); stage.style.removeProperty('--tl'); size(); }
+    if (p < 1) requestAnimationFrame(f); else { B.classList.remove('gathering', 'opening'); B.classList.add('layers'); stage.style.removeProperty('--tl'); size(); }
   })();
 }
 function toCards(){
