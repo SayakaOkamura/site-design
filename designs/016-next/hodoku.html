@@ -406,8 +406,6 @@ body.both.cardview.shown .mini-t{opacity:1}
   /* 整理する画面も、開いて動いているあいだは軽くする：裏のページは描かず動きも止め、層の中の飾りの動きも止める（読みやすくすると同じ） */
   body.mlist.gathering>:not(#stack){visibility:hidden}
   body.mlist.gathering>:not(#stack) *,body.mlist.gathering #stack .pl *{animation-play-state:paused!important}
-  /* もどすあいだは、隠したままの裏のページの飾りも写しと一緒に動かす（替わるときに飾りが跳ばない） */
-  body.mlist.gathering.runbg>:not(#stack) *{animation-play-state:running!important}
   body.mlist.gathering #stack .pl{will-change:transform}   /* 開くあいだは全部一コマずつ動かす（openML） */
   body.mlist.split #stack .stage{transform:translateY(var(--sy, 0px)) rotateX(calc(var(--tl, 1) * 56deg)) rotateZ(calc(var(--tl, 1) * -32deg)) translateZ(calc(var(--gap) * -14))}
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
@@ -1141,7 +1139,9 @@ function closeML(near, whole, end){
   function bt(tl){ var c = cz(tl), cy = c.y * P / (P - c.z); return Math.min.apply(0, cs(tl).map(function(c){ return c[1]; })) - cy; }
   var Wd0 = bw(1), Wd1 = Wh[2] * bw(0), Tp0 = yAt(1, sy0, 1, 0) + bt(1), Tp1 = Cs + Wh[2] * bt(0), T = 1000, R = 340;
   /* 写しは動き出す瞬間に撮り直して、飾りの位置を止まっている本物に合わせ、そこから本物と写しを一緒に動かす */
-  B.classList.add('closing', 'gathering', 'split'); shot(0); B.classList.add('runbg'); snap.style.transition = 'none'; snap.style.opacity = 0;
+  /* 隠していた本物のページは、動き出す前のコマで出しておく（整理する画面の下に隠れたまま描かれる）。
+     最後のコマでまとめて出すと、スマホでは替わる瞬間に一瞬引っかかった */
+  B.classList.add('closing', 'split'); shot(0); B.classList.remove('gathering'); snap.style.transition = 'none'; snap.style.opacity = 0;
   /* 写しの飾りは、毎コマ本物と同じところに合わせる（撮り直した写しは動き出しが一コマ遅れ、そのまま進むと 0.1 秒ずれた） */
   var pairs = [], src = Array.prototype.filter.call(B.children, function(el){ return !(el === stack || el === board || el === tog || el.tagName === 'SCRIPT' || el.tagName === 'STYLE'); });
   src.forEach(function(el, n){
@@ -1171,9 +1171,13 @@ function closeML(near, whole, end){
     if (!hid && t >= 220){ hid = true; stage.querySelectorAll('.pl').forEach(function(p){ p.style.visibility = 'hidden'; }); }
     if (t < T) requestAnimationFrame(f);
     else {
-      stage.querySelectorAll('.pl').forEach(function(p){ p.style.visibility = ''; });
-      B.classList.remove('gathering', 'split', 'runbg'); stage.style.removeProperty('--tl'); snap.style.transition = '';
+      snap.style.transition = '';
       end();
+      /* 層の片づけは、整理する画面が消えた次のコマで（替わるコマを軽くする） */
+      requestAnimationFrame(function(){
+        stage.querySelectorAll('.pl').forEach(function(p){ p.style.visibility = ''; });
+        B.classList.remove('split'); stage.style.removeProperty('--tl');
+      });
     }
   });
 }
