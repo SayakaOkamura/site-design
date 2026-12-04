@@ -1002,18 +1002,29 @@ function openML(F){
   function scr(g, y, z){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + midL(g) + y); }
   function scr2(g, y, z, tl){ var k = Math.pow(fk, 1 - z), ty = fy * (1 - z); return sc0 + H / 2 + ty + k * (24 + midL(g, tl) + y); }
   var A0 = scr2(.4, 0, 0, 0), A1 = scr(m.g0, centerY(w, h, m.g0) + m.S, 1);
-  var Cs = innerHeight / 2 - (scene.offsetParent ? scene.offsetParent.getBoundingClientRect().top : 0);   /* 画面の真ん中 */
+  var off = scene.offsetParent ? scene.offsetParent.getBoundingClientRect().top : 0;
+  /* 層 i の中心が映る高さ（場面の真ん中から） */
+  function ly(g, tl, i){ var M = new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg) translateZ(' + (-14 * g) + 'px)'), c = M.transformPoint(new DOMPoint(0, 0, i * g)); return c.y * 2200 / (2200 - c.z); }
+  function lc(g, tl, i){ var M = new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg) translateZ(' + (-14 * g) + 'px)'); return M.transformPoint(new DOMPoint(0, 0, i * g)); }
+  /* 束のずらし y のとき、一番上の層の中心が映る高さ（ずらしにも遠近がかかる） */
+  function topAt(g, tl, y, k, ty){ var c = lc(g, tl, IM); return sc0 + H / 2 + ty + k * ((24 + y + c.y) * 2200 / (2200 - c.z) - 0); }
+  function yFor(g, tl, Y, k, ty){ var c = lc(g, tl, IM); return ((Y - sc0 - H / 2 - ty) / k) * (2200 - c.z) / 2200 - 24 - c.y; }
+  function sp(g){ return ly(g, 1, 0) - ly(g, 1, IM); }   /* 一番下の板と一番上の層の離れ方 */
+  /* 一番上の層：はじめの位置 T0、詰めたあとの位置 T1。広がりきった時に T1 に着いて、そこから動かない */
+  var yF = centerY(w, h, m.g0) + m.S;
+  var T0 = topAt(.4, 0, 0, fk, fy), T1 = topAt(m.g0, 1, yF, 1, 0);
+  /* 広がりきった時の層の間：一番上の層が T1 にいて、一番下の板が画面の下の近くに来る大きさ */
+  var Bpk = innerHeight * .88 - off, gpk = Math.max(m.g0, m.g0 + (Bpk - T1 - sp(m.g0)) * m.g0 / (sp(2 * m.g0) - sp(m.g0)));
+  var PK = .5;
   (function f(){
     if (!B.classList.contains('gathering') || view !== 'layers') return;
     var p = Math.min(1, (performance.now() - t0) / T);
-    /* 「開いて閉じる」と「引いて（縮んで倒れて）上へ詰める」は、同じ時に始めて同じ時に終わる。層の間はいつも等間隔 */
-    var q = p * p * (3 - 2 * p), z = sm(p / .5), tl = z;   /* 縮んで倒れるのは前半（倒れていないと、開いても上下に広がって見えない。縮みきらないと画面からはみ出す） */
-    var b = Math.pow(Math.sin(Math.PI * p), 2);   /* 開いて閉じる：真ん中の時がいちばん開く */
-    var g = .4 + (m.g0 - .4) * tl + (m.g1 - m.g0) * .5 * b;
-    var A = A0 + (A1 - A0) * Math.pow(q, 3);   /* 上へ寄るのも 0〜1.5 秒。ただし開いているあいだはほとんどその場で、詰めながら上へ */
-    var zf = 1;
-    var k = Math.pow(fk, 1 - z) * zf, ty = fy * (1 - z), y = (A - sc0 - H / 2 - ty) / k - 24 - midL(g, tl);
-    if (p >= 1) y = centerY(w, h, m.g0) + m.S;
+    /* 前半：縮んで倒れながら全体に開き、一番上の層は詰めたあとの位置へ。後半：一番上の層はそのまま、下の層が上へ詰まる */
+    var z, tl, g, Yt;
+    if (p < PK){ var s1 = si(p / PK); z = tl = s1; g = .4 + (gpk - .4) * s1; Yt = T0 + (T1 - T0) * s1; }
+    else { z = tl = 1; g = gpk + (m.g0 - gpk) * so((p - PK) / (1 - PK)); Yt = T1; }
+    var k = Math.pow(fk, 1 - z), ty = fy * (1 - z), y = yFor(g, tl, Yt, k, ty);
+    if (p >= 1) y = yF;
     var e = (p - .5) / .5;
     scene.style.transform = p < 1 ? 'translate(' + fx * (1 - z) + 'px,' + fy * (1 - z) + 'px) scale(' + k + ')' : '';
     stage.style.setProperty('--tl', tl); stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px');
