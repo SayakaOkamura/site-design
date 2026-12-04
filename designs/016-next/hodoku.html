@@ -1128,6 +1128,17 @@ function closeML(near, whole, end){
   var Cs = innerHeight / 2 - (scene.offsetParent ? scene.offsetParent.getBoundingClientRect().top : 0);
   N[1] = Cs - sc0 - H / 2 - N[2] * 24 * P / (P - 16); Wh[1] = Cs - sc0 - H / 2 - Wh[2] * 24 * P / (P - 16);
   var Y0 = yAt(1, sy0, 1, 0), Y1 = yAt(0, 0, N[2], N[1]);
+  /* 写しの、映った左右の幅（大きさ 1 のとき）：ねじれと傾きで変わる */
+  var sw = w * (P - 16) / P, sh = VH() * w / VW() * (P - 16) / P;
+  function bw(tl){ var M = new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg)'), lo = Infinity, hi = -Infinity;
+    [[-sw / 2, -sh / 2], [sw / 2, -sh / 2], [sw / 2, sh / 2], [-sw / 2, sh / 2]].forEach(function(c){ var q = M.transformPoint(new DOMPoint(c[0], c[1], 16)), x = q.x * P / (P - q.z); lo = Math.min(lo, x); hi = Math.max(hi, x); });
+    return hi - lo; }
+  var Wd0 = bw(1), Wd1 = N[2] * bw(0);
+  /* 写しの、映った上の端（真ん中から、大きさ 1 のとき） */
+  function bt(tl){ var M = new DOMMatrix('rotateX(' + 56 * tl + 'deg) rotateZ(' + -32 * tl + 'deg)'), c = M.transformPoint(new DOMPoint(0, 0, 16)), cy = c.y * P / (P - c.z), lo = Infinity;
+    [[-sw / 2, -sh / 2], [sw / 2, -sh / 2], [sw / 2, sh / 2], [-sw / 2, sh / 2]].forEach(function(q0){ var q = M.transformPoint(new DOMPoint(q0[0], q0[1], 16)); lo = Math.min(lo, q.y * P / (P - q.z)); });
+    return lo - cy; }
+  var Tp0 = Y0 + bt(1), Tp1 = Y1 + N[2] * bt(0);
   var A = 620, HOLD = 80, Z = 720, T = A + HOLD + Z;
   B.classList.add('closing', 'gathering', 'split'); snap.style.transition = 'none'; snap.style.opacity = 0;
   var t0 = performance.now(), hid = false;
@@ -1135,8 +1146,9 @@ function closeML(near, whole, end){
     var t = performance.now() - t0, tl, k, tx, ty, sy, g;
     if (t < A){
       var u = sm(t / A); tl = 1 - u; g = g0 + (.4 - g0) * sm(t / 300);
-      k = 1 + (N[2] - 1) * u; tx = N[0] * u; ty = N[1] * u;
-      sy = syFor(tl, Y0 + (Y1 - Y0) * u, k, ty);
+      /* 大きさは、映った左右の幅が一定の割合で広がるように決める（ねじれが戻って角が内へ入る分を、大きくして打ち消す。左右の端が外へ出てから戻らない） */
+      k = (Wd0 + (Wd1 - Wd0) * u) / bw(tl); tx = N[0] * u; ty = N[1] * u;
+      sy = syFor(tl, Tp0 + (Tp1 - Tp0) * u - k * bt(tl), k, ty);   /* 上の端も一定の割合で進むように、真ん中の高さを決める */
     } else {
       var v = sm((t - A - HOLD) / Z); tl = 0; g = .4; sy = 0;
       k = N[2] + (Wh[2] - N[2]) * v; tx = N[0] + (Wh[0] - N[0]) * v; ty = N[1] + (Wh[1] - N[1]) * v;
