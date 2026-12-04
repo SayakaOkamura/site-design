@@ -706,7 +706,7 @@ function size(){
     stage.style.setProperty('--sy', centerY(w, h, gap) + 'px');
     sc.style.transform = midY() ? 'translateY(' + midY() + 'px)' : '';
     /* スマホの一つの形：枠は、見えている中身（透明な板の端ではなく、描かれているもの）に合わせて上を詰める。
-       開くときは、いつも通り枠の真ん中に縮んで倒れる → 真ん中のまま層の間を上下へ広げる → 詰めながら、詰めたあとの位置へ寄せる（板の大きさは変えない） */
+       開くときは、いつも通り画面の真ん中に縮んで倒れる → 画面の真ん中のまま層の間を上下へ広げる → 詰めながら、詰めたあとの位置（枠の上）へ寄せる（板の大きさは変えない） */
     sc.style.height = '';
     if (ML()){
       var sy0 = centerY(w, h, gap), ink = inkY(w, h, gap, sy0), Hn = Math.round(20 + (ink[1] - ink[0]) + 16);
@@ -714,12 +714,13 @@ function size(){
       sc.style.height = Hn + 'px'; sc.style.transform = ''; stage.style.setProperty('--sy', (sy0 + S) + 'px');   /* ずらしは束の中で（枠ごと動かすと、枠の下に隙間ができた） */
       var lo = gap;
       if (!B.classList.contains('layers')){
-        stage.style.setProperty('--sy', sy0 + 'px');   /* 倒れるまでは、いつも通り枠の真ん中で（ずらしは詰めるときに合わせる） */
-        var bot0 = proj(w, h, gap, sy0)[1], full = VH() - 32 - C, room = bot0 + (full - bot0) * .14;   /* 広げるのは、下の端が画面の下までの約七分の一下がるまで（上へも同じだけ。これ以上だと上の層が画面の外へ出た） */
+        var O = VH() / 2 - C - (ink[0] + ink[1]) / 2;   /* 見えている中身の真ん中を画面の真ん中に置くずらし */
+        stage.style.setProperty('--sy', (sy0 + O) + 'px');   /* 倒れるまでは、いつも通り画面の真ん中で（枠の上へは詰めるときに寄せる） */
+        var bot0 = proj(w, h, gap, sy0)[1], room = bot0 + (VH() / 2 - 32 - bot0) * .5;   /* 広げるのは、下の端が画面の下までの半分下がるまで（上へも同じだけ） */
         var hi = gap * 8;
         for (var n = 0; n < 18; n++){ var mid = (lo + hi) / 2, r2 = proj(w, h, mid, centerY(w, h, mid)); if (r2[1] <= room && r2[3] - r2[2] <= VW() * 1.02) lo = mid; else hi = mid; }
       }
-      MLS = { g0:gap, g1:lo, S:S };
+      MLS = { g0:gap, g1:lo, S:S, O:B.classList.contains('layers') ? S : O };
     }
     return;
   }
@@ -959,7 +960,7 @@ function open(){
     stage.addEventListener('transitionend', go); later(go, 1100);
   } else later(toCards, 1100);
 }
-/* スマホの一つの形：倒れきったら、真ん中のまま層の間を上下へ広げ（0.35 秒）、すぐ折り返して詰めながら、詰めたあとの位置へ寄せる（0.5 秒）。
+/* スマホの一つの形：倒れきったら、画面の真ん中のまま層の間を上下へ広げ（0.35 秒）、すぐ折り返して詰めながら、詰めたあとの位置へ寄せる（0.5 秒）。
    一コマずつ動かす（CSS の補間だと揺れた） */
 function gather(){
   B.classList.add('gathering'); B.classList.remove('opening');
@@ -968,10 +969,10 @@ function gather(){
   (function f(){
     if (!B.classList.contains('gathering')) return;
     var ms = performance.now() - t0, g, y;
-    if (ms < U){ var x = ms / U; g = m.g0 + (m.g1 - m.g0) * (1 - (1 - x) * (1 - x)); y = centerY(w, h, g); }   /* 広がる：速く出て、上で止まる */
+    if (ms < U){ var x = ms / U; g = m.g0 + (m.g1 - m.g0) * (1 - (1 - x) * (1 - x)); y = centerY(w, h, g) + m.O; }   /* 広がる：画面の真ん中のまま、速く出て、上で止まる */
     else {
       if (!back){ back = true; B.classList.add('layers'); }   /* 折り返すときに、下から並びが上がってくる */
-      var p = Math.min(1, (ms - U) / D), e = p * p * (3 - 2 * p); g = m.g1 + (m.g0 - m.g1) * e; y = centerY(w, h, g) + m.S * e;
+      var p = Math.min(1, (ms - U) / D), e = p * p * (3 - 2 * p); g = m.g1 + (m.g0 - m.g1) * e; y = centerY(w, h, g) + m.O + (m.S - m.O) * e;   /* 詰めながら、画面の真ん中から枠の上へ寄せる */
     }
     stage.style.setProperty('--gap', g + 'px'); stage.style.setProperty('--sy', y + 'px');
     if (ms < U + D) requestAnimationFrame(f); else { B.classList.remove('gathering'); size(); }
