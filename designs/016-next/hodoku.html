@@ -392,7 +392,7 @@ body.both.cardview.shown .mini-t{opacity:1}
   #stack .rows{display:grid; grid-template-columns:1fr 1fr; gap:0 8px}
   #stack .rows h4{grid-column:1 / -1}
 }
-/* （試し・?m=list）スマホの整理する画面は一つの形だけ：開くと斜めの束が画面の真ん中に大きく → 上へきゅっと縮まって、下から細いカードの並び。
+/* スマホの整理する画面は一つの形だけ：開くと斜めの束が画面の真ん中に大きく → 上へきゅっと縮まって、下から細いカードの並び。
    カードは絵と名前だけ（説明なし）。押すと消す・残すが切り替わり、束にもその場で映る */
 @media (max-width:640px){
   body.mlist #stack .tocards,body.mlist #stack .why{display:none}
@@ -645,8 +645,8 @@ var WAYS = [
   ['全部戻す', function(){ return []; }]
 ];
 var tog = $('tog'), timers = [], view = null, wayBtns = [];
-/* （試し）?m=list：スマホの整理する画面を、斜めの束＋名前の一覧の一つの形にする */
-if (/[?&]m=list/.test(location.search)) B.classList.add('mlist');
+/* スマホ幅（640px 以下）の整理する画面は、斜めの束＋細いカードの一つの形だけ（カードに並び替わる形と箇条書きは出さない） */
+B.classList.add('mlist');
 function ML(){ return B.classList.contains('mlist') && innerWidth <= 640; }
 function clear(){ timers.forEach(clearTimeout); timers = []; }
 function later(f, ms){ timers.push(setTimeout(f, RM ? 0 : ms)); }
@@ -704,7 +704,7 @@ function size(){
     stage.style.setProperty('--u', w / 100); stage.style.setProperty('--gap', gap + 'px');
     stage.style.setProperty('--sy', centerY(w, h, gap) + 'px');
     sc.style.transform = midY() ? 'translateY(' + midY() + 'px)' : '';
-    /* （試し）スマホの一つの形：並びが出るまでは、層の間を広げて画面の下の方まで縦に広げておく。
+    /* スマホの一つの形：並びが出るまでは、層の間を広げて画面の下の方まで縦に広げておく。
        並びが出るとき、一番上の層は動かさずに、下の層が上へ寄って間が詰まる（板の大きさは変えない） */
     if (ML() && !B.classList.contains('layers')){
       var sy0 = centerY(w, h, gap), f0 = proj(w, h, gap, sy0), top0 = f0[0], bot0 = f0[1], H = sc.offsetHeight;
@@ -942,7 +942,7 @@ function open(){
     stage.addEventListener('transitionend', go); later(go, 1100);
   } else later(toCards, 1100);
 }
-/* （試し）スマホの一つの形：層の間を詰めながら、一番上の層の位置に合わせて束の位置を一コマずつ直す（CSS の補間だと上の端が揺れた） */
+/* スマホの一つの形：層の間を詰めながら、一番上の層の位置に合わせて束の位置を一コマずつ直す（CSS の補間だと上の端が揺れた） */
 function gather(){
   B.classList.add('layers', 'gathering'); B.classList.remove('opening');
   var m = MLS; if (!m || RM){ B.classList.remove('gathering'); size(); return; }
