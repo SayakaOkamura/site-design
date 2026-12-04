@@ -714,7 +714,7 @@ function size(){
       sc.style.height = Hn + 'px'; sc.style.transform = ''; stage.style.setProperty('--sy', (sy0 + S) + 'px');   /* ずらしは束の中で（枠ごと動かすと、枠の下に隙間ができた） */
       var lo = gap;
       if (!B.classList.contains('layers')){
-        var bot0 = proj(w, h, gap, sy0)[1], full = VH() - 32 - C - S, room = bot0 + (full - bot0) * .25;   /* 広げる量は前と同じ（詰めたあとの下の端と画面の下の半分）を、上下に半分ずつ */
+        var bot0 = proj(w, h, gap, sy0)[1], full = VH() - 32 - C - S, room = bot0 + (full - bot0) * .125;   /* 広げる量は、詰めたあとの下の端と画面の下の四分の一を、上下に半分ずつ（それ以上だと上の層が画面の上へ行き過ぎた） */
         var hi = gap * 8;
         for (var n = 0; n < 18; n++){ var mid = (lo + hi) / 2, r2 = proj(w, h, mid, centerY(w, h, mid)); if (r2[1] <= room && r2[3] - r2[2] <= VW() * 1.02) lo = mid; else hi = mid; }
         stage.style.setProperty('--gap', lo + 'px'); stage.style.setProperty('--sy', (centerY(w, h, lo) + S) + 'px');
