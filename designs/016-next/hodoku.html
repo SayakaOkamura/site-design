@@ -404,6 +404,7 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.mlist.split #stack .stage{transform:translateY(var(--sy, 0px)) rotateX(calc(var(--tl, 1) * 56deg)) rotateZ(calc(var(--tl, 1) * -32deg)) translateZ(calc(var(--gap) * -14))}
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
   body.mlist.layers #stack .legend{transform:none}
+  body.mlist #stack .legend{margin-top:-10px}  body.mlist #stack .legend>h4{margin-top:0}   /* 枠の線から「まとめて選ぶ」まで 14px */
   body.mlist #stack .rows{grid-template-columns:1fr; gap:8px}   /* 細いカードは一行に一枚 */
   body.mlist #stack .rows h4{margin:10px 0 0}
   body.mlist #stack .row{display:grid; grid-template-columns:56px 1fr; gap:10px; align-items:center; padding:6px 10px 6px 6px; border:1px solid var(--t-line); border-radius:10px; background:var(--t-sf); box-shadow:inset 0 3px 0 var(--g); font-size:13px; font-weight:700; line-height:1.4}
