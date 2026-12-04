@@ -970,7 +970,7 @@ function open(){
    広がりは、紫の板（一番下）と一番上の中身のあいだの真ん中を止めて、板も上の層も同じだけ離れる。一コマずつ動かす（CSS の補間だと揺れた） */
 function openML(F){
   var m = MLS; if (!m || RM){ B.classList.add('layers'); B.classList.remove('gathering', 'opening'); size(); return; }
-  var T = 1500, t0 = performance.now(), w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
+  var T = 2000, t0 = performance.now(), w = stage.offsetWidth, h = stage.offsetHeight, shown = false;
   var fm = (F || '').match(/translate\(([-\d.e]+)px,\s*([-\d.e]+)px\)\s*scale\(([-\d.e]+)\)/), fx = fm ? +fm[1] : 0, fy = fm ? +fm[2] : 0, fk = fm ? +fm[3] : 1;
   /* 一番上の中身の角は、はじめに一度だけ拾っておく（毎コマ部品を読むと、端末によってはコマが落ちてカクついた） */
   var pts = [];
