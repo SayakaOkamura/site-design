@@ -402,7 +402,11 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.mlist.open:not(.split) #stack .pl{transition:transform .5s cubic-bezier(.4,0,.2,1), opacity .2s, border-color .2s}   /* もどす：層が重なるのは寄るより先に、でも出だしはなめらかに（急だと最初の一コマで跳ねた） */
   body.mlist.gathering #stack .scene,body.mlist.gathering #stack .stage,body.mlist.gathering #stack .pl{transition:none}
   body.qml #stack .scene,body.qml #stack .stage,body.qml #stack .pl{transition:none!important}   /* 読みやすくする：一コマずつ動かす（quickML） */
-  body.qml>:not(#stack){visibility:hidden}   /* 束の裏に隠れているページは描かない（差し替えた時の描き直しが重かった） */   /* 開くあいだは全部一コマずつ動かす（openML） */
+  body.qml>:not(#stack){visibility:hidden}   /* 束の裏に隠れているページは描かない（差し替えた時の描き直しが重かった） */
+  /* 整理する画面も、開いて動いているあいだは軽くする：裏のページは描かず動きも止め、層の中の飾りの動きも止める（読みやすくすると同じ） */
+  body.mlist.gathering>:not(#stack){visibility:hidden}
+  body.mlist.gathering>:not(#stack) *,body.mlist.gathering #stack .pl *{animation-play-state:paused!important}
+  body.mlist.gathering #stack .pl{will-change:transform}   /* 開くあいだは全部一コマずつ動かす（openML） */
   body.mlist.split #stack .stage{transform:translateY(var(--sy, 0px)) rotateX(calc(var(--tl, 1) * 56deg)) rotateZ(calc(var(--tl, 1) * -32deg)) translateZ(calc(var(--gap) * -14))}
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
   body.mlist.layers #stack .legend{transform:none}
