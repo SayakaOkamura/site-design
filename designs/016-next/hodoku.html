@@ -401,7 +401,8 @@ body.both.cardview.shown .mini-t{opacity:1}
   /* 縮んで倒れるのは、いつもより少し短く、のろのろ止まらずに終える。そのあと真ん中で上下へ広がって、詰まる（gather） */
   body.mlist.open:not(.split) #stack .pl{transition:transform .5s cubic-bezier(.4,0,.2,1), opacity .2s, border-color .2s}   /* もどす：層が重なるのは寄るより先に、でも出だしはなめらかに（急だと最初の一コマで跳ねた） */
   body.mlist.gathering #stack .scene,body.mlist.gathering #stack .stage,body.mlist.gathering #stack .pl{transition:none}
-  body.qml #stack .scene,body.qml #stack .stage,body.qml #stack .pl{transition:none!important}   /* 読みやすくする：一コマずつ動かす（quickML） */   /* 開くあいだは全部一コマずつ動かす（openML） */
+  body.qml #stack .scene,body.qml #stack .stage,body.qml #stack .pl{transition:none!important}   /* 読みやすくする：一コマずつ動かす（quickML） */
+  body.qml>:not(#stack){visibility:hidden}   /* 束の裏に隠れているページは描かない（差し替えた時の描き直しが重かった） */   /* 開くあいだは全部一コマずつ動かす（openML） */
   body.mlist.split #stack .stage{transform:translateY(var(--sy, 0px)) rotateX(calc(var(--tl, 1) * 56deg)) rotateZ(calc(var(--tl, 1) * -32deg)) translateZ(calc(var(--gap) * -14))}
   body.mlist #stack .legend{transform:translateY(24px); transition:opacity .6s ease .3s, transform .85s cubic-bezier(.25,.6,.25,1) .2s}   /* 束が上がるのを追いかけて、ゆっくり浮かぶ */
   body.mlist.layers #stack .legend{transform:none}
@@ -1179,6 +1180,31 @@ $('fix').addEventListener('click', function(){
   }, t + 140);
 });
 
+/* いまの印（off-…）を閉じ込めた写し：中身を別の箱（shadow）に入れ、ページの決まりを body → .sbody に書き換えて持たせる。
+   あとでページの印を替えても、この写しの見た目は変わらない */
+var SBCSS = null, SBSHEET = null;
+function sbSheet(){
+  if (SBCSS === null) SBCSS = Array.prototype.map.call(document.querySelectorAll('style'), function(st){ return st.textContent; }).join('\n').replace(/:root\b/g, '.sbody').replace(/\bhtml\b/g, '.sbody').replace(/\bbody\b/g, '.sbody');
+  if (!SBSHEET && window.CSSStyleSheet && 'replaceSync' in CSSStyleSheet.prototype){ try { SBSHEET = new CSSStyleSheet(); SBSHEET.replaceSync(SBCSS); } catch(e){ SBSHEET = null; } }
+  return SBSHEET;
+}
+/* 決まりの書き換えと読み込みは、ページが落ち着いてから先に済ませておく（押した時に重くならないように） */
+(window.requestIdleCallback || function(fn){ setTimeout(fn, 1500); })(function(){ if (innerWidth <= 640) sbSheet(); });
+function frozenShot(){
+  var sheet = sbSheet();
+  var cs = getComputedStyle(B), host = document.createElement('div');
+  host.className = 'snap';
+  host.style.cssText = 'width:' + VW() + 'px; height:' + VH() + 'px; margin:' + (-VH() / 2) + 'px 0 0 ' + (-VW() / 2) + 'px; transform:translateZ(16px) scale(' + (stage.offsetWidth / VW() * (2200 - 16) / 2200) + '); opacity:1; overflow:hidden';
+  var root = host.attachShadow({ mode:'open' }), st = document.createElement('style'), sb = document.createElement('div'), bg = document.createElement('div'), inner = document.createElement('div');
+  if (sheet) root.adoptedStyleSheets = [sheet]; else st.textContent = SBCSS;
+  sb.className = 'sbody ' + Array.prototype.filter.call(B.classList, function(c){ return c.indexOf('off-') === 0; }).join(' ');
+  sb.style.cssText = 'position:absolute; inset:0; overflow:hidden; color:' + cs.color + '; font-family:' + cs.fontFamily + '; font-size:' + cs.fontSize + '; line-height:' + (parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 'normal') + '; text-align:' + cs.textAlign + '; letter-spacing:' + cs.letterSpacing;
+  bg.className = 'pagebg'; bg.style.cssText = 'position:absolute; inset:0';
+  inner.style.cssText = 'position:absolute; left:0; top:' + (-scrollY) + 'px; width:100%';
+  clonePage(inner); sb.appendChild(bg); sb.appendChild(inner); root.appendChild(st); root.appendChild(sb); stage.appendChild(host);
+  return host;
+}
+
 /* スマホの「読みやすくする」：整理する画面と同じく、一本の流れで動かす（止まらない）。
    画面の真ん中のまま、縮んで倒れながら上下へ開く → 開ききったら、上の層から一枚ずつ上へ抜ける → 抜けきる前から正面へ寄って、元のページへ。
    戻すときは、開きながら上から一枚ずつ降りてきて段に収まり、収まりきったら正面へ */
@@ -1196,8 +1222,9 @@ function quickML(all, finish){
     return (Y - ((24 + a.y) * fa + (24 + c.y) * fc) / 2) / ((fa + fc) / 2);
   }
   var F = parse(full()), n = QG.length, gap0 = .4;
-  /* 重い処理（ページの差し替えと写し）は、動き出す前に済ませる：はじめの写し s1（いまのページ）、終わりの写し s2（差し替えたページ） */
-  shot(1); var s1 = snap; snap = null; finish(); shot(0); var s2 = snap; snap = null;
+  /* 重い処理（写しとページの差し替え）は、全部動き出す前に済ませる。
+     はじめの写し s1 は、いまの印を閉じ込めた写し（ふつうの写しはページの印に従うので、差し替えると写しまで変わった）。終わりの写し s2 は差し替えたページ */
+  var s1 = frozenShot(); finish(); shot(0); var s2 = snap; snap = null;
   B.classList.add('split', 'qml'); B.classList.remove('instant', 'opening');
   var O = Math.max(1000, 300 + (n - 1) * 110 + 500);   /* 開く長さ（戻すときは、全部降りきるまで）。抜けるのは開ききる少し前から（開ききって止まって見えないように） */
   var peel0 = O - 250, PE = 500, closeAt = all ? O - 150 : peel0 + (n - 1) * 110 + PE * .55, CL = 1000, T = closeAt + CL;
@@ -1227,7 +1254,7 @@ function quickML(all, finish){
     });
     /* 写し：はじめは平らなページの写しを薄くしていき、終わりは新しいページの写しを濃くしていく */
     if (s1){ if (t < 300) s1.style.opacity = 1 - t / 300; else { s1.remove(); s1 = null; } }
-    if (s2) s2.style.opacity = Math.max(0, Math.min(1, (t - (T - 150)) / 150));
+    if (s2){ var o2 = Math.max(0, Math.min(1, (t - (T - 150)) / 150)); s2.style.opacity = o2; s2.style.visibility = t < T - 400 ? 'hidden' : ''; }   /* 終わりの写しも、使う少し前まで描かない */
     if (t < T) requestAnimationFrame(f); else end();
   })();
   function end(){
