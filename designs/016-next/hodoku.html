@@ -236,9 +236,9 @@ body.split .pl.gone .sh{border-style:dashed; border-color:rgba(101,64,135,.6)}
 .rows{overflow-y:auto; min-height:0; margin-top:4px; padding-right:4px}
 .row{display:flex; align-items:center; gap:10px; width:100%; padding:5px 8px; border:0; border-radius:8px; background:none; font:inherit; font-size:13px; text-align:left; cursor:pointer; color:var(--ink)}
 .row:hover,.row:focus-visible,.row.hl{background:rgba(101,64,135,.08); outline:none}
-.row i{flex:none; width:16px; height:16px; border-radius:4px; border:2px solid var(--ac); background:var(--ac); box-shadow:inset 0 0 0 2px #fff}
+.row>i{flex:none; width:16px; height:16px; border-radius:4px; border:2px solid var(--ac); background:var(--ac); box-shadow:inset 0 0 0 2px #fff}
 .row.gone{color:var(--sub); text-decoration:line-through}
-.row.gone i{background:#fff}
+.row.gone>i{background:#fff}
 .why{min-height:5.4em; margin-top:10px; padding:10px 12px; border-radius:10px; background:#fff; font-size:12px; line-height:1.7; color:var(--sub)}
 .why b{color:var(--ink)}
 .why span{color:var(--ink); font-weight:700; margin-right:.6em}
@@ -327,7 +327,7 @@ body.split .pl.gone .sh{border-color:rgba(101,64,135,.35)}
 .tolayers,.tocards{border:1px solid var(--t-line); color:var(--t-ink); font-weight:500; background:var(--t-sf)}
 .tolayers:hover,.tocards:hover{background:var(--t-soft)}
 .row{color:var(--t-ink)}
-.row i{border-color:var(--t-ac)}
+.row>i{border-color:var(--t-ac)}
 .why{background:var(--t-sf); border:1px solid var(--t-line); color:var(--t-sub)}
 /* 整理する／もどす：開いているあいだは右上の控えめなボタンに（カードに重ならない） */
 #tog{padding:13px 24px; font-weight:500; font-size:14px; letter-spacing:.08em; box-shadow:0 6px 20px rgba(31,27,36,.22); transition:background .2s}
@@ -390,14 +390,26 @@ body.both.cardview.shown .mini-t{opacity:1}
   #stack .rows{display:grid; grid-template-columns:1fr 1fr; gap:0 8px}
   #stack .rows h4{grid-column:1 / -1}
 }
-/* （試し・?m=list）スマホの整理する画面は一つの形だけ：上に斜めの束、下に名前の一覧。名前を押すと消す・残すが切り替わり、その説明が束のすぐ下に出る */
+/* （試し・?m=list）スマホの整理する画面は一つの形だけ：開くと斜めの束が画面の真ん中に大きく → 上へきゅっと縮まって、下から細いカードの並び。
+   カードは絵と名前だけ（説明なし）。押すと消す・残すが切り替わり、束にもその場で映る */
 @media (max-width:640px){
-  body.mlist #stack .tocards{display:none}
+  body.mlist #stack .tocards,body.mlist #stack .why{display:none}
   body.mlist #stack .legend{padding-bottom:0}
-  body.mlist #stack .why{display:none; order:-1; position:sticky; top:min(80vw,380px); z-index:2; min-height:0; margin:0 -16px 12px; padding:10px 16px 12px; border:0; border-radius:0; background:var(--t-bg); box-shadow:0 1px 0 var(--t-line); font-size:12px; line-height:1.7}
-  body.mlist #stack .why.on{display:block}
-  body.mlist #stack .row{padding:8px 8px; font-size:13.5px}
+  body.mlist:not(.layers) #stack .scene{box-shadow:none}
+  body.mlist.layers #stack .scene{transition:transform .55s cubic-bezier(.6,0,.2,1)}
+  body.mlist #stack .legend{transform:translateY(40px); transition:opacity .35s .2s, transform .5s cubic-bezier(.2,.8,.2,1) .2s}
+  body.mlist.layers #stack .legend{transform:none}
+  body.mlist #stack .rows{gap:8px}
+  body.mlist #stack .rows h4{margin:10px 0 0}
+  body.mlist #stack .row{display:grid; grid-template-columns:56px 1fr; gap:10px; align-items:center; padding:6px 10px 6px 6px; border:1px solid var(--t-line); border-radius:10px; background:var(--t-sf); box-shadow:inset 0 3px 0 var(--g); font-size:13px; font-weight:700; line-height:1.4}
+  body.mlist #stack .row>i{display:none}
+  body.mlist #stack .row .rd{display:block; width:56px; height:34px; border-radius:6px; overflow:hidden; background:color-mix(in srgb, var(--g) 7%, #f5f3ef)}
+  body.mlist #stack .row .rd .demo{zoom:.56; width:100px; height:60px; border-radius:0; background:transparent; white-space:nowrap}
+  body.mlist #stack .row.hl{background:var(--t-sf)}
+  body.mlist #stack .row.gone{background:#e8e6ea; box-shadow:none; text-decoration:none; color:var(--t-sub)}
+  body.mlist #stack .row.gone .rd{opacity:.35}
 }
+.row .rd{display:none}
 @media (max-width:640px){
   body:not(.mlist) #stack .why{display:none}   /* 指で押すと消す・残すになる。説明はカードの方で読む */
   .card.pair{padding:10px 10px 12px; font-size:11.5px}
@@ -660,11 +672,11 @@ GROUPS.forEach(function(g){
   var h = document.createElement('h4'); h.textContent = g.name; rows.appendChild(h);
   g.items.forEach(function(k){
     var p = document.createElement('div'); p.className = 'pl'; p.style.setProperty('--i', n++); p.innerHTML = E[k].pl; stage.appendChild(p); PL[k] = p; var sh = p.querySelector('.sh');
-    var r = document.createElement('button'); r.type = 'button'; r.className = 'row'; r.innerHTML = '<i></i>' + E[k].n; rows.appendChild(r); RW[k] = r;
+    var r = document.createElement('button'); r.type = 'button'; r.className = 'row'; r.style.setProperty('--g', GC[GROUPS.indexOf(g)]); r.innerHTML = '<i></i><span class="rd">' + E[k].demo + '</span><span>' + E[k].n + '</span>'; rows.appendChild(r); RW[k] = r;
     function hl(on){ p.classList.toggle('hl', on); r.classList.toggle('hl', on); if (cards[k]){ cards[k].classList.toggle('hl', on); if (on && B.classList.contains('both')) cards[k].scrollIntoView({ block:'nearest', behavior:'smooth' }); } if (on) why.innerHTML = '<b>' + E[k].n + '</b><br><span>すること</span>' + E[k].d + '<br><span>ねらい</span>' + E[k].w; }
     [sh, r].forEach(function(el){
       el.addEventListener('mouseenter', function(){ hl(true); }); el.addEventListener('mouseleave', function(){ hl(false); });
-      el.addEventListener('click', function(){ toggle(k); if (ML()){ each(function(j){ PL[j].classList.remove('hl'); RW[j].classList.remove('hl'); }); hl(true); why.classList.add('on'); } });
+      el.addEventListener('click', function(){ toggle(k); });
     });
     r.addEventListener('focus', function(){ hl(true); }); r.addEventListener('blur', function(){ hl(false); });
   });
@@ -685,6 +697,8 @@ function size(){
     stage.style.setProperty('--u', w / 100); stage.style.setProperty('--gap', gap + 'px');
     stage.style.setProperty('--sy', centerY(w, h, gap) + 'px');
     sc.style.transform = midY() ? 'translateY(' + midY() + 'px)' : '';
+    /* （試し）スマホの一つの形：並びが出るまでは、束を画面の真ん中に大きく */
+    if (ML() && !B.classList.contains('layers')) sc.style.transform = 'translateY(' + Math.round(VH() / 2 - (sc.offsetTop + sc.offsetHeight / 2)) + 'px) scale(1.2)';
     return;
   }
   /* 左右のとき：場面ごと左の三割へ寄せて縮める */
@@ -890,7 +904,7 @@ function open(){
     fade(0, 420, 60);
   }); });
   later(function(){ B.classList.remove('instant'); }, 700);   /* 写しは消さずに透明で残す（もどすときに使う） */
-  later(function(){ if (ML()){ B.classList.add('layers'); B.classList.remove('opening'); why.classList.remove('on'); size(); } else toCards(); }, 1000);
+  later(function(){ if (ML()){ B.classList.add('layers'); B.classList.remove('opening'); size(); } else toCards(); }, 1300);
 }
 function toCards(){
   clear(); view = 'cards';
