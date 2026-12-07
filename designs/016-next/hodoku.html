@@ -1183,7 +1183,7 @@ function closeML(near, whole, end){
   if (tgt > b0 + 8){ var lo = g0, hi = g0 * 8; for (var it = 0; it < 30; it++){ var md = (lo + hi) / 2; if (bot(md) < tgt) lo = md; else hi = md; } gpk = lo; }
   var lg = document.querySelector('#stack .legend'), lr = lg.getBoundingClientRect(), lgD = Math.max(0, VH() - lr.top + 24);
   lg.style.transition = 'none';
-  var T1 = 450, T = 1350;
+  var T1 = 450, T = 1150;   /* ②（上がって画面いっぱいへ）は 0.7 秒 */
   /* 写しの飾りは、毎コマ本物と同じところに合わせる（撮り直した写しは動き出しが一コマ遅れ、そのまま進むと 0.1 秒ずれた） */
   var pairs = [], src = Array.prototype.filter.call(B.children, function(el){ return !(el === stack || el === board || el === tog || el.tagName === 'SCRIPT' || el.tagName === 'STYLE'); });
   src.forEach(function(el, n){
