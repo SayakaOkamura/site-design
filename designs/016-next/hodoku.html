@@ -193,9 +193,8 @@ body.quick.spread .pl.qg,body.quick.spread .pl.base{transform:translateZ(calc(va
 /* 避ける：手前の層だけ上へ持ち上がって、薄れながら画面の外へ抜ける（戻すときは、上から降りてきて段に収まる） */
 body.quick .pl.qg.away{opacity:0; transform:translateZ(calc(var(--i) * var(--gap) + 700px)); transition:transform .5s cubic-bezier(.5,0,.75,0), opacity .3s ease .18s}
 body.quick.spread .pl.qg.back{transition:transform .7s var(--qe), opacity .3s ease}
-/* PC の戻すとき：めくれて抜けた形（上へずれ、手前に倒れ、一枚ごとに傾きが違う）から、下の層から一枚ずつ降りてきて段に収まる */
-body.quick .pl.qg.away.fl{transform:translateZ(calc(var(--i) * var(--gap) + 380px)) translateY(-90px) rotateX(-24deg) rotateZ(var(--fz, 0deg))}
-body.quick.spread .pl.qg.back.fl{transition:transform 1s cubic-bezier(.45,0,.25,1), opacity .15s ease}   /* なめらかに動き出してなめらかに止まる。すぐ見えて、めくれた形のまま降りてくる */
+/* PC の戻すとき：抜けたときの道を逆にたどる。手前の抜けた位置から、薄いところから見えてきて、下の層から一枚ずつ段に収まる */
+body.quick.spread .pl.qg.back.fl{transition:transform 1s cubic-bezier(.25,1,.5,1), opacity .3s ease}   /* 抜ける（だんだん速く）の逆：速く入ってゆっくり収まる */
 /* 正面へ：正面を向きながら、そのまま画面いっぱいまで一続きで寄る。寄りきる直前に写しへ替わる */
 body.quick.closing .scene,body.quick.closing .stage,body.quick.closing .pl{transition:transform .95s var(--qe)}
 body.quick.closing .pl:not(.away){opacity:1!important}
@@ -684,7 +683,7 @@ var stage = $('stage'), rows = $('rows'), why = $('why'), PL = {}, RW = {}, n = 
 each(function(){});
 /* 左下のボタン用：種類ごとにまとめた 4 枚 */
 var QG = GROUPS.map(function(g, gi){
-  var p = document.createElement('div'); p.className = 'pl qg'; p.style.setProperty('--i', (gi + 1) * 7); p.style.setProperty('--d', (gi * 150) + 'ms'); p.style.setProperty('--fz', [-7, 5, -4, 8][gi % 4] + 'deg');
+  var p = document.createElement('div'); p.className = 'pl qg'; p.style.setProperty('--i', (gi + 1) * 7); p.style.setProperty('--d', (gi * 150) + 'ms');
   p.innerHTML = g.items.filter(function(k){ return !E[k].good; }).map(function(k){ return LE[k].pl; }).join(''); stage.appendChild(p); return p;
 });
 GROUPS.forEach(function(g){
@@ -1239,7 +1238,7 @@ $('fix').addEventListener('click', function(){
   if (RM){ finish(); return; }
   busy = true; clear(); view = 'layers';
   /* 戻すとき：ダサい層ははじめ、上へ抜けた位置にいる */
-  var flip = all && !ML();   /* PC の戻すときだけ、めくれて抜けた形から一枚ずつ降りてくる */
+  var flip = all && !ML();   /* PC の戻すときだけ、抜けた道を逆にたどって一枚ずつ戻ってくる */
   QG.forEach(function(p){ p.classList.remove('back'); p.classList.toggle('away', all); p.classList.toggle('fl', flip); });
   B.classList.add('instant', 'quick', 'open', 'opening'); B.classList.remove('closing', 'zoomin', 'spread');
   OFF0 = Object.keys(OFF).sort().join(); size(); mark();
