@@ -1038,7 +1038,7 @@ function openML(F){
     var p = Math.min(1, (performance.now() - t0) / T);
     /* 前半：縮んで倒れながら全体に開き、一番上の層は詰めたあとの位置へ。後半：一番上の層はそのまま、下の層が上へ詰まる */
     var z, tl, g, Yt;
-    if (p < PK){ var s1 = si(p / PK); z = tl = s1; g = .4 + (gpk - .4) * s1; Yt = T0 + (T1 - T0) * s1; }
+    if (p < PK){ var s1 = si(p / PK); z = tl = s1; g = .4 + (gpk - .4) * s1; Yt = T0 + (T1 - T0) * sm(Math.min(1, p * T / 600)); }   /* 上へ上がる（一番上の層の位置）だけは 0.6 秒で着く。縮む・倒れる・ひらくは 0.9 秒 */
     else { z = tl = 1; g = gpk + (m.g0 - gpk) * so((p - PK) / (1 - PK)); Yt = T1; }
     var k = Math.pow(fk, 1 - z), ty = fy * (1 - z), y = yFor(g, tl, Yt, k, ty);
     if (p >= 1) y = yF;
