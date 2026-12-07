@@ -106,8 +106,9 @@ body:not(.off-lift) .svc li{transition:transform .25s ease, box-shadow .25s ease
 body:not(.off-lift) .svc li:hover{transform:translateY(-5px)}
 @keyframes lf{50%{transform:translateY(-5px)}}
 /* 動き */
-body:not(.off-type) #top .in>p:first-of-type{display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; vertical-align:bottom; border-right:3px solid currentColor; animation:type 2.6s steps(31) .6s forwards, caret 1.1s ease-in-out infinite}
-@keyframes type{to{max-width:32em}}
+body:not(.off-type) #top .in>p:first-of-type{display:inline-block; max-width:0; overflow:hidden; white-space:nowrap; vertical-align:bottom; border-right:3px solid currentColor; animation:type 2.6s steps(32) .6s forwards, caret 1.1s ease-in-out infinite}
+@keyframes type{to{max-width:var(--tw, 32em)}}   /* 枠は文の長さ（読み込んだ時に測る）。32em だと赤い太字の分だけ足りず、最後の字が切れた */
+.nw{white-space:nowrap}   /* 言葉の途中で折り返さない */
 @keyframes caret{50%{border-right-color:transparent}}
 body:not(.off-wipe) .rv.on dl{animation:wipe .7s cubic-bezier(.4,0,.2,1) both}
 body:not(.off-wipe) .rv.on dl:nth-of-type(2){animation-delay:.15s} body:not(.off-wipe) .rv.on dl:nth-of-type(3){animation-delay:.3s} body:not(.off-wipe) .rv.on dl:nth-of-type(4){animation-delay:.45s}
@@ -384,6 +385,9 @@ body.both.cardview.shown .mini-t{opacity:1}
   /* カーソルは一本だけ。打った文字の後ろへ動かしていく（文字ごとに線を付けて消すと、iPhone で線の跡が文字のあいだに残った） */
   body:not(.off-type) #top .in>p:first-of-type .c{opacity:0}
   body:not(.off-type) #top .in>p:first-of-type .c.on{opacity:1}
+  /* 打っているあいだは、蛍光ペンの地も打った字の分だけ（まだ出ていない字の地が、先に帯になって見えていた） */
+  body:not(.off-type):not(.off-mark) #top .in>p.typing .em{background:none}
+  body:not(.off-type):not(.off-mark) #top .in>p.typing .em .c{background:linear-gradient(transparent 62%,#ece3f8 62%)}
   body:not(.off-type) #top .in>p:first-of-type .cr{display:inline-block; width:0; height:1.1em; margin-right:-3px; vertical-align:-.2em; border-left:3px solid currentColor}
   body:not(.off-type) #top .in>p:first-of-type .cr.blink{animation:tl 1.1s steps(1) infinite}
   @keyframes tl{50%{border-left-color:transparent}}
@@ -466,7 +470,7 @@ body.both.cardview.shown .mini-t{opacity:1}
         <span class="oval" id="oval"></span>
         <h1 id="h1"><span class="t">システム開発に革新を</span></h1>
       </div>
-      <p>コンサルティングによる<span class="em">業務設計からエンジニアリング</span>までを行います</p>
+      <p>コンサルティングによる<span class="em">業務設計から<span class="nw">エンジニアリング</span></span>までを行います</p>
       <p class="kome" id="kome">※ システム開発に革新を</p>
       <a class="btn hero-cta" href="#contact">お問い合わせ</a>
     </div>
@@ -1400,9 +1404,12 @@ document.querySelector('.logo').addEventListener('click', function(){ menu(false
     });
   })(p);
   var cr = document.createElement('span'); cr.className = 'cr'; cr.setAttribute('aria-hidden', 'true');
-  function done(){ p.innerHTML = html; p.appendChild(cr); cr.classList.add('blink'); }
+  function done(){ p.classList.remove('typing'); p.innerHTML = html; p.appendChild(cr); cr.classList.add('blink'); }
+  /* PC の一行の枠：文の長さを測っておく（字の形が読み込まれたら測り直す） */
+  function tw(){ p.style.setProperty('--tw', (p.scrollWidth + 4) + 'px'); }
+  tw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(tw);
   if (RM || !cs.length){ done(); return; }
-  cs[0].parentNode.insertBefore(cr, cs[0]);
+  cs[0].parentNode.insertBefore(cr, cs[0]); p.classList.add('typing');
   var n = 0;
   setTimeout(function step(){
     var c = cs[n++]; c.classList.add('on'); c.parentNode.insertBefore(cr, c.nextSibling);
