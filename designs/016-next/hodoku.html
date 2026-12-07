@@ -1183,7 +1183,7 @@ function closeML(near, whole, end){
   if (tgt > b0 + 8){ var lo = g0, hi = g0 * 8; for (var it = 0; it < 30; it++){ var md = (lo + hi) / 2; if (bot(md) < tgt) lo = md; else hi = md; } gpk = lo; }
   var lg = document.querySelector('#stack .legend'), lr = lg.getBoundingClientRect(), lgD = Math.max(0, VH() - lr.top + 24);
   lg.style.transition = 'none';
-  var T1 = 450, T = 1150;   /* ②（上がって画面いっぱいへ）は 0.7 秒 */
+  var T1 = 450, T = 1350;   /* ②は 0.9 秒。上へ上がる（一番上の層の位置）だけは 0.6 秒で着く */
   /* 写しの飾りは、毎コマ本物と同じところに合わせる（撮り直した写しは動き出しが一コマ遅れ、そのまま進むと 0.1 秒ずれた） */
   var pairs = [], src = Array.prototype.filter.call(B.children, function(el){ return !(el === stack || el === board || el === tog || el.tagName === 'SCRIPT' || el.tagName === 'STYLE'); });
   src.forEach(function(el, n){
@@ -1207,7 +1207,7 @@ function closeML(near, whole, end){
     var tl, g, k, tx, ty, Y;
     if (t < T1){ var a = si(t / T1); tl = 1; g = g0 + (gpk - g0) * a; k = 1; tx = ty = 0; Y = Ytop;
       lg.style.transform = 'translateY(' + (lgD * so(t / T1)).toFixed(1) + 'px)'; lg.style.opacity = 1 - so(t / T1); }
-    else { var u = (t - T1) / (T - T1), e = so(u); tl = 1 - e; g = gpk + (.4 - gpk) * so(Math.min(1, u / .75));   /* 層の間は先に詰めきる（写しに替わる時に層がずれて二重に見えないように） */ k = 1 + (Wh[2] - 1) * e; tx = Wh[0] * e; ty = Wh[1] * e; Y = Ytop + (Yend - Ytop) * e;
+    else { var u = (t - T1) / (T - T1), e = so(u); tl = 1 - e; g = gpk + (.4 - gpk) * so(Math.min(1, u / .75));   /* 層の間は先に詰めきる（写しに替わる時に層がずれて二重に見えないように） */ k = 1 + (Wh[2] - 1) * e; tx = Wh[0] * e; ty = Wh[1] * e; Y = Ytop + (Yend - Ytop) * so(Math.min(1, u / (600 / (T - T1))));
       lg.style.opacity = 0; }
     var sy = t >= T ? 0 : syAt(IM, g, tl, Y, k, ty);
     if (t >= T){ k = Wh[2]; tl = 0; g = .4; tx = Wh[0]; ty = Wh[1]; }
