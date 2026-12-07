@@ -336,7 +336,7 @@ body.split .pl.gone .sh{border-color:rgba(101,64,135,.35)}
 /* 整理する／もどす：開いているあいだは右上の控えめなボタンに（カードに重ならない） */
 #tog{padding:13px 24px; font-weight:500; font-size:14px; letter-spacing:.08em; box-shadow:0 6px 20px rgba(31,27,36,.22); transition:background .2s}
 /* ボタンはいつも右下の同じ場所・同じ大きさ（上下に動かない）。カードの最後の段が隠れないよう、下に余白を取る */
-#tog{padding:13px 26px; font-size:15px; font-weight:700}
+#tog{height:52px; padding:0 26px; font-size:15px; font-weight:700}   /* 高さは左の ✦（52px）とそろえる。上下の端が並ぶ */
 .bd{margin-bottom:96px}
 body.open #tog::before{content:"← "; font-weight:400}
 body.open #tog:hover{background:#3a3342}
