@@ -285,7 +285,7 @@ body:not(.layers) #stack .scene{grid-column:1 / -1}
 #board{border-left:1px solid transparent}
 body.both #board{left:30vw; transition:border-color .6s}
 body.both.shown #board{border-left-color:rgba(101,64,135,.15)}
-body.both .tolayers{display:none}
+.tolayers{display:none}   /* 箇条書きの画面（斜めから見る）は出さない。整理する画面はカードの形だけ */
 /* 左右のときは、カードの大きさを揃える（消す・残すのボタンは下の端） */
 body.both .card{display:flex; flex-direction:column}
 body.both .card .x{margin-top:auto}
