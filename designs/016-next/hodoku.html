@@ -1255,8 +1255,8 @@ $('fix').addEventListener('click', function(){
   /* 開く（真ん中から上下へ）。戻すときは、ダサい層が上から降りてきて段に収まる */
   var t = 830;
   later(function(){ B.classList.remove('instant', 'opening'); B.classList.add('spread'); if (all && !flip) QG.forEach(function(p){ p.classList.add('back'); p.classList.remove('away'); }); }, t);
-  /* 下の層から 0.2 秒おきに一枚ずつ（一枚は 1 秒） */
-  if (flip){ var qd = QG.slice(); later(function drop(){ var p = qd.shift(); p.classList.add('back'); p.classList.remove('away'); if (qd.length) later(drop, 200); }, t); t += 1600; }
+  /* 束が開ききってから（0.7 秒）、下の層から 0.2 秒おきに一枚ずつ（一枚は 1 秒） */
+  if (flip){ var qd = QG.slice(); later(function drop(){ var p = qd.shift(); p.classList.add('back'); p.classList.remove('away'); if (qd.length) later(drop, 200); }, t + 700); t += 2300; }
   else t += 760;
   /* 止まっているあいだに、ページを替えて写し直す（動いている途中に重い処理を入れない） */
   later(function(){ finish(); requestAnimationFrame(function(){ shot(0); }); }, t);
