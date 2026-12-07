@@ -1183,7 +1183,7 @@ function closeML(near, whole, end){
   if (tgt > b0 + 8){ var lo = g0, hi = g0 * 8; for (var it = 0; it < 30; it++){ var md = (lo + hi) / 2; if (bot(md) < tgt) lo = md; else hi = md; } gpk = lo; }
   var lg = document.querySelector('#stack .legend'), lr = lg.getBoundingClientRect(), lgD = Math.max(0, VH() - lr.top + 24);
   lg.style.transition = 'none';
-  var T1 = 900, T = 1800;   /* ①ひらくは 0.9 秒（行きの詰まるのと同じ）。②は 0.9 秒。上へ上がる（一番上の層の位置）だけは 0.6 秒で着く */
+  var T1 = 800, T = 1700;   /* ①ひらくは 0.8 秒。②は 0.9 秒。上へ上がる（一番上の層の位置）だけは 0.6 秒で着く */
   /* 写しの飾りは、毎コマ本物と同じところに合わせる（撮り直した写しは動き出しが一コマ遅れ、そのまま進むと 0.1 秒ずれた） */
   var pairs = [], src = Array.prototype.filter.call(B.children, function(el){ return !(el === stack || el === board || el === tog || el.tagName === 'SCRIPT' || el.tagName === 'STYLE'); });
   src.forEach(function(el, n){
