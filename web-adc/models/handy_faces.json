@@ -1,0 +1,508 @@
+{
+ "grid": 4,
+ "cells": [
+  "normal",
+  "blink",
+  "talk",
+  "happy",
+  "love",
+  "surprised",
+  "sad",
+  "worried",
+  "laugh",
+  "sleepy",
+  "neutral",
+  "nervous",
+  "playful",
+  "wink"
+ ],
+ "default": "normal",
+ "blink": "blink",
+ "talk": [
+  "normal",
+  "talk"
+ ],
+ "uv_offset": "three.js: cell i -> material 'face' map.offset ((i % 4) * 0.25, Math.floor(i / 4) * 0.25)",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     1.5,
+     "blink"
+    ],
+    [
+     1.6,
+     "normal"
+    ]
+   ]
+  },
+  "walk": {
+   "seconds": 0.667,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "run": {
+   "seconds": 0.467,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "carry_walk": {
+   "seconds": 0.933,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "carry_idle": {
+   "seconds": 2.0,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "lift": {
+   "seconds": 1.333,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "put_down": {
+   "seconds": 1.2,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "pull": {
+   "seconds": 1.0,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "laugh"
+    ]
+   ]
+  },
+  "push_in": {
+   "seconds": 1.2,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.3,
+     "laugh"
+    ],
+    [
+     1.0,
+     "normal"
+    ]
+   ]
+  },
+  "help_fit": {
+   "seconds": 1.2,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "neutral"
+    ],
+    [
+     1.0,
+     "happy"
+    ]
+   ]
+  },
+  "fold": {
+   "seconds": 1.333,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "neutral"
+    ],
+    [
+     1.1,
+     "happy"
+    ]
+   ]
+  },
+  "hop": {
+   "seconds": 1.4,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.3,
+     "happy"
+    ],
+    [
+     0.6,
+     "laugh"
+    ],
+    [
+     1.0,
+     "happy"
+    ]
+   ]
+  },
+  "turn_wait": {
+   "seconds": 2.0,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     1.2,
+     "blink"
+    ],
+    [
+     1.3,
+     "normal"
+    ]
+   ]
+  },
+  "react": {
+   "seconds": 0.6,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "surprised"
+    ],
+    [
+     0.5,
+     "normal"
+    ]
+   ]
+  },
+  "stumble": {
+   "seconds": 1.2,
+   "loop": false,
+   "faces": [
+    [
+     0.1,
+     "surprised"
+    ],
+    [
+     0.55,
+     "nervous"
+    ],
+    [
+     1.1,
+     "normal"
+    ]
+   ]
+  },
+  "peek": {
+   "seconds": 1.6,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "look_up": {
+   "seconds": 2.0,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "talk": {
+   "seconds": 1.0,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "wave": {
+   "seconds": 0.8,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "happy"
+    ]
+   ]
+  },
+  "call": {
+   "seconds": 1.2,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.3,
+     "talk"
+    ],
+    [
+     0.9,
+     "normal"
+    ]
+   ]
+  },
+  "point": {
+   "seconds": 1.0,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ]
+   ]
+  },
+  "present": {
+   "seconds": 1.2,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.4,
+     "happy"
+    ]
+   ]
+  },
+  "emote_happy": {
+   "seconds": 2.0,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.15,
+     "happy"
+    ],
+    [
+     1.85,
+     "normal"
+    ]
+   ]
+  },
+  "emote_love": {
+   "seconds": 2.0,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "love"
+    ]
+   ]
+  },
+  "emote_laugh": {
+   "seconds": 1.6,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.1,
+     "laugh"
+    ],
+    [
+     1.45,
+     "normal"
+    ]
+   ]
+  },
+  "emote_surprised": {
+   "seconds": 1.2,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "surprised"
+    ],
+    [
+     1.0,
+     "normal"
+    ]
+   ]
+  },
+  "emote_sad": {
+   "seconds": 2.4,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.3,
+     "sad"
+    ],
+    [
+     2.2,
+     "normal"
+    ]
+   ]
+  },
+  "emote_worried": {
+   "seconds": 2.0,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "worried"
+    ],
+    [
+     1.0,
+     "nervous"
+    ]
+   ]
+  },
+  "emote_sleepy": {
+   "seconds": 3.0,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "sleepy"
+    ]
+   ]
+  },
+  "emote_peace": {
+   "seconds": 1.8,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.3,
+     "wink"
+    ],
+    [
+     1.6,
+     "normal"
+    ]
+   ]
+  },
+  "emote_good": {
+   "seconds": 1.8,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.3,
+     "happy"
+    ],
+    [
+     1.6,
+     "normal"
+    ]
+   ]
+  },
+  "emote_rock": {
+   "seconds": 2.2,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.22,
+     "playful"
+    ],
+    [
+     1.85,
+     "normal"
+    ]
+   ]
+  },
+  "emote_think": {
+   "seconds": 2.8,
+   "loop": false,
+   "faces": [
+    [
+     0,
+     "normal"
+    ],
+    [
+     0.3,
+     "neutral"
+    ],
+    [
+     1.2,
+     "worried"
+    ],
+    [
+     2.3,
+     "happy"
+    ],
+    [
+     2.6,
+     "normal"
+    ]
+   ]
+  },
+  "emote_cheer": {
+   "seconds": 1.333,
+   "loop": true,
+   "faces": [
+    [
+     0,
+     "laugh"
+    ]
+   ]
+  }
+ }
+}

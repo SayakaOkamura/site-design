@@ -1,0 +1,86 @@
+{
+ "frame_h": 128,
+ "px_per_cm": 15.738,
+ "stand_h_px": 113.6,
+ "looks": [
+  {
+   "name": "kinari",
+   "body": "#efe6d2",
+   "badge": "#2d47b0"
+  },
+  {
+   "name": "pale_shu",
+   "body": "#f2c4b4",
+   "badge": "#2d47b0"
+  },
+  {
+   "name": "pale_gunjo",
+   "body": "#b9cbe8",
+   "badge": "#e2462c"
+  },
+  {
+   "name": "wakakusa",
+   "body": "#c8dba8",
+   "badge": "#e2462c"
+  },
+  {
+   "name": "fuji",
+   "body": "#d3c4e6",
+   "badge": "#f0b43a"
+  },
+  {
+   "name": "mint",
+   "body": "#a9d8d0",
+   "badge": "#e2462c"
+  },
+  {
+   "name": "kitsune",
+   "body": "#e8d3a8",
+   "badge": "#2d47b0"
+  }
+ ],
+ "anims": {
+  "walk_side": {
+   "frames": 8,
+   "frame_w": 128,
+   "frame_h": 128,
+   "fps": 12,
+   "loop": true,
+   "facing": "right",
+   "from_clip": "walk",
+   "file": "{look}_walk_side.webp"
+  },
+  "carry_walk_side": {
+   "frames": 8,
+   "frame_w": 128,
+   "frame_h": 128,
+   "fps": 10,
+   "loop": true,
+   "facing": "right",
+   "from_clip": "carry_walk",
+   "file": "{look}_carry_walk_side.webp"
+  },
+  "pull": {
+   "frames": 8,
+   "frame_w": 124,
+   "frame_h": 128,
+   "fps": 8,
+   "loop": true,
+   "facing": "front",
+   "from_clip": "pull2d",
+   "file": "{look}_pull.webp"
+  },
+  "drop": {
+   "frames": 3,
+   "frame_w": 184,
+   "frame_h": 128,
+   "fps": 8,
+   "loop": false,
+   "facing": "front",
+   "from_clip": "hop",
+   "file": "{look}_drop.webp"
+  }
+ },
+ "note": "Frames are left to right. The ground is foot_px above the bottom edge, so the soles' outline touches it; drop puts each frame's lowest point there. Flip walk_side / carry_walk_side for left.",
+ "foot_px": 2
+}
