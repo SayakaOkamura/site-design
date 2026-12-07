@@ -29,7 +29,7 @@ h3{font-size:18px; font-weight:700; line-height:1.6; margin-bottom:12px}
 .kick{font-size:13px; font-weight:700; letter-spacing:.22em; color:var(--ac); margin-bottom:14px}
 #top{min-height:92vh; display:flex; align-items:center; overflow:hidden}
 #top .in{max-width:1200px; width:100%}   /* 大きい画面では、見出しの一行ぶん広く */
-#hero>div:first-child{display:inline-block}   /* 虹の帯は見出しの長さだけ */
+#hero>div:first-child{display:block; width:fit-content}   /* 虹の帯は見出しの長さだけ。下の一行は見出しの隣ではなく、次の行から打ち始める */
 #top p{color:var(--sub); font-size:clamp(16px,1.5vw,19px)}
 .hero-cta{margin-top:40px}
 #philosophy h3{font-size:clamp(20px,2.6vw,26px); font-weight:900; margin-bottom:24px}
