@@ -133,7 +133,7 @@ body:not(.off-spinlogo) .logo i{animation:sl 3s linear infinite; border-color:va
 body.open #stack{opacity:1; visibility:visible; transition:opacity .45s}
 @media (max-width:820px){ #stack{grid-template-columns:1fr; grid-template-rows:auto auto; overflow-y:auto; padding-top:48px; padding-bottom:96px} }
 .scene{position:relative; display:flex; align-items:center; justify-content:center; perspective:2200px; min-height:0}
-@media (max-width:820px){ .scene{height:min(80vw,380px)} #stack .legend{min-height:auto} #stack .rows{overflow:visible; min-height:auto; flex:none} #stack{align-content:start} }
+@media (max-width:820px){ .scene{height:min(80vw,380px,55vh)} #stack .legend{min-height:auto} #stack .rows{overflow:visible; min-height:auto; flex:none} #stack{align-content:start} }
 /* 寄る・引く・横へずれるのは、束を描き直さずに、場面ごと動かして縮める（transform だけ。かくつかない） */
 .scene{transition:transform .9s cubic-bezier(.3,.7,.2,1); will-change:transform}
 .stage{position:relative; transform-style:preserve-3d; transform:none; transition:transform .9s cubic-bezier(.3,.7,.2,1)}
@@ -395,13 +395,13 @@ body.both.cardview.shown .mini-t{opacity:1}
 }
 /* 整理する画面（狭い幅）：斜めの束は上に止めたまま、名前の一覧を下で送る。一覧は二列 */
 @media (max-width:820px){
-  #stack .scene{position:sticky; top:-48px; z-index:2; margin:-48px -16px 0; padding-top:48px; height:calc(min(80vw,380px) + 48px); background:var(--t-bg); box-shadow:0 1px 0 var(--t-line)}
+  #stack .scene{position:sticky; top:-48px; z-index:2; margin:-48px -16px 0; padding-top:48px; height:calc(min(80vw,380px,55vh) + 48px)   /* 背の低い横向きでは画面の高さの 55% まで（細いカードが下に見えるように） */; background:var(--t-bg); box-shadow:0 1px 0 var(--t-line)}
   #stack .rows{display:grid; grid-template-columns:1fr 1fr; gap:0 8px}
   #stack .rows h4{grid-column:1 / -1}
 }
 /* スマホの整理する画面は一つの形だけ：開くと斜めの束が画面の真ん中に大きく → 上へきゅっと縮まって、下から細いカードの並び。
-   カードは絵と名前だけ（説明なし）。押すと消す・残すが切り替わり、束にもその場で映る */
-@media (max-width:640px){
+   カードは絵と名前だけ（説明なし）。押すと消す・残すが切り替わり、束にもその場で映る。820px 以下はみなこの形（束を横に並べる幅がない） */
+@media (max-width:820px){
   body.mlist #stack .tocards,body.mlist #stack .why{display:none}
   body.mlist #stack .legend{padding-bottom:0}
   body.mlist:not(.layers) #stack .scene,body.mlist.gathering #stack .scene{box-shadow:none}   /* 枠の下の線は、束が詰まって枠に収まってから */
@@ -661,9 +661,9 @@ var WAYS = [
   ['全部戻す', function(){ return []; }]
 ];
 var tog = $('tog'), timers = [], view = null, wayBtns = [];
-/* スマホ幅（640px 以下）の整理する画面は、斜めの束＋細いカードの一つの形だけ（カードに並び替わる形と箇条書きは出さない） */
+/* 820px 以下の整理する画面は、斜めの束＋細いカードの一つの形だけ（カードに並び替わる形と箇条書きは出さない） */
 B.classList.add('mlist');
-function ML(){ return B.classList.contains('mlist') && innerWidth <= 640; }
+function ML(){ return B.classList.contains('mlist') && innerWidth <= 820; }   /* 820px 以下（スマホ・タブレットの縦・細い窓）は、束を横に並べる幅がないので一つの形で */
 function clear(){ timers.forEach(clearTimeout); timers = []; }
 function later(f, ms){ timers.push(setTimeout(f, RM ? 0 : ms)); }
 function each(f){ GROUPS.forEach(function(g){ g.items.forEach(f); }); }
@@ -714,10 +714,10 @@ function size(){
     var wide = innerWidth > 820, f = wide ? 1.8 : 1;
     /* 板の縦横比は、いま開いている画面と同じ（引いたとき、そのままの画面が縮んだように見える） */
     var ar = VH() / VW();
-    var sh0 = ML() ? Math.min(innerWidth * .8, 380) + 48 : (sc.offsetHeight || 360);   /* スマホは枠の高さを中身に合わせて変えるので、大きさはもとの枠の高さで決める */
+    var sh0 = ML() ? Math.min(innerWidth * .8, 380, innerHeight * .55) + 48 : (sc.offsetHeight || 360);   /* スマホは枠の高さを中身に合わせて変えるので、大きさはもとの枠の高さで決める */
     var w = Math.min(sc.offsetWidth * .66, sh0 * (wide ? .43 : .57) / ar, 780), h = w * ar;   /* 縮める前の大きさで測る（寄っている途中に測ると大きすぎた） */
     stage.style.width = w + 'px'; stage.style.height = h + 'px';
-    var gap = Math.max(10, w / 46) * f;
+    var gap = Math.max(ML() ? 10 * Math.min(1, VH() / 700) : 10, w / 46) * f;   /* 背の低い横向きでは層の間も詰める（束の高さが画面を埋めて、細いカードが見えなかった） */
     stage.style.setProperty('--u', w / 100); stage.style.setProperty('--gap', gap + 'px');
     stage.style.setProperty('--sy', centerY(w, h, gap) + 'px');
     sc.style.transform = midY() ? 'translateY(' + midY() + 'px)' : '';
@@ -1316,7 +1316,7 @@ function sbSheet(){
   return SBSHEET;
 }
 /* 決まりの書き換えと読み込みは、ページが落ち着いてから先に済ませておく（押した時に重くならないように） */
-(window.requestIdleCallback || function(fn){ setTimeout(fn, 1500); })(function(){ if (innerWidth <= 640) sbSheet(); });
+(window.requestIdleCallback || function(fn){ setTimeout(fn, 1500); })(function(){ if (innerWidth <= 820) sbSheet(); });
 function frozenShot(){
   var sheet = sbSheet();
   var cs = getComputedStyle(B), host = document.createElement('div');
