@@ -827,9 +827,13 @@ bd.appendChild(ctl);
 
 var OFF0 = '';
 function changed(){ return Object.keys(OFF).sort().join() !== OFF0; }
-function mark(){
-  var all = DASA().every(function(k){ return OFF[k]; }), fx = $('fix');
+/* 左下：はじめの画面から一つでも消していれば戻す矢印（開き直したときも） */
+function markFix(){
+  var all = Object.keys(OFF).length > 0, fx = $('fix');
   fx.classList.toggle('done', all); fx.setAttribute('aria-label', all ? '元に戻す' : '読みやすくする');
+}
+function mark(){
+  markFix();
   if (view) tog.textContent = changed() ? '整えたページを見る' : 'もどす';
   each(function(k){
     var off = !!OFF[k];
@@ -1241,7 +1245,7 @@ function back(k){
 tog.addEventListener('click', function(){ view ? close() : open(); });
 addEventListener('keydown', function(e){ if (e.key === 'Escape' && view) close(); });
 addEventListener('resize', function(){ if (!view) return; if (view === 'cards') B.classList.toggle('both', innerWidth > 820); size(); if (view === 'cards') layout(); });
-apply();
+apply(); markFix();
 /* 左下のきらきら：押すと、いまのページが一瞬斜めの層に割れて、ダサい層が色・文字・飾り・動きの順に上へ抜け、正面に戻ると普通のページ。
    もう一度押すと、同じ形で層が降りてきて全部戻る。どちらも覚えておく */
 var busy = false;
@@ -1256,7 +1260,7 @@ setInterval(function(){
 $('fix').addEventListener('click', function(){
   if (busy || view) return;
   this.classList.remove('nudge'); clearTimeout(nudgeT); tapped = true;
-  var all = DASA().every(function(k){ return OFF[k]; });
+  var all = Object.keys(OFF).length > 0;   /* 一つでも消していれば、全部戻す */
   function finish(){ OFF = {}; if (!all) DASA().forEach(function(k){ OFF[k] = 1; }); save(); apply(); mark(); }
   if (RM){ finish(); return; }
   busy = true; clear(); view = 'layers';
