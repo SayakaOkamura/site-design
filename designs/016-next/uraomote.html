@@ -309,8 +309,8 @@ function setup(){
 var TRAY = PT ? [
   { k:'a', cut:[5,10], x:215, y:560, r:0 },
   { k:'b', cut:[6,13], x:405, y:560, r:0 },
-  { k:'c', cut:[8], x:215, y:700, r:0 },
-  { k:'d', cut:[8,12], x:405, y:700, r:0 }
+  { k:'c', cut:[4,8], x:215, y:700, r:0 },   /* 縦長は字が大きいので、一行を七字までに切る */
+  { k:'d', cut:[5,12], x:405, y:700, r:0 }
 ] : [
   /* 材料の山（サプライ）は、盤の下にまっすぐ一列。散らかるのは手元とまわり */
   { k:'a', cut:[5,10], x:336, y:584, r:0 },
@@ -335,7 +335,9 @@ TRAY.forEach(function(d, j){
   tx(g, 4, -49, 'サービス', {'font-size':11,fill:'#fff','letter-spacing':'.15em'});
   for (var s = 3; s >= 0; s--) el(g,'rect',{x:-66 + s * 1.5,y:-32 + s * -2.5,width:34,height:34,rx:5,fill:'#fffdf8',stroke:c,'stroke-width':1.8});
   el(g,'path',{d:ICON[d.k],fill:'none',stroke:c,'stroke-width':3.2,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate(-49,-15) scale(.55)'});
-  L.forEach(function(ln, q){ tx(g, -22, -18 + q * 17 + (3 - L.length) * 8, ln, {'font-size':12.5,fill:'#2a0e3e','font-weight':700,'text-anchor':'start'}); });
+  /* 縦長（スマホ）では字を大きく（盤ごと縮むので 12.5 だと 8px を切って読めなかった。2026-12-08） */
+  var fs = PT ? 15 : 12.5, lh = PT ? 19 : 17;   /* （ここの L は行の配列。L() は使えない） */
+  L.forEach(function(ln, q){ tx(g, PT ? -25 : -22, -18 + q * lh + (3 - L.length) * lh / 2, ln, {'font-size':fs,fill:'#2a0e3e','font-weight':700,'text-anchor':'start'}); });
 });
 
 /* ── 箱（会社概要）とルールブック（企業理念） ── */
@@ -357,7 +359,7 @@ tx(book, 950, 208, '遊ぶように', {'class':'serif','font-size':18,fill:'#2a0
 var seat = item(it('seat','空いている席（お問い合わせ）', L('translate(600,678)', 'translate(310,805)')));
 el(seat,'rect',{x:-84,y:-26,width:168,height:52,rx:4,fill:'#fffdf8',stroke:P,'stroke-width':2.4,'stroke-dasharray':'6 4'});
 el(seat,'path',{d:'M-14 -8 h28 v20 h-28 z M-14 -8 l14 11 l14 -11',fill:'none',stroke:P,'stroke-width':2.2,'stroke-linejoin':'round',transform:'translate(-50,-2) scale(.9)'});
-tx(seat, 14, 6, 'お問い合わせ', {'font-size':15,fill:'#2a0e3e','font-weight':700});
+tx(seat, L(14, 24), L(6, 7), 'お問い合わせ', {'font-size':L(15, 19),fill:'#2a0e3e','font-weight':700});
 
 /* ── まわりの散らかり：使いかけのタイル、マグカップ、ペン、メモ、丸めた紙。遊んでいる最中の卓 ── */
 var MESS = el(T,'g',{});
@@ -649,7 +651,8 @@ function spot(){
   if (PT){
     /* 縦長でも 760px より広いとメニューは左の列になる。そのときは「メニューの下」が画面の底になって札が画面の外に出ていた（2026-12-08）ので、列の右の真ん中、上の余白から置く */
     var mr = document.getElementById('menu').getBoundingClientRect(), side = mr.height > innerHeight / 2, x0 = side ? mr.right : 0;
-    var w = Math.min(innerWidth - x0 - 24, 520); card.style.setProperty('--cq', w / 100 + 'px'); card.style.left = x0 + (innerWidth - x0 - w) / 2 + 'px'; var top = side ? 12 : mr.bottom + 10; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; front.style.height = '';
+    /* 縦長は字の大きさを幅で決めない：本文 14.5px・見出し 27px（幅なりだと本文 12.5px で小さかった。2026-12-08） */
+    var w = Math.min(innerWidth - x0 - 24, 520); card.style.setProperty('--cq', '8px'); card.style.left = x0 + (innerWidth - x0 - w) / 2 + 'px'; var top = side ? 12 : mr.bottom + 10; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; front.style.height = '';
     /* 見出しの下に残った高さの真ん中へ（上に貼りつくと、見出しに押しつけられて見えた） */
     var ch = Math.min(front.scrollHeight, innerHeight - top - 14); card.style.top = Math.max(top, Math.round((top - 10 + innerHeight) / 2 - ch / 2)) + 'px'; return; }
   /* 札ごとに中身を測って、横:縦がだいたい 3:2 になる大きさを選ぶ。いちばん大きくて机を覆うくらい、いちばん小さくてその 7 割の幅。机の真ん中に置く */
@@ -674,7 +677,7 @@ function open(k, from){
   card.querySelector('.kind').textContent = c.kind;
   /* 企業理念の見出しは、社名の途中で折らない。折るなら「の」のあと */
   var h2 = card.querySelector('h2'); h2.textContent = c.n; h2.style.wordBreak = '';
-  if (c.n === A.philosophy.title){ h2.innerHTML = c.n.replace('の', 'の<wbr>'); h2.style.wordBreak = 'keep-all'; }
+  if (c.n === A.philosophy.title){ var hn = c.n.replace('の', 'の<wbr>'); h2.innerHTML = PT ? hn.replace('デザイン', 'デザイン<wbr>') : hn; h2.style.wordBreak = 'keep-all'; }   /* 縦長は字が大きく社名が一行に入らないので、デザインのあとでも折る */
   card.querySelector('.body').innerHTML = c.h;
   spot();   /* 大きさは中身を入れてから決める */
   front.scrollTop = 0; card.classList.add('on'); document.body.classList.add('open'); current(k);
