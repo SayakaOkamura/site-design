@@ -734,6 +734,8 @@ svg.addEventListener('click', function(e){ if (document.body.classList.contains(
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
 
 function base(){ svg.setAttribute('viewBox', PT ? '0 0 620 930' : '-66 -44 1332 888'); }
-base(); addEventListener('resize', function(){ if ((innerWidth < innerHeight) !== PT){ location.reload(); return; } base(); if (document.body.classList.contains('open')) spot(); });
+/* 幅が 760px をまたいだときも読み込み直す（スマホの MENU は開いたときの幅で一度だけ組むので、縮めると PC のメニューが押し込まれていた。2026-12-08） */
+var NARROW = innerWidth <= 760;
+base(); addEventListener('resize', function(){ if ((innerWidth < innerHeight) !== PT || (innerWidth <= 760) !== NARROW){ location.reload(); return; } base(); if (document.body.classList.contains('open')) spot(); });
 })();
 </script>
