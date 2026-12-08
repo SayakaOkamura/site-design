@@ -19,6 +19,7 @@ a:hover,a:focus-visible{background:rgba(0,0,0,.06)}
 .ttl{display:block; font-size:13px; padding:0 2px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .thumb{position:relative; display:block; aspect-ratio:16/10; overflow:hidden; border-radius:6px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08); transition:box-shadow .15s}
 a:hover .thumb,a:focus-visible .thumb{box-shadow:0 0 0 2px #666,0 6px 18px rgba(0,0,0,.12)}
+.thumb img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
 .thumb iframe{position:absolute; left:0; top:0; width:1440px; height:900px; border:0; transform-origin:0 0; pointer-events:none}
 </style>
 <main id="list"></main>
@@ -26,6 +27,9 @@ a:hover .thumb,a:focus-visible .thumb{box-shadow:0 0 0 2px #666,0 6px 18px rgba(
 (function(){
   /* 新しい日付を上に。日付の中は古いものから順 */
   var GROUPS = [
+    { date:'12/7〜', items:[
+      ['../web-adc/?v=12085', '案をまとめた 3D の部屋', 'web-adc-thumb.jpg']   /* 縮めた画面は写真（中で動かすと重く、音の質問が出る） */
+    ]},
     { date:'11/26〜', items:[
       ['016-next/kumikae.html?v=12085', '英字が組み替わる誌面'],
       ['016-next/window.html?v=12085',  '時間で変わる作業部屋'],
@@ -51,6 +55,7 @@ a:hover .thumb,a:focus-visible .thumb{box-shadow:0 0 0 2px #666,0 6px 18px rgba(
       var a = document.createElement('a'); a.href = it[0];
       var t = document.createElement('span'); t.className = 'ttl'; t.textContent = it[1];
       var th = document.createElement('span'); th.className = 'thumb';
+      if (it[2]){ var im = document.createElement('img'); im.src = it[2]; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); a.appendChild(t); a.appendChild(th); grid.appendChild(a); return; }
       var f = document.createElement('iframe'); f.src = it[0]; f.loading = 'lazy'; f.tabIndex = -1;
       f.setAttribute('aria-hidden', 'true'); f.title = it[1];
       f.addEventListener('load', function(){ try{ var st = f.contentDocument.createElement('style');
