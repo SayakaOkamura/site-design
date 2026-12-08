@@ -1,5 +1,5 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/OrbitControls-CvnB2Nsv.js","assets/three.module-CHKzT_Va.js"])))=>i.map(i=>d[i]);
-import{r as L,P as M,_ as N,a as O}from"./index-CSAwM3t8.js";import{r as T}from"./tempo-BkKo55oI.js";const S=1/30,j=12,_=900,z=[.1,.25,.5,1,2,4],C=[["auto","おまかせ（本番の視点）"],["free","自由（ドラッグで回す・ホイールで寄る）"],["yourFill","きみの画面"],["seated","席から"],["travel","移動の追いかけ"],["travelWide","両方の机を遠くから"],["adcOverview","ADC の机の全体"],["standing","ADC の机に立って"],["adcFill","ADC の画面"],["seat","閉じの場面"]],D=`
+import{r as L,P as M,_ as N,a as O}from"./index-BW49QuLi.js";import{r as T}from"./tempo-BkKo55oI.js";const S=1/30,j=12,_=900,z=[.1,.25,.5,1,2,4],C=[["auto","おまかせ（本番の視点）"],["free","自由（ドラッグで回す・ホイールで寄る）"],["yourFill","きみの画面"],["seated","席から"],["travel","移動の追いかけ"],["travelWide","両方の机を遠くから"],["adcOverview","ADC の机の全体"],["standing","ADC の机に立って"],["adcFill","ADC の画面"],["seat","閉じの場面"]],D=`
 .adc-debug { position: fixed; top: 60px; left: 8px; /* below the two buttons over the monitor's sites (top left: サイト選択 / 机を見る) */ z-index: 2147483000; width: 260px; padding: 10px; border-radius: 8px;
   background: rgba(20, 22, 26, 0.88); color: #e8eaed; font: 12px/1.5 system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
 .adc-debug h2 { margin: 0 0 6px; font-size: 12px; font-weight: 700; display: flex; justify-content: space-between;
