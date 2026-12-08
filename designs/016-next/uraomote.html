@@ -49,7 +49,7 @@ b{font-weight:700}
 #tiles{transition:opacity .5s}
 /* 遊ぶ：空いている席から四人目として加わる */
 #play{cursor:pointer}
-#play:hover rect, #play:focus-visible rect{fill:#f1eaf6}
+#play:hover rect, #play:focus-visible rect{fill:#4f3069}
 #play:focus{outline:none}
 body.playing .it[data-k="board"]{pointer-events:none}
 #ghost rect{pointer-events:none}
@@ -615,8 +615,8 @@ function join(on){
   ghost();
 }
 var playBtn = el(UI,'g',{id:'play',tabindex:0,role:'button','aria-label':'参加する',transform:L('translate(600,724)', 'translate(310,862)')});
-el(playBtn,'rect',{x:-54,y:-15,width:108,height:30,rx:15,fill:'#fffdf8',stroke:P,'stroke-width':2,filter:'url(#sm)'});
-var playTx = tx(playBtn, 0, 5, '参加する', {'font-size':13,fill:P,'font-weight':700});
+el(playBtn,'rect',{x:-54,y:-15,width:108,height:30,rx:15,fill:P,stroke:P,'stroke-width':2,filter:'url(#sm)'});
+var playTx = tx(playBtn, 0, 5, '参加する', {'font-size':13,fill:'#fff','font-weight':700});
 playBtn.addEventListener('click', function(e){ e.stopPropagation(); join(!playing); });
 playBtn.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); join(!playing); } });
 
