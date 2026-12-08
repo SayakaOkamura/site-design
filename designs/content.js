@@ -50,7 +50,7 @@ window.ADC = {
   contact: {
     body: 'サービスに関するご相談や、掲載のご依頼、<br>その他ご質問などがございましたら<br>お気軽にお問い合わせください',
     button: 'お問い合わせフォームへ',
-    href: 'mailto:contact@alt-dsgn.co.jp'
+    href: '../../web-adc/#consult'
   },
   privacy: { label: 'プライバシーポリシー', href: 'https://www.bluememe.jp/privacy-policy/' },
   copyright: '© 2025 Alter Design Consulting Co., Ltd.'
