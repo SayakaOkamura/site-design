@@ -646,7 +646,10 @@ var card = document.getElementById('card'), flipEl = card.querySelector('.flip')
 function spot(){
   var m = svg.getScreenCTM();
   function pt(x, y){ var q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }
-  if (PT){ var w = Math.min(innerWidth - 24, 520); card.style.setProperty('--cq', w / 100 + 'px'); card.style.left = (innerWidth - w) / 2 + 'px'; var top = document.getElementById('menu').getBoundingClientRect().bottom + 10; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; front.style.height = '';
+  if (PT){
+    /* 縦長でも 760px より広いとメニューは左の列になる。そのときは「メニューの下」が画面の底になって札が画面の外に出ていた（2026-12-08）ので、列の右の真ん中、上の余白から置く */
+    var mr = document.getElementById('menu').getBoundingClientRect(), side = mr.height > innerHeight / 2, x0 = side ? mr.right : 0;
+    var w = Math.min(innerWidth - x0 - 24, 520); card.style.setProperty('--cq', w / 100 + 'px'); card.style.left = x0 + (innerWidth - x0 - w) / 2 + 'px'; var top = side ? 12 : mr.bottom + 10; card.style.width = w + 'px'; front.style.maxHeight = (innerHeight - top - 14) + 'px'; front.style.height = '';
     /* 見出しの下に残った高さの真ん中へ（上に貼りつくと、見出しに押しつけられて見えた） */
     var ch = Math.min(front.scrollHeight, innerHeight - top - 14); card.style.top = Math.max(top, Math.round((top - 10 + innerHeight) / 2 - ch / 2)) + 'px'; return; }
   /* 札ごとに中身を測って、横:縦がだいたい 3:2 になる大きさを選ぶ。いちばん大きくて机を覆うくらい、いちばん小さくてその 7 割の幅。机の真ん中に置く */
