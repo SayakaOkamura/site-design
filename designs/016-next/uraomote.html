@@ -39,7 +39,7 @@ b{font-weight:700}
 .lf{transition:transform .22s cubic-bezier(.3,1.4,.5,1), filter .22s;
   filter:drop-shadow(1.5px 2px 1px rgba(40,20,8,.38)) drop-shadow(7px 10px 9px rgba(40,20,8,.26))}
 .lf.flat{filter:drop-shadow(1px 1.5px .8px rgba(40,20,8,.32)) drop-shadow(5px 7px 7px rgba(40,20,8,.2))}
-.it:hover .lf, .it:focus-visible .lf, .it.up .lf{transform:translate(-3px,-8px); filter:drop-shadow(5px 9px 3px rgba(40,20,8,.22)) drop-shadow(18px 26px 18px rgba(40,20,8,.24))}
+.it:hover .lf, .it:focus-visible .lf{transform:translate(-3px,-8px); filter:drop-shadow(5px 9px 3px rgba(40,20,8,.22)) drop-shadow(18px 26px 18px rgba(40,20,8,.24))}
 .it.press .lf{transform:translate(0,1px); transition-duration:.08s}
 .it:focus{outline:none}
 .hand{transition:transform .22s cubic-bezier(.4,0,.3,1)}
@@ -725,16 +725,7 @@ menu.forEach(function(b){
   function lit(on){ groups(k).forEach(function(g){ g.classList.toggle('lit', on); }); }
   b.addEventListener('mouseenter', function(){ lit(true); }); b.addEventListener('mouseleave', function(){ lit(false); });
   b.addEventListener('focus', function(){ if (b.matches(':focus-visible')) lit(true); }); b.addEventListener('blur', function(){ lit(false); });
-  /* メニューから開くときは、卓のその物を一度持ち上げて光らせてから開く（どの物が何か、卓で覚えられるように。2026-12-10） */
-  b.addEventListener('click', function(){
-    if (RM || (document.body.classList.contains('open') && card.dataset.k === k)){ lit(false); open(k, b); return; }
-    var wasOpen = document.body.classList.contains('open'); if (wasOpen) close();
-    var gs = groups(k), mob = document.body.classList.contains('mopen') || innerWidth <= 760;
-    setTimeout(function(){
-      gs.forEach(function(g){ g.classList.add('up', 'lit'); });
-      setTimeout(function(){ gs.forEach(function(g){ g.classList.remove('up', 'lit'); }); open(k, b); }, 750);
-    }, (wasOpen ? 420 : 0) + (mob ? 260 : 0));
-  });
+  b.addEventListener('click', function(){ lit(false); open(k, b); });
 });
 document.getElementById('x').addEventListener('click', close);
 /* カード自体を押しても閉じる（中のリンク・ボタンを押したときは別の動作を優先） */
