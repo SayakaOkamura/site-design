@@ -44,15 +44,15 @@ b{font-weight:700}
 .it:focus{outline:none}
 /* 開くときは、物そのものが開いてから札がめくれる（箱はふたがずれる・本は表紙がめくれる・タイルは一枚浮く・名札は封筒が開く）。閉じると札が伏せてから物も閉じる */
 .lid,.cover,.cback,.stk,.flap{transform-box:fill-box}
-.lid{transform-origin:center; transition:transform .4s cubic-bezier(.3,.8,.3,1), filter .4s}
+.lid{transform-origin:center; transition:transform .3s cubic-bezier(.3,.8,.3,1), filter .3s}
 .it.opened .lid{transform:translate(34px,-26px) rotate(8deg); filter:drop-shadow(4px 8px 6px rgba(40,20,8,.35))}
-.cover{transform-origin:0 50%; transition:transform .2s ease-out .2s}
-.cback{transform-origin:100% 50%; transform:scaleX(0); transition:transform .2s ease-in}
-.it.opened .cover{transform:scaleX(0); transition:transform .2s ease-in}
-.it.opened .cback{transform:scaleX(1); transition:transform .2s ease-out .2s}
-.stk{transform-origin:center; transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.cover{transform-origin:0 50%; transition:transform .15s ease-out .15s}
+.cback{transform-origin:100% 50%; transform:scaleX(0); transition:transform .15s ease-in}
+.it.opened .cover{transform:scaleX(0); transition:transform .15s ease-in}
+.it.opened .cback{transform:scaleX(1); transition:transform .15s ease-out .15s}
+.stk{transform-origin:center; transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
 .it.opened .stk{transform:translate(-3px,-14px) rotate(-7deg)}
-.flap{transform-origin:50% 0; transition:transform .3s ease}
+.flap{transform-origin:50% 0; transition:transform .22s ease}
 .it.opened .flap{transform:scaleY(-1)}
 .hand{transition:transform .22s cubic-bezier(.4,0,.3,1)}
 /* お遊び（隠し）：押すと反応する小物と三人。光らせたり札を開いたりはしない */
@@ -735,7 +735,7 @@ function close(){
 }
 function shut(){ [].forEach.call(document.querySelectorAll('.it.opened'), function(g){ g.classList.remove('opened'); }); }
 /* 物を開いてから札をめくる。札が開いていれば先に伏せる。物が開く動きの無いもの（盤・手元の盤）はすぐ */
-var OPENS = { box:420, book:420, seat:300, svc:340, a:340, b:340, c:340, d:340 }, busy = false;
+var OPENS = { box:300, book:300, seat:220, svc:240, a:240, b:240, c:240, d:240 }, busy = false;
 function reveal(k, from){
   var on = document.body.classList.contains('open');
   if (on && card.dataset.k === k){ close(); return; }
