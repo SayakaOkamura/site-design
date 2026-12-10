@@ -42,6 +42,18 @@ b{font-weight:700}
 .it:hover .lf, .it:focus-visible .lf{transform:translate(-3px,-8px); filter:drop-shadow(5px 9px 3px rgba(40,20,8,.22)) drop-shadow(18px 26px 18px rgba(40,20,8,.24))}
 .it.press .lf{transform:translate(0,1px); transition-duration:.08s}
 .it:focus{outline:none}
+/* 開くときは、物そのものが開いてから札がめくれる（箱はふたがずれる・本は表紙がめくれる・タイルは一枚浮く・名札は封筒が開く）。閉じると札が伏せてから物も閉じる */
+.lid,.cover,.cback,.stk,.flap{transform-box:fill-box}
+.lid{transform-origin:center; transition:transform .4s cubic-bezier(.3,.8,.3,1), filter .4s}
+.it.opened .lid{transform:translate(34px,-26px) rotate(8deg); filter:drop-shadow(4px 8px 6px rgba(40,20,8,.35))}
+.cover{transform-origin:0 50%; transition:transform .2s ease-out .2s}
+.cback{transform-origin:100% 50%; transform:scaleX(0); transition:transform .2s ease-in}
+.it.opened .cover{transform:scaleX(0); transition:transform .2s ease-in}
+.it.opened .cback{transform:scaleX(1); transition:transform .2s ease-out .2s}
+.stk{transform-origin:center; transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.it.opened .stk{transform:translate(-3px,-14px) rotate(-7deg)}
+.flap{transform-origin:50% 0; transition:transform .3s ease}
+.it.opened .flap{transform:scaleY(-1)}
 .hand{transition:transform .22s cubic-bezier(.4,0,.3,1)}
 /* お遊び（隠し）：押すと反応する小物と三人。光らせたり札を開いたりはしない */
 .toyhit{cursor:pointer}
@@ -333,30 +345,48 @@ TRAY.forEach(function(d, j){
   el(g,'rect',{x:-76,y:-66,width:160,height:124,rx:8,fill:'#fffdf8',stroke:c,'stroke-width':3});
   el(g,'rect',{x:-76,y:-66,width:160,height:24,rx:8,fill:c}); el(g,'rect',{x:-76,y:-54,width:160,height:12,fill:c});
   tx(g, 4, -49, 'サービス', {'font-size':11,fill:'#fff','letter-spacing':'.15em'});
-  for (var s = 3; s >= 0; s--) el(g,'rect',{x:-66 + s * 1.5,y:-32 + s * -2.5,width:34,height:34,rx:5,fill:'#fffdf8',stroke:c,'stroke-width':1.8});
-  el(g,'path',{d:ICON[d.k],fill:'none',stroke:c,'stroke-width':3.2,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate(-49,-15) scale(.55)'});
+  for (var s = 3; s >= 1; s--) el(g,'rect',{x:-66 + s * 1.5,y:-32 + s * -2.5,width:34,height:34,rx:5,fill:'#fffdf8',stroke:c,'stroke-width':1.8});
+  var stk = el(g,'g',{'class':'stk'});
+  el(stk,'rect',{x:-66,y:-32,width:34,height:34,rx:5,fill:'#fffdf8',stroke:c,'stroke-width':1.8});
+  el(stk,'path',{d:ICON[d.k],fill:'none',stroke:c,'stroke-width':3.2,'stroke-linecap':'round','stroke-linejoin':'round',transform:'translate(-49,-15) scale(.55)'});
   L.forEach(function(ln, q){ tx(g, -22, -18 + q * 17 + (3 - L.length) * 8, ln, {'font-size':12.5,fill:'#2a0e3e','font-weight':700,'text-anchor':'start'}); });
 });
 
 /* ── 箱（会社概要）とルールブック（企業理念） ── */
 var box = item(it('box','箱（会社概要）', L('', 'translate(125,118) scale(.7) translate(-240,-195) ') + 'rotate(-13 250 200)'));
 el(box,'rect',{x:145,y:137,width:200,height:130,rx:8,fill:'#3f2656'});
-el(box,'rect',{x:140,y:130,width:200,height:130,rx:8,fill:P});
-el(box,'rect',{x:150,y:140,width:180,height:110,rx:4,fill:'none',stroke:'rgba(255,255,255,.35)'});
-el(box,'circle',{cx:190,cy:195,r:20,fill:'none',stroke:'#fff','stroke-width':5.5}); el(box,'circle',{cx:190,cy:195,r:13.5,fill:'none',stroke:'#bb7eea','stroke-width':2});
-tx(box, 272, 192, 'Alter Design', {'font-size':16,fill:'#fff'}); tx(box, 280, 210, 'consulting', {'font-size':10,fill:'#fff'});
+/* 箱の中：紙が数枚。ふたがずれると見える */
+el(box,'rect',{x:140,y:130,width:200,height:130,rx:8,fill:'#2e1b40'});
+el(box,'rect',{x:148,y:138,width:184,height:114,rx:5,fill:'#24152f'});
+el(box,'rect',{x:166,y:150,width:132,height:90,rx:2,fill:'#e9e0cf',transform:'rotate(-4 232 195)'});
+el(box,'rect',{x:172,y:148,width:132,height:90,rx:2,fill:'#fbf6ec',transform:'rotate(3 238 193)'});
+for (var ln = 0; ln < 4; ln++) el(box,'rect',{x:186,y:166 + ln * 15,width:ln === 0 ? 60 : 96,height:ln === 0 ? 5 : 3,rx:1.5,fill:ln === 0 ? '#715189' : '#cfc3ae',transform:'rotate(3 238 193)'});
+var lid = el(box,'g',{'class':'lid'});
+el(lid,'rect',{x:140,y:130,width:200,height:130,rx:8,fill:P});
+el(lid,'rect',{x:150,y:140,width:180,height:110,rx:4,fill:'none',stroke:'rgba(255,255,255,.35)'});
+el(lid,'circle',{cx:190,cy:195,r:20,fill:'none',stroke:'#fff','stroke-width':5.5}); el(lid,'circle',{cx:190,cy:195,r:13.5,fill:'none',stroke:'#bb7eea','stroke-width':2});
+tx(lid, 272, 192, 'Alter Design', {'font-size':16,fill:'#fff'}); tx(lid, 280, 210, 'consulting', {'font-size':10,fill:'#fff'});
 var book = item(it('book','ルールブック（企業理念）', L('', 'translate(500,122) scale(.7) translate(-945,-203) ') + 'rotate(11 945 205)'));
 el(book,'rect',{x:884,y:124,width:130,height:166,rx:3,fill:'#e9e0cf'});
 for (var pg = 1; pg < 5; pg++){ el(book,'line',{x1:1010 + pg * .9,y1:126,x2:1010 + pg * .9,y2:286 + pg * .9,stroke:'#cfc3ae','stroke-width':.7}); el(book,'line',{x1:884,y1:286 + pg * .9,x2:1012,y2:286 + pg * .9,stroke:'#cfc3ae','stroke-width':.7}); }
-el(book,'rect',{x:880,y:120,width:130,height:166,rx:4,fill:'#fbf6ec'});
-el(book,'rect',{x:880,y:120,width:11,height:166,fill:'#e4d7ee'});
-tx(book, 950, 168, 'ルールブック', {'font-size':12,fill:'#715189','letter-spacing':'.1em'});
-tx(book, 950, 208, '遊ぶように', {'class':'serif','font-size':18,fill:'#2a0e3e'}); tx(book, 950, 234, '働く', {'class':'serif','font-size':18,fill:'#2a0e3e'});
+/* 表紙の下の一枚目：文字の行。表紙がめくれると見える。めくれた表紙の裏は背の左へ */
+el(book,'rect',{x:880,y:120,width:130,height:166,rx:4,fill:'#fffdf8'});
+for (var ln = 0; ln < 8; ln++) el(book,'rect',{x:900,y:146 + ln * 15,width:ln === 0 ? 54 : (ln % 3 === 2 ? 62 : 92),height:ln === 0 ? 5 : 3,rx:1.5,fill:ln === 0 ? '#715189' : '#d8ccb8'});
+var cback = el(book,'g',{'class':'cback'});
+el(cback,'rect',{x:752,y:120,width:128,height:166,rx:4,fill:'#f1e9dc'});
+el(cback,'rect',{x:869,y:120,width:11,height:166,fill:'#d9cae6'});
+var cover = el(book,'g',{'class':'cover'});
+el(cover,'rect',{x:880,y:120,width:130,height:166,rx:4,fill:'#fbf6ec'});
+el(cover,'rect',{x:880,y:120,width:11,height:166,fill:'#e4d7ee'});
+tx(cover, 950, 168, 'ルールブック', {'font-size':12,fill:'#715189','letter-spacing':'.1em'});
+tx(cover, 950, 208, '遊ぶように', {'class':'serif','font-size':18,fill:'#2a0e3e'}); tx(cover, 950, 234, '働く', {'class':'serif','font-size':18,fill:'#2a0e3e'});
 
 /* ── 空いている席（お問い合わせ）：誰も座っていない名札 ── */
 var seat = item(it('seat','空いている席（お問い合わせ）', L('translate(600,678)', 'translate(310,805)')));
 el(seat,'rect',{x:-84,y:-26,width:168,height:52,rx:4,fill:'#fffdf8',stroke:P,'stroke-width':2.4,'stroke-dasharray':'6 4'});
-el(seat,'path',{d:'M-14 -8 h28 v20 h-28 z M-14 -8 l14 11 l14 -11',fill:'none',stroke:P,'stroke-width':2.2,'stroke-linejoin':'round',transform:'translate(-50,-2) scale(.9)'});
+var env = el(seat,'g',{transform:'translate(-50,-2) scale(.9)'});
+el(env,'path',{d:'M-14 -8 h28 v20 h-28 z',fill:'#fffdf8',stroke:P,'stroke-width':2.2,'stroke-linejoin':'round'});
+el(env,'path',{'class':'flap',d:'M-14 -8 l14 11 l14 -11',fill:'#fffdf8',stroke:P,'stroke-width':2.2,'stroke-linejoin':'round'});
 tx(seat, 14, 6, 'お問い合わせ', {'font-size':15,fill:'#2a0e3e','font-weight':700});
 
 /* ── まわりの散らかり：使いかけのタイル、マグカップ、ペン、メモ、丸めた紙。遊んでいる最中の卓 ── */
@@ -699,13 +729,27 @@ function deal(k, opening, after){
 function close(){
   if (!document.body.classList.contains('open')) return;
   var k = card.dataset.k; document.body.classList.remove('open'); current(null);
-  deal(k, false, function(){ anims.forEach(function(a){ a.cancel(); }); anims = []; if (!document.body.classList.contains('open')) card.classList.remove('on'); });
+  deal(k, false, function(){ anims.forEach(function(a){ a.cancel(); }); anims = []; if (!document.body.classList.contains('open')){ card.classList.remove('on'); shut(); } });
   if (opener) opener.focus({ preventScroll:true });
   [].forEach.call(document.querySelectorAll('.it.lit'), function(g){ g.classList.remove('lit'); });   /* 閉じたあと光を残さない */
 }
+function shut(){ [].forEach.call(document.querySelectorAll('.it.opened'), function(g){ g.classList.remove('opened'); }); }
+/* 物を開いてから札をめくる。札が開いていれば先に伏せる。物が開く動きの無いもの（盤・手元の盤）はすぐ */
+var OPENS = { box:420, book:420, seat:300, svc:340, a:340, b:340, c:340, d:340 }, busy = false;
+function reveal(k, from){
+  var on = document.body.classList.contains('open');
+  if (on && card.dataset.k === k){ close(); return; }
+  if (RM || !OPENS[k]){ shut(); open(k, from); return; }
+  if (busy) return; busy = true;
+  if (on) close();
+  setTimeout(function(){
+    shut(); groups(k).forEach(function(g){ g.classList.add('opened'); });
+    setTimeout(function(){ busy = false; open(k, from); }, OPENS[k]);
+  }, on ? 440 : 0);
+}
 function groups(k){ return [].slice.call(document.querySelectorAll(k === 'svc' ? '.it[data-k="a"],.it[data-k="b"],.it[data-k="c"],.it[data-k="d"]' : '.it[data-k="' + k + '"]')); }
 [].forEach.call(document.querySelectorAll('.it'), function(g){
-  function go(){ g.classList.add('press'); setTimeout(function(){ g.classList.remove('press'); open(g.getAttribute('data-k'), g); }, RM ? 0 : 60); }
+  function go(){ g.classList.add('press'); setTimeout(function(){ g.classList.remove('press'); reveal(g.getAttribute('data-k'), g); }, RM ? 0 : 60); }
   g.addEventListener('click', go);
   g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
 });
@@ -725,7 +769,7 @@ menu.forEach(function(b){
   function lit(on){ groups(k).forEach(function(g){ g.classList.toggle('lit', on); }); }
   b.addEventListener('mouseenter', function(){ lit(true); }); b.addEventListener('mouseleave', function(){ lit(false); });
   b.addEventListener('focus', function(){ if (b.matches(':focus-visible')) lit(true); }); b.addEventListener('blur', function(){ lit(false); });
-  b.addEventListener('click', function(){ lit(false); open(k, b); });
+  b.addEventListener('click', function(){ lit(false); reveal(k, b); });
 });
 document.getElementById('x').addEventListener('click', close);
 /* カード自体を押しても閉じる（中のリンク・ボタンを押したときは別の動作を優先） */
