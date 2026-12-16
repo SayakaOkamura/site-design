@@ -18,7 +18,10 @@ header{position:fixed; inset:0 0 auto; z-index:20; display:flex; align-items:cen
 .logo i{width:28px; height:28px; border-radius:50%; border:5px solid var(--ac); box-shadow:inset 0 0 0 2px var(--pale)}
 .logo small{display:block; font-size:10px; color:var(--sub); text-align:right}
 nav ul{display:flex; gap:clamp(14px,2.6vw,36px); list-style:none; font-size:14px; letter-spacing:.08em}
-nav a{text-decoration:none}
+nav a{text-decoration:none; white-space:nowrap}
+nav a.back::before{content:"← "}
+@media (min-width:641px) and (max-width:920px){ nav a .en{display:none} .logo{white-space:nowrap} }   /* 戻るまで入れると、英字を添えたままでは右へはみ出す */
+@media (min-width:641px) and (max-width:760px){ nav ul{gap:12px; font-size:13px; letter-spacing:.02em} }
 @media (max-width:640px){ nav{display:none} }
 section{position:relative; padding:clamp(88px,12vw,128px) clamp(20px,6vw,96px)}
 .in{max-width:960px; margin:0 auto; position:relative; z-index:1}
@@ -378,6 +381,8 @@ body.both.cardview.shown .mini-t{opacity:1}
   body.menu nav li{opacity:1; transform:none; transition-delay:calc(var(--i,0) * 55ms + 60ms)}
   nav a{display:grid; grid-template-columns:3em 1fr auto; align-items:baseline; padding:18px 0; font-size:16px; letter-spacing:.12em}
   nav a::before{content:counter(m, decimal-leading-zero); font-size:11px; letter-spacing:.2em; opacity:.6}
+  nav a.back::before{content:"←"}
+  @media (max-height:480px){ nav{padding-top:60px; overflow-y:auto} nav a{padding:9px 0} }
   nav a .en{font-size:10px; letter-spacing:.24em; opacity:.6}
   body.menu{overflow:hidden}
   body.menu :is(#fix,#tog){opacity:0; pointer-events:none}
@@ -458,6 +463,7 @@ body.both.cardview.shown .mini-t{opacity:1}
     <li><a href="#services">サービス</a></li>
     <li><a href="#company">会社概要</a></li>
     <li><a href="#contact">お問い合わせ</a></li>
+    <li><a class="back" href="../../web-adc/" target="_top">ADCサイトに戻る</a></li>
   </ul></nav>
 </header>
 
@@ -1408,6 +1414,7 @@ mbtn.addEventListener('click', function(){ menu(!B.classList.contains('menu')); 
 addEventListener('keydown', function(e){ if (e.key === 'Escape') menu(false); });
 document.querySelectorAll('nav a').forEach(function(a, i){
   a.parentNode.style.setProperty('--i', i);
+  if (a.className === 'back') return;
   var sec = document.querySelector(a.getAttribute('href')), kk = sec && sec.querySelector('.kick'), en = document.createElement('span'); en.className = 'en'; en.textContent = kk ? kk.textContent : ''; a.appendChild(en);
   a.addEventListener('click', function(){ menu(false); });
 });
