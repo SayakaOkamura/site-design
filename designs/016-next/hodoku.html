@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>株式会社アルターデザインコンサルティング</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon-adc.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Mochiy+Pop+One&display=swap">
 <style>
@@ -14,13 +15,14 @@ a{color:inherit}
 
 /* ===== 普通のサイト（装飾を全部消すとこれだけ残る） ===== */
 header{position:fixed; inset:var(--gb,0px) 0 auto; z-index:20; display:flex; align-items:center; justify-content:space-between; padding:14px clamp(16px,4vw,48px); background:rgba(255,255,255,.92); backdrop-filter:blur(8px); box-shadow:0 1px 0 var(--line)}
-.logo{display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:500; line-height:1.1}
-.logo i{width:28px; height:28px; border-radius:50%; border:5px solid var(--ac); box-shadow:inset 0 0 0 2px var(--pale)}
-.logo small{display:block; font-size:10px; color:var(--sub); text-align:right}
+.logo{display:flex; align-items:center; text-decoration:none}
+.logo i,.logo b{flex:none; height:36px; background:url(assets/logo-adc-primary-color-web.svg) 0 0/auto 100% no-repeat}   /* 支給のロゴ一枚を、印（i）と字（b）に分けて映す。元の大きさは 384.95×97.85 */
+.logo i{width:36px}
+.logo b{width:105.6px; background-position:100% 0}
 nav ul{display:flex; gap:clamp(14px,2.6vw,36px); list-style:none; font-size:14px; letter-spacing:.08em}
 nav a{text-decoration:none; white-space:nowrap}
 nav a.back::before{content:"← "}
-@media (min-width:641px) and (max-width:920px){ nav a .en{display:none} .logo{white-space:nowrap} }   /* 戻るまで入れると、英字を添えたままでは右へはみ出す */
+@media (min-width:641px) and (max-width:1120px){ nav a .en{display:none} .logo{white-space:nowrap} }   /* 戻るまで入れると、英字を添えたままでは右へはみ出す */
 @media (min-width:641px) and (max-width:760px){ nav ul{gap:12px; font-size:13px; letter-spacing:.02em} }
 @media (max-width:640px){ nav{display:none} }
 section{position:relative; padding:clamp(88px,12vw,128px) clamp(20px,6vw,96px)}
@@ -56,7 +58,7 @@ footer{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; pa
 body:not(.off-purple),body:not(.off-purple) .pagebg{background:#b796e0}
 .pagebg{background:var(--bg)}   /* 写し（縮図・もどすときの画面）の地も、本物と同じ印で変わる */
 body:not(.off-purple) header{background:rgba(170,128,222,.95)}
-body:not(.off-purple) :is(#top p,.svc li p,dt,.logo small,footer){color:#2a1840}
+body:not(.off-purple) :is(#top p,.svc li p,dt,footer){color:#2a1840}
 body:not(.off-rainbow) h2{display:inline-block; padding:.35em 1.6em; border-radius:999px; background:linear-gradient(90deg,#9fd0ff,#9be08a,#ffe066,#ff9a6a)}
 body:not(.off-rainbow) .oval{display:block}
 .oval{display:none; position:absolute; left:-4%; right:-4%; top:-10%; bottom:-12%; border-radius:48px; background:linear-gradient(90deg,#9fd0ff,#9be08a,#ffe066,#ff9a6a); z-index:0}
@@ -127,7 +129,7 @@ body:not(.off-bounce) .rv.on h2{animation:bn 1s cubic-bezier(.2,.7,.2,1) .15s ba
 @keyframes bn{0%{transform:translateY(-120px)} 45%{transform:translateY(0)} 65%{transform:translateY(-30px)} 82%{transform:translateY(0)} 92%{transform:translateY(-8px)} 100%{transform:none}}
 body:not(.off-blink) .btn{outline:2px solid transparent; outline-offset:5px; animation:bl 1s ease-in-out infinite}
 @keyframes bl{50%{outline-color:rgba(210,69,124,.8)}}
-body:not(.off-spinlogo) .logo i{animation:sl 3s linear infinite; border-color:var(--ac) var(--ac) var(--ac2) var(--ac2)}
+body:not(.off-spinlogo) .logo i{animation:sl 3s linear infinite}
 @keyframes sl{to{transform:rotate(360deg)}}
 
 /* ===== 整理する：斜めから見ると層に分かれる ===== */
@@ -457,7 +459,7 @@ body.both.cardview.shown .mini-t{opacity:1}
 </style>
 
 <header id="hd">
-  <a class="logo" href="#top"><i></i><span>Alter Design<small>consulting</small></span></a>
+  <a class="logo" href="#top" aria-label="Alter Design consulting"><i></i><b></b></a>
   <button class="mbtn" id="mbtn" type="button" aria-expanded="false" aria-controls="gnav">MENU</button>
   <nav id="gnav"><ul>
     <li><a href="#philosophy">企業理念</a></li>
@@ -613,7 +615,7 @@ var E = {
   rule:{ src:'philosophy', good:1, demo:'<div class="demo" style="flex-direction:column; gap:12px"><i style="width:70%; height:1px; background:rgba(101,64,135,.45)"></i><i style="width:70%; height:1px; background:rgba(101,64,135,.45)"></i></div>', n:'細い区切り線', d:'節と節の間に、細い線を引く', w:'話の切れ目を、示したい' },
   fade:{ src:'phil', good:1, demo:'<div class="demo"><i style="width:26px; height:26px; background:var(--ac2); animation:fu 2s ease-out infinite"></i></div>', n:'ふわっと出る節', d:'節が、下からふわっと現れる', w:'見ていて、飽きないようにしたい' },
   lift:{ src:'svc', good:1, demo:'<div class="demo"><i style="padding:6px 16px; background:#fff; border:1px solid var(--line); animation:lf 2s ease-in-out infinite">カード</i></div>', n:'浮くカード', d:'サービスの箱に触れると、少し浮く', w:'触っている手応えを出したい' },
-  spinlogo:{ src:'hd', demo:'<div class="demo"><i style="width:28px; height:28px; border-radius:50%; border:5px solid; border-color:var(--ac) var(--ac) var(--ac2) var(--ac2); animation:sl 6s linear infinite"></i></div>', n:'回るロゴ', d:'左上のロゴが、回り続ける', w:'ロゴを、覚えてほしい' }
+  spinlogo:{ src:'hd', demo:'<div class="demo"><i style="width:32px; height:32px; background:url(assets/logo-adc-primary-color-web.svg) 0 0/auto 100% no-repeat; animation:sl 6s linear infinite"></i></div>', n:'回るロゴ', d:'左上のロゴが、回り続ける', w:'ロゴを、覚えてほしい' }
 };
 
 var POP = 'font-family:var(--pop);';
@@ -648,7 +650,7 @@ var LE = {
   rule:{ pl:'<i style="left:0; right:0; top:64%; height:1px; background:rgba(101,64,135,.4)"></i>' },
   fade:{ pl:'<i style="left:46%; top:44%; width:8%; aspect-ratio:1; background:#9b6fd0; border-radius:20%; animation:fu 2s ease-out infinite"></i>' },
   lift:{ pl:'<i style="left:57%; top:70%; width:34%; height:16%; border:1px solid #9b6fd0; animation:lf 2s ease-in-out infinite"></i>' },
-  spinlogo:{ n:'回るロゴ', d:'左上のロゴが、回り続ける', w:'ロゴを、覚えてほしい', pl:'<i style="left:2.5%; top:3%; width:4%; aspect-ratio:1; border-radius:50%; border:calc(var(--u)*.6px) solid; border-color:#654087 #654087 #9b6fd0 #9b6fd0; animation:sl 6s linear infinite"></i>' }
+  spinlogo:{ n:'回るロゴ', d:'左上のロゴが、回り続ける', w:'ロゴを、覚えてほしい', pl:'<i style="left:2.5%; top:3%; width:4%; aspect-ratio:1; background:url(assets/logo-adc-primary-color-web.svg) 0 0/auto 100% no-repeat; animation:sl 6s linear infinite"></i>' }
 };
 
 /* 層の板の四角（左・上・幅・高さ、ページに対する %） */
