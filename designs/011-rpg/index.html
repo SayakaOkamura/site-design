@@ -2582,6 +2582,10 @@ var GO = { access:go('access'), contact:go('contact'), policy:go('policy') };
    足もとは注文どおりの**お問い合わせとポリシーの二つ**に戻った */
 var MENU = [['mind','企業理念'],['svc','サービス'],['about','会社概要'],
             ['access','アクセス'],['demo','デモを触る']];
+/* **公開しているほうにはデモを出さない**（2026-12-25、本人：「一旦公にしてあるものからデモを消して。手直しが終わってから公開する」）。
+   手元（localhost）では出るので、そのまま手直しできる。公開するときは、この二行を消す */
+var DEMO_ON = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+if (!DEMO_ON) MENU = MENU.filter(function(m){ return m[0] !== 'demo'; });
 var ul = document.getElementById('cmds');
 ul.innerHTML = MENU.map(function(m){
   return '<li data-k="' + m[0] + '"><button type="button"><span class="cur" aria-hidden="true">▶</span>' + m[1] + '</button></li>';
@@ -3075,7 +3079,7 @@ function goPick(on){
    自分自身を URL 付きで呼び直して落ちていた（2026-09-14 から 9/17 まで気づかず） */
 function openPop(k){
   /* **デモだけは窓を出さない**——画面そのものを使う（2026-09-15）*/
-  if (k === 'demo'){ startDemo(); return; }
+  if (k === 'demo'){ if (DEMO_ON) startDemo(); return; }
   if (cur && cur !== k) readAt[cur] = page;   /* 開いたまま別の窓へ移るときも、読んだところを覚える */
   cur = k; page = Math.min(readAt[k] || 0, pages(DATA[k]).length - 1); goSel = false; pop.classList.add('on');   /* 読みかけなら続きから */
   document.body.classList.add('popped');   /* 狭くて低い窓で、メニューを退かせるため */
