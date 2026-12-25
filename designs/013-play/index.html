@@ -3080,6 +3080,10 @@ var GO = { access:go('access'), contact:go('contact'), policy:go('policy') };
    いちど足もとの三つ目に置いたが、足もとは二つに戻した（「お」と「ー」が太陽の左右に当たる並び）。押すと選ぶ窓（openStyle）*/
 var MENU = [['mind','企業理念'],['svc','サービス'],['about','会社概要'],
             ['access','アクセス'],['demo','デモを触る'],['style','スタイル']];
+/* **公開しているほうにはデモを出さない**（2026-12-25、本人：「一旦公にしてあるものからデモを消して。手直しが終わってから公開する」）。
+   手元（localhost）では出るので、そのまま手直しできる。公開するときは、この二行と startDemo の一行を消す */
+var DEMO_ON = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+if (!DEMO_ON) MENU = MENU.filter(function(m){ return m[0] !== 'demo'; });
 var ul = document.getElementById('cmds');
 ul.innerHTML = MENU.map(function(m){
   return '<li data-k="' + m[0] + '"><button type="button"><span class="cur" aria-hidden="true">▶</span>' + m[1] + '</button></li>';
@@ -4207,6 +4211,7 @@ function halt(on, done, ms){
   }, 30);
 }
 function startDemo(st){
+  if (!DEMO_ON) return;
   close();
   stopRoll();                     /* 流れている途中でも、入り直したら片付ける */
   openDemo(st);
