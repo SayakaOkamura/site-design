@@ -143,7 +143,9 @@ footer{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; pad
       <li><div class="ph"></div><h3>地域格差の解消を目指したデジタル支援</h3>
         <p>都市部に偏在するデジタル機会を全国へと広げるため、地方企業・自治体に対するノーコードツールやクラウド AI の導入支援、DX 人材の育成など、地域に根差したデジタル変革を推進します</p></li>
     </ul>
-    <p class="demo"><a href="play.html">デモを体験する ›</a><small>別のページに移ります</small></p>
+    <p class="demo" hidden><a href="play.html">デモを体験する ›</a><small>別のページに移ります</small></p>
+    <!-- 公開しているほうにはデモを出さない（2026-12-25）。手元（localhost）でだけ出す。公開するときは hidden とこの一行を消す -->
+    <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelector('p.demo').hidden = false;</script>
   </section>
 
   <section class="overview" id="company">
